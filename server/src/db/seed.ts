@@ -39,9 +39,10 @@ for (const d of drivers) {
   if (d.tier === 'pro') docs.push(['insurance_cargo', d.limit]);
   for (const [kind, coverage] of docs) {
     await db.query(
-      `INSERT INTO documents(driver_id, kind, file_key, status, insurer, policy_number, coverage_cents, expires_on, reviewed_at)
+      `INSERT INTO documents(driver_id, kind, file_key, status, insurer, policy_number, coverage_cents, expires_on, reviewed_at, risk_ack_at)
        SELECT $1::uuid, $2::doc_kind, 'u/' || $5 || '/document/demo-' || $4 || '.jpg', 'approved', CASE WHEN $4 LIKE 'insurance%' THEN 'Demo Insurance' END,
-              CASE WHEN $4 LIKE 'insurance%' THEN 'DEMO-' || upper(substr($4, 11, 3)) END, $3::int, CASE WHEN $4 LIKE 'insurance%' THEN current_date + 300 END, now()
+              CASE WHEN $4 LIKE 'insurance%' THEN 'DEMO-' || upper(substr($4, 11, 3)) END, $3::int, CASE WHEN $4 LIKE 'insurance%' THEN current_date + 300 END, now(),
+              CASE WHEN $4 IN ('insurance_auto', 'insurance_endorsement', 'insurance_commercial') THEN now() END
        WHERE NOT EXISTS (SELECT 1 FROM documents WHERE driver_id = $1::uuid AND kind = $2::doc_kind)`,
       [id, kind, coverage, kind, id],
     );

@@ -382,7 +382,8 @@ function InsuranceForm({ data, act, invalid }: { data: DriverOverview; act: Act;
   const [coverage, setCoverage] = useState('');
   const [riskAck, setRiskAck] = useState(false);
   const needsCoverage = kind === 'insurance_cargo' || kind === 'insurance_car_hauling';
-  const personal = kind === 'insurance_auto';
+  // any auto policy: the driver accepts full liability for the goods (items up to $4,000); a cargo policy: up to $100,000
+  const personal = kind === 'insurance_auto' || kind === 'insurance_endorsement' || kind === 'insurance_commercial';
   const policies = data.documents.filter((d) => d.kind.startsWith('insurance_'));
   const labels = { file: t('policyFile'), insurer: t('insurer'), policy: t('policyNumber'), expires: t('expiresOn'), coverage: t('coverage'), riskAck: t('riskAckShort') };
   const today = new Date().toISOString().slice(0, 10);

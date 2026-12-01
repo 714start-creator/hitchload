@@ -14,12 +14,20 @@ export const DOC_KINDS = [
 ] as const;
 export type DocKind = (typeof DOC_KINDS)[number];
 const INSURANCE_KINDS: DocKind[] = ['insurance_auto', 'insurance_endorsement', 'insurance_commercial', 'insurance_cargo', 'insurance_car_hauling'];
-/** A policy that covers driving for pay. A personal policy counts only with the driver's risk acknowledgement (see hasDeliveryCover). */
-const DELIVERY_COVER: DocKind[] = ['insurance_endorsement', 'insurance_commercial'];
-/** Basic drivers whose only cover is a personal auto policy take items worth up to this much. */
-export const PERSONAL_POLICY_LIMIT_CENTS = 250_000;
-/** Basic drivers with a delivery endorsement or a commercial auto policy. */
-export const ENDORSEMENT_LIMIT_CENTS = 400_000;
+/** Any auto policy (personal, with a delivery endorsement, commercial). Accepted with the driver's confirmation that they carry full liability for the goods. */
+export const AUTO_POLICY: DocKind[] = ['insurance_auto', 'insurance_endorsement', 'insurance_commercial'];
+/** A policy that insures the goods themselves. */
+export const CARGO_POLICY: DocKind[] = ['insurance_cargo', 'insurance_car_hauling'];
+/** Basic drivers with an auto policy only: items worth up to this much. */
+export const AUTO_POLICY_LIMIT_CENTS = 400_000;
+/** Basic drivers with a valid cargo policy: items worth up to this much. */
+export const CARGO_POLICY_LIMIT_CENTS = 10_000_000;
+
+/** The item value limit a Basic driver gets from their documents. */
+export function basicLimitCents(docs: { kind: string; status: string; expiresOn?: string | null; expires_on?: string | null }[], today: string): number {
+  const cargo = docs.some((d) => CARGO_POLICY.includes(d.kind as DocKind) && d.status !== 'rejected' && !((d.expiresOn ?? d.expires_on) && (d.expiresOn ?? d.expires_on)! < today));
+  return cargo ? CARGO_POLICY_LIMIT_CENTS : AUTO_POLICY_LIMIT_CENTS;
+}
 
 export interface DocRow {
   id: string;
@@ -148,7 +156,7 @@ export const documentSchema = z.object({
   policyNumber: z.string().trim().max(60).optional(),
   coverageCents: z.number().int().min(0).max(1_000_000_00).optional(),
   expiresOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-  /** personal policy: "I understand it may not cover paid deliveries and I am responsible" */
+  /** auto policy: "I carry full liability for the goods if they are damaged, lost or stolen" */
   riskAck: z.boolean().optional(),
 });
 
@@ -159,13 +167,13 @@ export async function addDocument(ctx: Ctx, userId: string, p: z.infer<typeof do
     if (!p.insurer || !p.policyNumber || !p.expiresOn) throw bad('insurance_details_required', 'Insurer, policy number and expiry date are required');
     if (p.expiresOn <= ctx.now().toISOString().slice(0, 10)) throw bad('policy_expired', 'This policy has already expired');
     if ((p.kind === 'insurance_cargo' || p.kind === 'insurance_car_hauling') && !p.coverageCents) throw bad('coverage_required', 'Enter the cargo coverage limit');
-    if (p.kind === 'insurance_auto' && p.riskAck !== true) throw bad('risk_ack_required', 'Confirm that your personal policy may not cover paid deliveries and that you are responsible for it');
+    if (AUTO_POLICY.includes(p.kind) && p.riskAck !== true) throw bad('risk_ack_required', 'Confirm that you carry full liability for the goods if they are damaged, lost or stolen');
   }
   const row = await one<DocRow>(
     ctx.db,
     `INSERT INTO documents(driver_id, kind, file_key, insurer, policy_number, coverage_cents, expires_on, risk_ack_at)
      VALUES ($1,$2,$3,$4,$5,$6,$7, CASE WHEN $8::boolean THEN now() END) RETURNING *`,
-    [userId, p.kind, p.fileKey, p.insurer ?? null, p.policyNumber ?? null, p.coverageCents ?? null, p.expiresOn ?? null, p.kind === 'insurance_auto' && p.riskAck === true],
+    [userId, p.kind, p.fileKey, p.insurer ?? null, p.policyNumber ?? null, p.coverageCents ?? null, p.expiresOn ?? null, AUTO_POLICY.includes(p.kind) && p.riskAck === true],
   );
   return docDto(row);
 }
@@ -301,7 +309,8 @@ export function checklist(d: DriverRow, vehicles: VehicleRow[], docs: DocRow[], 
     c('vehicle_photos', has(['vehicle_side']) && has(['vehicle_rear'])),
     c('license', has(['license_front']) && has(['license_back'])),
     c('registration', has(['registration'])),
-    c('delivery_insurance', has(DELIVERY_COVER) || docs.some((x) => x.kind === 'insurance_auto' && x.risk_ack_at && x.status !== 'rejected' && (!x.expires_on || x.expires_on >= today))),
+    // an auto policy, uploaded with the driver's acceptance of full liability for the goods
+    c('delivery_insurance', docs.some((x) => AUTO_POLICY.includes(x.kind) && x.risk_ack_at && x.status !== 'rejected' && (!x.expires_on || x.expires_on >= today))),
     c('identity', d.identity_status === 'verified' || d.identity_status === 'pending', true, false),
     c('identity_verified', d.identity_status === 'verified', false, true),
     c('background_check', has(['background_check']) || d.background_status !== 'none', true, false),
@@ -356,6 +365,13 @@ export async function reviewDocument(ctx: Ctx, adminId: string, docId: string, p
   if (doc.kind === 'background_check') {
     await ctx.db.query('UPDATE drivers SET background_status = $2 WHERE user_id = $1', [doc.driver_id, p.status === 'approved' ? 'clear' : 'failed']);
   }
+  // an accepted cargo policy lifts an approved Basic driver to the cargo-policy limit
+  if (p.status === 'approved' && CARGO_POLICY.includes(doc.kind)) {
+    await ctx.db.query(
+      `UPDATE drivers SET cargo_limit_cents = GREATEST(cargo_limit_cents, $2) WHERE user_id = $1 AND tier = 'basic' AND status = 'approved'`,
+      [doc.driver_id, CARGO_POLICY_LIMIT_CENTS],
+    );
+  }
   await ctx.db.query(`INSERT INTO audit_log(actor_id, action, target, data) VALUES ($1, 'document_reviewed', $2, $3)`, [adminId, docId, p]);
   if (p.status === 'rejected') await notify(ctx, doc.driver_id, 'doc_rejected', { doc: doc.kind, reason: p.note ?? '' });
   return docDto(doc);
@@ -379,14 +395,12 @@ export async function decideDriver(ctx: Ctx, adminId: string, userId: string, p:
     if (missing.length) throw bad('not_ready', 'Not ready to approve', { missing });
   }
   const tier = p.tier ?? o.driver.tier;
-  let cargoLimit = p.cargoLimitCents ?? (tier === 'pro' ? Math.max(o.driver.cargoLimitCents, maxCoverage(o.documents, 'insurance_cargo')) : ctx.cfg.rules.basicCargoLimitCents);
-  // a personal auto policy alone: items up to $2,500 (the default for such drivers), never more
+  // Basic: $4,000 with an auto policy, $100,000 with a cargo policy; an admin may set less, never more. Pro: no limit (see pricing).
   const today = ctx.now().toISOString().slice(0, 10);
-  const deliveryCover = o.documents.some((d) => DELIVERY_COVER.includes(d.kind as DocKind) && d.status !== 'rejected' && (!d.expiresOn || d.expiresOn >= today));
-  if (deliveryCover && tier === 'basic' && p.cargoLimitCents === undefined) cargoLimit = ENDORSEMENT_LIMIT_CENTS;
-  if (!deliveryCover && o.documents.some((d) => d.kind === 'insurance_auto' && d.status !== 'rejected')) {
-    cargoLimit = tier === 'basic' && p.cargoLimitCents === undefined ? PERSONAL_POLICY_LIMIT_CENTS : Math.min(cargoLimit, PERSONAL_POLICY_LIMIT_CENTS);
-  }
+  const basicMax = basicLimitCents(o.documents, today);
+  const cargoLimit = tier === 'pro'
+    ? p.cargoLimitCents ?? Math.max(o.driver.cargoLimitCents, maxCoverage(o.documents, 'insurance_cargo'))
+    : Math.min(p.cargoLimitCents ?? basicMax, basicMax);
   await ctx.db.query(
     `UPDATE drivers SET status = $2::driver_status, tier = $3, car_hauler = coalesce($4, car_hauler), cargo_limit_cents = $5,
        approved_at = CASE WHEN $2::driver_status = 'approved' THEN coalesce(approved_at, now()) ELSE approved_at END,

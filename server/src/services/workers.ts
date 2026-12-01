@@ -1,5 +1,5 @@
 // Background jobs, run in-process on a timer.
-import { ENDORSEMENT_LIMIT_CENTS } from './drivers.js';
+import { AUTO_POLICY_LIMIT_CENTS } from './drivers.js';
 import type { Ctx } from '../ctx.js';
 import { dispatchOrder } from './dispatch.js';
 import type { OrderRow } from './dto.js';
@@ -74,7 +74,7 @@ export async function insuranceCheck(ctx: Ctx): Promise<{ reminded: number; paus
     `UPDATE drivers SET status = 'paused', paused_reason = 'insurance_expired'
      WHERE status = 'approved' AND NOT EXISTS (
        SELECT 1 FROM documents x WHERE x.driver_id = drivers.user_id
-         AND (x.kind IN ('insurance_endorsement','insurance_commercial') OR (x.kind = 'insurance_auto' AND x.risk_ack_at IS NOT NULL))
+         AND x.kind IN ('insurance_auto','insurance_endorsement','insurance_commercial')
          AND x.status = 'approved' AND x.expires_on >= $1::date)
      RETURNING user_id`,
     [today],
@@ -89,12 +89,19 @@ export async function insuranceCheck(ctx: Ctx): Promise<{ reminded: number; paus
      WHERE tier = 'pro' AND NOT EXISTS (
        SELECT 1 FROM documents x WHERE x.driver_id = drivers.user_id AND x.kind = 'insurance_cargo' AND x.status = 'approved' AND x.expires_on >= $1::date)
      RETURNING user_id`,
-    [today, ENDORSEMENT_LIMIT_CENTS], // they keep a commercial auto policy
+    [today, AUTO_POLICY_LIMIT_CENTS], // they keep an auto policy
   );
   for (const d of down) {
     await notify(ctx, d.user_id, 'tier_changed', { tier: 'Basic' });
     downgraded++;
   }
+  // Basic whose cargo policy ran out -> back to the auto-policy limit
+  await ctx.db.query(
+    `UPDATE drivers SET cargo_limit_cents = $2
+     WHERE tier = 'basic' AND cargo_limit_cents > $2 AND NOT EXISTS (
+       SELECT 1 FROM documents x WHERE x.driver_id = drivers.user_id AND x.kind IN ('insurance_cargo','insurance_car_hauling') AND x.status = 'approved' AND x.expires_on >= $1::date)`,
+    [today, AUTO_POLICY_LIMIT_CENTS],
+  );
   return { reminded, paused, downgraded };
 }
 

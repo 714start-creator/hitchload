@@ -33,7 +33,7 @@ async function onboard(phone: string, o: { name: string; tier: 'basic' | 'pro'; 
   await s.api.post('/v1/driver/vehicles', { type: o.vehicle, make: o.vehicle === 'pickup' ? 'Ram' : 'Ford', model: o.vehicle === 'pickup' ? '1500' : 'Transit', year: 2021, plate: 'CTX' + phone.slice(-4), registeredWeightKg: 3200, hasTrailer: o.trailer ?? false, equipment: ['straps', 'blankets'] });
   const docs: Record<string, unknown>[] = [
     { kind: 'license_front' }, { kind: 'license_back' }, { kind: 'registration' }, { kind: 'background_check' }, { kind: 'vehicle_side' }, { kind: 'vehicle_rear' },
-    { kind: o.tier === 'pro' ? 'insurance_commercial' : 'insurance_endorsement', insurer: 'Intact', policyNumber: 'P-' + phone.slice(-4), expiresOn: '2027-06-30' },
+    { kind: o.tier === 'pro' ? 'insurance_commercial' : 'insurance_endorsement', insurer: 'Intact', policyNumber: 'P-' + phone.slice(-4), expiresOn: '2027-06-30', riskAck: true },
   ];
   if (o.tier === 'pro') docs.push({ kind: 'insurance_cargo', insurer: 'Aviva', policyNumber: 'C-1', coverageCents: 2_500_000, expiresOn: '2027-06-30' });
   for (const d of docs) await s.api.post('/v1/driver/documents', { ...d, fileKey: await upload(s.api, 'document') });

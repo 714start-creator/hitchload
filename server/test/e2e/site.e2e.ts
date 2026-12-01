@@ -267,9 +267,9 @@ test('a new driver completes the application on the website', async () => {
   await p.locator('.checks li.done', { hasText: 'Vehicle photos: side and rear' }).waitFor();
   // personal auto policy: accepted only with the risk acknowledgement
   await p.selectOption('#ins-kind', 'insurance_auto');
-  await p.getByText('With a personal auto policy (Basic) you can take items worth up to $2,500').waitFor();
+  await p.getByText('With an auto policy you can take items worth up to $4,000, and you are fully liable for them.').waitFor();
   await p.click('#ins-save');
-  await p.locator('[data-field=riskAck].invalid', { hasText: 'Tick this box to use a personal policy' }).waitFor();
+  await p.locator('[data-field=riskAck].invalid', { hasText: 'Tick this box to accept liability for the goods' }).waitFor();
   await p.locator('[data-field=insurer].invalid').waitFor();
   await p.locator('[data-field=file].invalid', { hasText: 'Upload this photo' }).waitFor();
   await p.fill('#ins-insurer', 'Intact');
@@ -279,7 +279,7 @@ test('a new driver completes the application on the website', async () => {
   await p.locator('#ins-file').locator('xpath=..').locator('img').waitFor().catch(() => undefined);
   await p.check('#ins-risk-ack');
   await p.click('#ins-save');
-  await p.locator('.checks li.done', { hasText: 'Insurance that covers deliveries' }).waitFor();
+  await p.locator('.checks li.done', { hasText: 'Auto policy and acceptance of liability for the goods' }).waitFor();
   await p.click('button:has-text("Start the check")');
   await p.waitForURL(/\/driver\/setup\?done=identity/);
   await p.locator('.checks li.done', { hasText: 'ID verified by Stripe' }).waitFor();
