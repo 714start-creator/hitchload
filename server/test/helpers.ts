@@ -46,6 +46,7 @@ export async function startTestApp(name: string, opts: { realtime?: boolean } = 
 
   process.env.NODE_ENV = 'test';
   process.env.ADMIN_PHONES = ADMIN_PHONE;
+  process.env.CARGO_INSURANCE ??= 'on';
   const cfg = loadConfig();
   const conn = createPsqlDb(dbUrl);
   await migrate(conn, () => undefined);

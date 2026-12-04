@@ -76,8 +76,11 @@ export function NewOrder() {
   };
   useEffect(() => saveDraft(d), [d]);
 
-  const [rules, setRules] = useState<{ cancelLateHours: number; insuranceRate: number; insuranceMinCents: number; clientFeeRate: number } | null>(null);
+  const [rules, setRules] = useState<{ cancelLateHours: number; cargoInsurance?: boolean; insuranceRate: number; insuranceMinCents: number; clientFeeRate: number } | null>(null);
   useEffect(() => void api.config().then((c) => setRules(c.rules)).catch(() => undefined), []);
+  // Cargo insurance is switched off on the server for now; the box only shows when it is on.
+  const canInsure = rules?.cargoInsurance === true;
+  const insured = canInsure && d.insured;
 
   const windowStart = localToIso(d.loadFrom);
   const windowEnd = localToIso(d.loadTo);
@@ -95,15 +98,15 @@ export function NewOrder() {
     }
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      api.quote({ pickup: d.pickup!, dropoff: d.dropoff!, size: d.size, declaredValueCents: valueCents, insured: d.insured, windowStart: windowStart ?? undefined, windowEnd: windowEnd ?? undefined, deliveryEnd: deliveryEnd ?? undefined })
+      api.quote({ pickup: d.pickup!, dropoff: d.dropoff!, size: d.size, declaredValueCents: valueCents, insured, windowStart: windowStart ?? undefined, windowEnd: windowEnd ?? undefined, deliveryEnd: deliveryEnd ?? undefined })
         .then(setQuote).catch(() => setQuote(null));
     }, 300);
-  }, [d.pickup, d.dropoff, d.size, valueCents, d.insured, windowStart, windowEnd, deliveryEnd]);
+  }, [d.pickup, d.dropoff, d.size, valueCents, insured, windowStart, windowEnd, deliveryEnd]);
 
   const trip = tripId ? quote?.trips.find((x) => x.tripId === tripId) ?? null : null;
   const priceCents = trip ? trip.priceCents : dollarsToCents(d.price) ?? quote?.suggestedPriceCents ?? 0;
   const feeCents = Math.round(priceCents * (rules?.clientFeeRate ?? 0.05));
-  const insCents = d.insured && quote ? quote.insuranceCents : 0;
+  const insCents = insured && quote ? quote.insuranceCents : 0;
   const [error, setError] = useState<unknown>(null);
   const [needCard, setNeedCard] = useState(false);
 
@@ -155,7 +158,7 @@ export function NewOrder() {
     try {
       const o = await api.createOrder({
         pickup: d.pickup, dropoff: d.dropoff, size: d.size, description: d.description, photoKeys: d.photos.map((p) => p.key),
-        declaredValueCents: valueCents, insured: d.insured, windowStart, windowEnd,
+        declaredValueCents: valueCents, insured, windowStart, windowEnd,
         ...(deliveryEnd ? { deliveryEnd, ...(deliveryStart ? { deliveryStart } : {}) } : {}),
         ...(trip ? { tripId: trip.tripId } : { priceCents }),
         ...(d.recipientName ? { recipientName: d.recipientName } : {}),
@@ -193,17 +196,19 @@ export function NewOrder() {
           <Card>
             <div className="grid2">
               <Field name="value" error={f.errors.value} label={t('value')}><input id="value" inputMode="decimal" value={d.value} onChange={(e) => set('value', e.target.value)} /></Field>
-              <label className="check align-end">
-                <input id="insured" type="checkbox" checked={d.insured} onChange={(e) => set('insured', e.target.checked)} />
-                <span>{t('insurance')}</span>
-              </label>
+              {canInsure ? (
+                <label className="check align-end">
+                  <input id="insured" type="checkbox" checked={d.insured} onChange={(e) => set('insured', e.target.checked)} />
+                  <span>{t('insurance')}</span>
+                </label>
+              ) : null}
             </div>
-            <p className="small muted">
+            {canInsure ? <p className="small muted">
               {d.insured && rules ? t('insuranceNote', {
                 rate: (rules.insuranceRate * 100).toFixed(1).replace(/\.0$/, ''), min: money(rules.insuranceMinCents),
                 value: money(valueCents), amount: money(Math.max(rules.insuranceMinCents, Math.round(valueCents * rules.insuranceRate))),
               }) : t('noInsuranceNote')}
-            </p>
+            </p> : null}
           </Card>
 
           <Card>

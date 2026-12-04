@@ -201,6 +201,19 @@ test('ratings go both ways, once', async () => {
   assert.equal(feedDriver.driver.rating, 5);
 });
 
+test('cargo insurance is ignored while switched off', async () => {
+  app.ctx.cfg.rules.cargoInsurance = false;
+  try {
+    const cfg = await anna.api.get('/v1/config');
+    assert.equal(cfg.rules.cargoInsurance, false);
+    const q = await anna.api.post('/v1/quotes', { pickup: places.whyteAve, dropoff: places.ikeaEdmonton, size: 'S', declaredValueCents: 100000, insured: true });
+    assert.equal(q.insuranceCents, 0);
+    assert.equal(q.breakdown.insuranceCents, 0);
+  } finally {
+    app.ctx.cfg.rules.cargoInsurance = true;
+  }
+});
+
 let tripId = '';
 test('driver publishes Edmonton → Red Deer → Calgary; customer sees it with times and books it', async () => {
   await pro.api.post('/v1/driver/tax', { type: 'bn', number: '123456789' });

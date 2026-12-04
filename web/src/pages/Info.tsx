@@ -46,7 +46,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <p>You keep {100 - v.dfee}% of the agreed price. The platform fee is {v.dfee}%. Payouts go to your bank account through Stripe after each delivery.</p>
       <h2>Two levels</h2>
       <ul>
-        <li><b>Basic</b>: with your acceptance of full liability for the goods, loads worth up to $3,000 with a personal auto policy and up to $50,000 with a commercial auto policy; with a cargo insurance policy, up to $100,000. When the customer buys cargo insurance, up to at least $5,000.</li>
+        <li><b>Basic</b>: with your acceptance of full liability for the goods, loads worth up to $3,000 with a personal auto policy and up to $50,000 with a commercial auto policy; with a cargo insurance policy, up to $100,000.</li>
         <li><b>Pro</b>: commercial auto and cargo policies. You see new orders first (about 2–3 minutes in town, 30 minutes for intercity) and can take any load, whatever the item is worth.</li>
       </ul>
       <h2>What you need</h2>
@@ -94,7 +94,6 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <ul>
         <li><b>The price to the driver</b> is what you agree on. We suggest one based on size and distance; on-the-way trips are usually cheaper.</li>
         <li><b>Service fee: {v.fee}%</b> of the driver price, charged with the order.</li>
-        <li><b>Cargo insurance (optional): {v.ins}%</b> of the declared value, minimum {v.insMin}. Available at any value, even $20.</li>
       </ul>
       <h2>For drivers</h2>
       <p>Platform fee <b>{v.dfee}%</b> of the agreed price. You receive the rest after delivery.</p>
@@ -125,7 +124,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
         <li>Both sides rate each other after delivery.</li>
       </ul>
       <h2>Insurance</h2>
-      <p>Drivers carry their own insurance: Basic drivers a policy that covers deliveries, Pro drivers commercial auto and cargo policies. Customers can add cargo insurance to any order. {v.brand} is a marketplace and does not transport goods itself.</p>
+      <p>Drivers carry their own insurance: Basic drivers a policy that covers deliveries, Pro drivers commercial auto and cargo policies. {v.brand} is a marketplace and does not transport goods itself.</p>
       <h2>What cannot be sent</h2>
       <p>Dangerous goods (explosives, flammable liquids, gas cylinders, corrosives), weapons and ammunition, illegal items, cannabis and alcohol, prescription drugs, cash, live animals, human remains, and anything a driver is not allowed to carry by law.</p>
       <h2>Problems</h2>
@@ -140,7 +139,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <h3>Do you do small moves and junk removal?</h3><p>Yes, with drivers who have a pickup truck, van or trailer. See <Link to="/small-moves">small moves</Link> and <Link to="/junk-removal">junk removal</Link>.</p>
       <h3>What if nobody takes my order?</h3><p>If no driver confirms before the loading window ends, the order closes and nothing is charged.</p>
       <h3>Can I talk to the driver by phone?</h3><p>Use the chat on the order page. Contacts are hidden to keep payment protection and insurance in place.</p>
-      <h3>Is my item insured?</h3><p>The driver’s policy covers it up to its limits. For more certainty add cargo insurance to the order: {v.ins}% of the declared value, minimum {v.insMin}.</p>
+      <h3>Is my item insured?</h3><p>The driver’s policy covers it up to its limits. Enter the item’s real value when you order: a Basic driver can only take a load within their coverage limit.</p>
       <h3>Which cities do you cover?</h3><p>All of Canada: local deliveries in cities and intercity and interprovincial trips. Availability depends on drivers on your route; route alerts tell you when one appears. See <Link to="/cities">cities</Link>.</p>
       <h3>I am a driver. Do I need a commercial licence?</h3><p>For most cars, SUVs, pickups and vans a regular licence is enough. Heavier vehicles and interprovincial commercial trips may need a carrier safety certificate; check your province’s rules.</p>
       <h3>Why do you ask drivers for a SIN or BN?</h3><p>Canadian law requires platforms to report sellers’ earnings to CRA every year. Without it we must hold payouts.</p>
@@ -155,7 +154,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <h2>2. Accounts</h2>
       <p>You must be at least 18 and give accurate information. You are responsible for activity on your account. One person, one account.</p>
       <h2>3. Orders, prices and payment</h2>
-      <p>Customers set or accept a price. A Driver may accept it or make one counter-offer, and the Customer may make one counter-offer. When a Driver confirms an order, the Customer’s card is charged the agreed price, the {v.fee}% service fee and any cargo insurance. Payments are processed by Stripe. Drivers receive the agreed price minus the {v.dfee}% platform fee after delivery.</p>
+      <p>Customers set or accept a price. A Driver may accept it or make one counter-offer, and the Customer may make one counter-offer. When a Driver confirms an order, the Customer’s card is charged the agreed price and the {v.fee}% service fee. Payments are processed by Stripe. Drivers receive the agreed price minus the {v.dfee}% platform fee after delivery.</p>
       <h2>4. Cancellation</h2>
       <p>Customer cancellations are free before a Driver confirms. After confirmation: more than {v.late} hours before loading, 5% of the price goes to the Driver and 5% to {v.brand}; less than {v.late} hours before loading or after the Driver has set off, 30% to the Driver and 10% to {v.brand}; if the Driver arrives and the item is not available, 40% to the Driver and 10% to {v.brand}. The service fee is not refunded after confirmation. If a Driver cancels, the Customer is refunded in full.</p>
       <h2>5. Drivers</h2>
@@ -165,7 +164,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <h2>7. Communication and off-platform dealings</h2>
       <p>Users must communicate and pay through {v.brand}. Arranging jobs off the platform with users met on {v.brand} is not allowed and removes payment protection.</p>
       <h2>8. Liability</h2>
-      <p>To the extent permitted by law, {v.brand} is not liable for loss of or damage to items, delays, or the acts of users. Claims for loss or damage are made against the Driver’s insurance or the cargo insurance purchased with the order. {v.brand} may help resolve disputes and may hold or reverse payments for disputed orders.</p>
+      <p>To the extent permitted by law, {v.brand} is not liable for loss of or damage to items, delays, or the acts of users. Claims for loss or damage are made against the Driver’s insurance. {v.brand} may help resolve disputes and may hold or reverse payments for disputed orders.</p>
       <h2>9. Suspension</h2>
       <p>We may suspend accounts for fraud, safety concerns, repeated cancellations, expired insurance or breach of these terms.</p>
       <h2>10. Law</h2>
@@ -209,7 +208,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <p>Вам остаётся {100 - v.dfee}% согласованной цены. Комиссия платформы — {v.dfee}%. Выплаты приходят на банковский счёт через Stripe после каждой доставки.</p>
       <h2>Два уровня</h2>
       <ul>
-        <li><b>Basic</b>: с согласием нести полную ответственность за груз — с личным автополисом грузы стоимостью до $3 000, с коммерческим — до $50 000; с полисом на груз — до $100 000. Если клиент купил страховку груза — не меньше чем до $5 000.</li>
+        <li><b>Basic</b>: с согласием нести полную ответственность за груз — с личным автополисом грузы стоимостью до $3 000, с коммерческим — до $50 000; с полисом на груз — до $100 000.</li>
         <li><b>Pro</b>: коммерческий автополис и полис на груз. Вы видите новые заказы первыми (около 2–3 минут по городу, 30 минут по межгороду) и можете брать любые грузы, независимо от их стоимости.</li>
       </ul>
       <h2>Что нужно</h2>
@@ -257,7 +256,6 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <ul>
         <li><b>Цена водителю</b> — та, о которой вы договорились. Мы предлагаем цену по размеру и расстоянию; попутные поездки обычно дешевле.</li>
         <li><b>Сервисный сбор: {v.fee}%</b> от цены водителю, списывается вместе с заказом.</li>
-        <li><b>Страховка груза (по желанию): {v.ins}%</b> от объявленной стоимости, минимум {v.insMin}. Доступна при любой стоимости, даже $20.</li>
       </ul>
       <h2>Для водителей</h2>
       <p>Комиссия платформы <b>{v.dfee}%</b> от согласованной цены. Остальное вы получаете после доставки.</p>
@@ -288,7 +286,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
         <li>После доставки стороны оценивают друг друга.</li>
       </ul>
       <h2>Страховка</h2>
-      <p>Водители страхуются сами: Basic — полисом, покрывающим доставки, Pro — коммерческим автополисом и полисом на груз. Клиент может добавить страховку груза к любому заказу. {v.brand} — площадка и сама грузы не перевозит.</p>
+      <p>Водители страхуются сами: Basic — полисом, покрывающим доставки, Pro — коммерческим автополисом и полисом на груз. {v.brand} — площадка и сама грузы не перевозит.</p>
       <h2>Что нельзя отправлять</h2>
       <p>Опасные грузы (взрывчатые вещества, легковоспламеняющиеся жидкости, газовые баллоны, едкие вещества), оружие и боеприпасы, незаконные предметы, каннабис и алкоголь, рецептурные лекарства, наличные, живых животных, останки и всё, что водителю запрещено перевозить по закону.</p>
       <h2>Проблемы</h2>
@@ -301,7 +299,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <h3>Когда списываются деньги?</h3><p>Когда водитель подтвердил заказ. Разместить заказ — бесплатно.</p>
       <h3>Что если заказ никто не возьмёт?</h3><p>Если водитель не подтвердит заказ до конца окна погрузки, заказ закроется и ничего не спишется.</p>
       <h3>Можно поговорить с водителем по телефону?</h3><p>Используйте чат на странице заказа. Контакты скрываются, чтобы работали защита оплаты и страховка.</p>
-      <h3>Застрахован ли мой груз?</h3><p>Его покрывает полис водителя в пределах лимитов. Для надёжности добавьте страховку груза: {v.ins}% от объявленной стоимости, минимум {v.insMin}.</p>
+      <h3>Застрахован ли мой груз?</h3><p>Его покрывает полис водителя в пределах лимитов. Указывайте реальную стоимость груза: водитель Basic может взять только груз в пределах своего лимита.</p>
       <h3>В каких городах вы работаете?</h3><p>По всей Канаде: доставка по городу, межгород и между провинциями. Наличие водителей зависит от маршрута; оповещения сообщат, когда водитель появится.</p>
       <h3>Я водитель. Нужны ли коммерческие права?</h3><p>Для большинства легковых, внедорожников, пикапов и фургонов достаточно обычных прав. Для тяжёлых машин и коммерческих поездок между провинциями может понадобиться сертификат безопасности перевозчика; проверьте правила своей провинции.</p>
       <h3>Зачем водителям указывать SIN или BN?</h3><p>Закон Канады обязывает платформы ежегодно сообщать в CRA о доходах продавцов. Без этого мы обязаны задерживать выплаты.</p>
@@ -317,7 +315,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <h2>2. Аккаунты</h2>
       <p>Пользователю должно быть не меньше 18 лет, данные должны быть достоверными. Вы отвечаете за действия в своём аккаунте. Один человек — один аккаунт.</p>
       <h2>3. Заказы, цены и оплата</h2>
-      <p>Клиент назначает или принимает цену. Водитель может принять её или сделать одно встречное предложение, Клиент — тоже одно. Когда Водитель подтверждает заказ, с карты Клиента списываются согласованная цена, сервисный сбор {v.fee}% и страховка груза, если она выбрана. Платежи обрабатывает Stripe. Водитель получает согласованную цену за вычетом комиссии {v.dfee}% после доставки.</p>
+      <p>Клиент назначает или принимает цену. Водитель может принять её или сделать одно встречное предложение, Клиент — тоже одно. Когда Водитель подтверждает заказ, с карты Клиента списываются согласованная цена и сервисный сбор {v.fee}%. Платежи обрабатывает Stripe. Водитель получает согласованную цену за вычетом комиссии {v.dfee}% после доставки.</p>
       <h2>4. Отмена</h2>
       <p>До подтверждения Водителем отмена бесплатна. После подтверждения: больше чем за {v.late} ч до погрузки — 5% цены Водителю и 5% {v.brand}; меньше чем за {v.late} ч или после выезда Водителя — 30% Водителю и 10% {v.brand}; если Водитель приехал, а груза нет — 40% Водителю и 10% {v.brand}. После подтверждения сервисный сбор не возвращается. Если отказывается Водитель, Клиенту возвращаются все деньги.</p>
       <h2>5. Водители</h2>
@@ -327,7 +325,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <h2>7. Общение вне площадки</h2>
       <p>Пользователи общаются и платят только через {v.brand}. Договариваться о заказах вне площадки с пользователями, найденными на {v.brand}, запрещено; такие сделки лишаются защиты оплаты.</p>
       <h2>8. Ответственность</h2>
-      <p>В пределах, допустимых законом, {v.brand} не отвечает за утрату или повреждение груза, задержки и действия пользователей. Претензии об утрате или повреждении предъявляются к страховке Водителя или к страховке груза, купленной с заказом. {v.brand} может помогать в разборе споров и задерживать или возвращать платежи по спорным заказам.</p>
+      <p>В пределах, допустимых законом, {v.brand} не отвечает за утрату или повреждение груза, задержки и действия пользователей. Претензии об утрате или повреждении предъявляются к страховке Водителя. {v.brand} может помогать в разборе споров и задерживать или возвращать платежи по спорным заказам.</p>
       <h2>9. Блокировка</h2>
       <p>Мы можем приостановить аккаунт за мошенничество, угрозу безопасности, частые отмены, истёкшую страховку или нарушение этих условий.</p>
       <h2>10. Право</h2>
@@ -380,7 +378,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       <p>Vous gardez {100 - v.dfee} % du prix convenu. Les frais de la plateforme sont de {v.dfee} %. Les paiements arrivent sur votre compte bancaire par Stripe après chaque livraison.</p>
       <h2>Deux niveaux</h2>
       <ul>
-        <li><b>Basic</b> : en acceptant l’entière responsabilité de la marchandise, des chargements d’une valeur jusqu’à 3 000 $ avec une assurance auto personnelle et jusqu’à 50 000 $ avec une assurance auto commerciale ; avec une assurance marchandise, jusqu’à 100 000 $. Quand le client achète l’assurance marchandise, au moins jusqu’à 5 000 $.</li>
+        <li><b>Basic</b> : en acceptant l’entière responsabilité de la marchandise, des chargements d’une valeur jusqu’à 3 000 $ avec une assurance auto personnelle et jusqu’à 50 000 $ avec une assurance auto commerciale ; avec une assurance marchandise, jusqu’à 100 000 $.</li>
         <li><b>Pro</b> : assurances auto commerciale et marchandise. Vous voyez les nouvelles commandes en premier (environ 2–3 minutes en ville, 30 minutes entre villes) et pouvez prendre tout chargement, quelle que soit sa valeur.</li>
       </ul>
       <h2>Ce qu’il vous faut</h2>
@@ -428,7 +426,6 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       <ul>
         <li><b>Le prix pour le chauffeur</b> est celui que vous convenez ensemble. Nous en suggérons un selon la taille et la distance ; les trajets déjà prévus coûtent généralement moins cher.</li>
         <li><b>Frais de service : {v.fee} %</b> du prix du chauffeur, débités avec la commande.</li>
-        <li><b>Assurance marchandise (facultative) : {v.ins} %</b> de la valeur déclarée, minimum {v.insMin}. Disponible pour toute valeur, même 20 $.</li>
       </ul>
       <h2>Pour les chauffeurs</h2>
       <p>Frais de plateforme : <b>{v.dfee} %</b> du prix convenu. Vous recevez le reste après la livraison.</p>
@@ -459,7 +456,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
         <li>Les deux côtés s’évaluent après la livraison.</li>
       </ul>
       <h2>Assurance</h2>
-      <p>Les chauffeurs ont leur propre assurance : une police qui couvre les livraisons pour le niveau Basic, des assurances auto commerciale et marchandise pour le niveau Pro. Les clients peuvent ajouter une assurance marchandise à toute commande. {v.brand} est une plateforme et ne transporte pas de marchandises elle-même.</p>
+      <p>Les chauffeurs ont leur propre assurance : une police qui couvre les livraisons pour le niveau Basic, des assurances auto commerciale et marchandise pour le niveau Pro. {v.brand} est une plateforme et ne transporte pas de marchandises elle-même.</p>
       <h2>Ce qu’on ne peut pas envoyer</h2>
       <p>Matières dangereuses (explosifs, liquides inflammables, bonbonnes de gaz, corrosifs), armes et munitions, objets illégaux, cannabis et alcool, médicaments sur ordonnance, argent comptant, animaux vivants, restes humains, et tout ce qu’un chauffeur n’a pas le droit de transporter.</p>
       <h2>Problèmes</h2>
@@ -474,7 +471,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       <h3>Faites-vous les petits déménagements et l’enlèvement de déchets ?</h3><p>Oui, avec des chauffeurs qui ont un pick-up, une fourgonnette ou une remorque. Voir <Link to="/small-moves">petits déménagements</Link> et <Link to="/junk-removal">enlèvement de déchets</Link>.</p>
       <h3>Et si personne ne prend ma commande ?</h3><p>Si aucun chauffeur ne confirme avant la fin de la plage de chargement, la commande se ferme et rien n’est débité.</p>
       <h3>Puis-je parler au chauffeur par téléphone ?</h3><p>Utilisez le clavardage de la commande. Les coordonnées sont masquées pour garder la protection des paiements et l’assurance.</p>
-      <h3>Mon article est-il assuré ?</h3><p>L’assurance du chauffeur le couvre jusqu’à ses limites. Pour plus de certitude, ajoutez une assurance marchandise : {v.ins} % de la valeur déclarée, minimum {v.insMin}.</p>
+      <h3>Mon article est-il assuré ?</h3><p>L’assurance du chauffeur le couvre jusqu’à ses limites. Indiquez la valeur réelle de l’article : un chauffeur Basic ne peut prendre qu’un chargement dans sa limite de couverture.</p>
       <h3>Quelles villes desservez-vous ?</h3><p>Tout le Canada : livraisons locales en ville et trajets entre villes et entre provinces. La disponibilité dépend des chauffeurs sur votre trajet ; les alertes vous préviennent quand un chauffeur apparaît. Voir les <Link to="/cities">villes</Link>.</p>
       <h3>Je suis chauffeur. Ai-je besoin d’un permis commercial ?</h3><p>Pour la plupart des voitures, VUS, pick-up et fourgonnettes, un permis ordinaire suffit. Les véhicules plus lourds et les trajets commerciaux entre provinces peuvent exiger un certificat de sécurité de transporteur ; vérifiez les règles de votre province.</p>
       <h3>Pourquoi demandez-vous un NAS ou un NE aux chauffeurs ?</h3><p>La loi canadienne oblige les plateformes à déclarer chaque année les revenus des vendeurs à l’ARC. Sans ce numéro, nous devons retenir les paiements.</p>

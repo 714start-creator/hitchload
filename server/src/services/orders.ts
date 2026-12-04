@@ -57,6 +57,7 @@ function geometry(ctx: Ctx, p: z.infer<typeof quoteSchema>) {
 }
 
 export async function quote(ctx: Ctx, p: z.infer<typeof quoteSchema>, userId?: string) {
+  p = { ...p, insured: p.insured && ctx.cfg.rules.cargoInsurance };
   const { km, intercity } = geometry(ctx, p);
   const suggested = suggestPriceCents(p.size, km, intercity);
   const b = breakdown(suggested, p.insured, p.declaredValueCents, ctx.cfg.rules);
@@ -71,7 +72,7 @@ export async function quote(ctx: Ctx, p: z.infer<typeof quoteSchema>, userId?: s
     distanceKm: km,
     intercity,
     suggestedPriceCents: suggested,
-    insuranceCents: insuranceCents(p.declaredValueCents, ctx.cfg.rules),
+    insuranceCents: ctx.cfg.rules.cargoInsurance ? insuranceCents(p.declaredValueCents, ctx.cfg.rules) : 0,
     breakdown: b,
     rates: { clientFee: ctx.cfg.rules.clientFeeRate, driverFee: ctx.cfg.rules.driverFeeRate, insurance: ctx.cfg.rules.insuranceRate, insuranceMinCents: ctx.cfg.rules.insuranceMinCents },
     trips,
@@ -108,6 +109,7 @@ const windowText = (o: OrderRow) => windowInZone(o.window_start, o.window_end, p
 // ---------------------------------------------------------------- create
 
 export async function createOrder(ctx: Ctx, clientId: string, p: z.infer<typeof createOrderSchema>) {
+  p = { ...p, insured: p.insured && ctx.cfg.rules.cargoInsurance };
   const u = await one<UserRow>(ctx.db, 'SELECT * FROM users WHERE id = $1', [clientId]);
   if (!u.name || !u.email || !u.terms_accepted_at) throw bad('profile_incomplete', 'Add your name and email and accept the terms first');
   if (!u.payment_method_id || !u.stripe_customer_id) throw paymentRequired('card_required', 'Add a card first');

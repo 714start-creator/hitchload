@@ -37,6 +37,7 @@ export function buildRouter(ctx: Ctx): Router {
     rules: {
       clientFeeRate: ctx.cfg.rules.clientFeeRate,
       driverFeeRate: ctx.cfg.rules.driverFeeRate,
+      cargoInsurance: ctx.cfg.rules.cargoInsurance,
       insuranceRate: ctx.cfg.rules.insuranceRate,
       insuranceMinCents: ctx.cfg.rules.insuranceMinCents,
       basicCargoLimitCents: ctx.cfg.rules.basicCargoLimitCents,

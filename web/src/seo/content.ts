@@ -95,7 +95,7 @@ export const SERVICES: ServicePage[] = [
       ] },
       { h: { en: 'Protected on the way', fr: 'Protégé en route' }, p: [
         PIN,
-        { en: 'The driver’s policy covers the item up to its limits. For a valuable piece, add cargo insurance to the order.', fr: 'L’assurance du chauffeur couvre l’article jusqu’à ses limites. Pour une pièce de valeur, ajoutez une assurance marchandise à la commande.' },
+        { en: 'The driver’s policy covers the item up to its limits. Enter the real value of a valuable piece: a Basic driver can only take a load within their coverage limit.', fr: 'L’assurance du chauffeur couvre l’article jusqu’à ses limites. Indiquez la valeur réelle d’une pièce de valeur : un chauffeur Basic ne peut prendre qu’un chargement dans sa limite de couverture.' },
       ] },
       { h: { en: 'Pricing', fr: 'Le prix' }, p: [PRICE, CHARGE] },
     ],

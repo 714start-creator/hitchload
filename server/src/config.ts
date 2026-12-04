@@ -83,6 +83,8 @@ export function loadConfig() {
     rules: {
       clientFeeRate: num('CLIENT_FEE_RATE', 0.05),
       driverFeeRate: num('DRIVER_FEE_RATE', 0.05),
+      // Cargo insurance sold to clients. Hidden until CARGO_INSURANCE=on.
+      cargoInsurance: str('CARGO_INSURANCE', 'off') === 'on',
       insuranceRate: num('INSURANCE_RATE', 0.015),
       insuranceMinCents: num('INSURANCE_MIN_CENTS', 300),
       basicCargoLimitCents: num('BASIC_CARGO_LIMIT_CENTS', 100_000),

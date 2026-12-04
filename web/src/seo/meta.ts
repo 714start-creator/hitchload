@@ -79,12 +79,12 @@ const STATIC: Record<string, Def> = {
   },
   '/pricing': {
     title: { en: 'Delivery Prices and Fees | Hitchload', fr: 'Prix et frais de livraison | Hitchload' },
-    desc: { en: 'How delivery prices are set on Hitchload: you agree on the price with the driver, plus a small service fee and optional cargo insurance. Cancellation rules.', fr: 'Comment les prix sont fixés sur Hitchload : vous convenez du prix avec le chauffeur, plus de petits frais de service et une assurance marchandise facultative.' },
+    desc: { en: 'How delivery prices are set on Hitchload: you agree on the price with the driver, plus a small service fee. Cancellation rules.', fr: 'Comment les prix sont fixés sur Hitchload : vous convenez du prix avec le chauffeur, plus de petits frais de service. Règles d’annulation.' },
     fr: true,
   },
   '/safety': {
     title: { en: 'Safety, Insurance and Driver Checks | Hitchload', fr: 'Sécurité, assurance et vérification des chauffeurs | Hitchload' },
-    desc: { en: 'ID and criminal record checks for every driver, photos at pickup and delivery, PIN handover and cargo insurance. What cannot be sent.', fr: 'Vérification d’identité et du casier judiciaire pour chaque chauffeur, photos au ramassage et à la livraison, remise avec NIP et assurance marchandise.' },
+    desc: { en: 'ID and criminal record checks for every driver, photos at pickup and delivery, PIN handover and driver insurance. What cannot be sent.', fr: 'Vérification d’identité et du casier judiciaire pour chaque chauffeur, photos au ramassage et à la livraison, remise avec NIP et assurance des chauffeurs.' },
     fr: true,
   },
   '/faq': {
