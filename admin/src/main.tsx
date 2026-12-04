@@ -267,11 +267,11 @@ function DriverDetail({ id, onChange }: { id: string; onChange: () => void }) {
   useEffect(() => {
     if (data) {
       setTier(data.driver.tier);
-      // personal auto policy only (no delivery endorsement / commercial policy): $2,500 unless already approved with another limit
+      // a fresh driver gets the limit of their best policy: cargo 100,000, commercial 50,000, personal 3,000 (dollars)
       const live = (k: string) => data.documents.some((d: any) => d.kind === k && d.status !== 'rejected');
-      const cargoPolicy = live('insurance_cargo') || live('insurance_car_hauling');
+      const best = live('insurance_cargo') || live('insurance_car_hauling') ? 100000 : live('insurance_commercial') ? 50000 : 3000;
       const fresh = data.driver.status !== 'approved';
-      setCargo(String(fresh ? (cargoPolicy ? 100000 : 4000) : data.driver.cargoLimitCents / 100));
+      setCargo(String(fresh ? best : data.driver.cargoLimitCents / 100));
     }
   }, [data]);
   if (error) return <p className="error">{error}</p>;
@@ -382,7 +382,7 @@ function DriverDetail({ id, onChange }: { id: string; onChange: () => void }) {
           }}>Delete user</button>
         </div>
         {afterAcceptAll.length && missing.length ? <p className="small muted">“Accept all” cannot fix: {afterAcceptAll.map((k) => CHECK_LABEL[k] ?? k).join(', ')}. The driver has to complete these.</p> : null}
-        <p className="small muted">Basic with any auto policy (the driver accepts full liability for the goods): items up to $4,000. Basic with a valid cargo policy: up to $100,000. You can set less, not more; these limits are filled in automatically. When the customer buys cargo insurance, Basic drivers can take items up to at least $5,000. Pro: commercial auto + cargo policy, takes any order with no cargo value limit.</p>
+        <p className="small muted">Basic (the driver accepts full liability for the goods): personal auto policy up to $3,000, commercial auto policy up to $50,000, valid cargo policy up to $100,000. You can set less, not more; these limits are filled in automatically. When the customer buys cargo insurance, Basic drivers can take items up to at least $5,000. Pro: commercial auto + cargo policy, takes any order with no cargo value limit.</p>
         {msg ? <p className={msg.ok ? 'ok' : 'error'} role="status">{msg.text}</p> : null}
       </div>
       {msg ? <div className={`toast-admin ${msg.ok ? 'ok' : 'bad'}`} role="status">{msg.text}</div> : null}

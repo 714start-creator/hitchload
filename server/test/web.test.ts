@@ -167,14 +167,18 @@ test('a trip around one city (Edmonton → Edmonton) is allowed and finds local 
   assert.ok(loads.items.some((i: { id: string }) => i.id === o.id));
 });
 
-test('auto policy: accepted only with the driver taking full liability for the goods (up to $4,000); a cargo policy lifts it to $100,000', async () => {
+test('policies: personal auto up to $3,000, commercial auto up to $50,000 (both with full liability for the goods), cargo policy up to $100,000', async () => {
   const s = await signIn(app, '7805550931');
   await s.api.patch('/v1/me', { name: 'Petro Personal', email: 'petro@example.com', acceptTerms: true });
   await s.api.post('/v1/driver');
   const up = await s.api.post('/v1/uploads?purpose=document', JPEG, { 'Content-Type': 'image/jpeg' });
   // every kind of auto policy needs the liability confirmation
-  for (const kind of ['insurance_auto', 'insurance_endorsement', 'insurance_commercial']) {
+  for (const kind of ['insurance_auto', 'insurance_commercial']) {
     await expectError(s.api.post('/v1/driver/documents', { kind, fileKey: up.key, insurer: 'TD', policyNumber: 'X1', expiresOn: '2027-01-01' }), 400, 'risk_ack_required');
+  }
+  // the delivery endorsement and car-hauling policy are no longer offered
+  for (const kind of ['insurance_endorsement', 'insurance_car_hauling']) {
+    await expectError(s.api.post('/v1/driver/documents', { kind, fileKey: up.key, insurer: 'TD', policyNumber: 'X1', expiresOn: '2027-01-01', riskAck: true, coverageCents: 100000 }), 400, 'policy_kind_retired');
   }
   const p = await onboardDriver(app, '7805550932', { name: 'Pavlo Personal', tier: 'basic', personalPolicy: true, approve: false });
   const admin = await signIn(app, '+17800000001');
@@ -184,23 +188,34 @@ test('auto policy: accepted only with the driver taking full liability for the g
   assert.equal(ck(before, 'vehicle_photos'), true);
   assert.equal(ck(before, 'background_clear'), false);
   assert.ok(before.documents.find((d: { kind: string }) => d.kind === 'insurance_auto').riskAcknowledgedAt);
-  // whatever the admin types, an auto policy alone caps the item value at $4,000
+  // whatever the admin types, a personal auto policy alone caps the item value at $3,000
   const done = await admin.api.post(`/v1/admin/drivers/${p.id}/approve-all`, { tier: 'basic', cargoLimitCents: 500000 });
   assert.equal(done.driver.status, 'approved');
-  assert.equal(done.driver.cargoLimitCents, 400000);
+  assert.equal(done.driver.cargoLimitCents, 300000);
   assert.equal(ck(done, 'background_clear'), true, 'accepting the record-check document marks it clear');
-  // a $3,900 item is fine, a $4,100 one is not
+  // a $2,900 item is fine, a $3,100 one is not
   const buyer = await customer(app, '7805550936', 'Bella Buyer');
   const order = (v: number) => buyer.api.post('/v1/orders', { pickup: places.whyteAve, dropoff: places.kensington, size: 'M', declaredValueCents: v, insured: false, windowStart: hours(2), windowEnd: hours(8), priceCents: 9000 });
-  const ok = await order(390000);
-  const tooMuch = await order(410000);
+  const ok = await order(290000);
+  const tooMuch = await order(310000);
+  const mid = await order(4_900_000);
+  const overCommercial = await order(5_100_000);
   const big = await order(9_500_000);
   app.advance(31 * 60_000); // intercity: past the Pro window
   const feed = async () => (await p.api.get('/v1/driver/feed?scope=all')).items as { id: string; eligibility: { canTake: boolean; lockReason?: string } }[];
   let f = await feed();
   assert.equal(f.find((i) => i.id === ok.id)!.eligibility.canTake, true, JSON.stringify(f.find((i) => i.id === ok.id)));
   assert.equal(f.find((i) => i.id === tooMuch.id)!.eligibility.lockReason, 'cargo_limit');
-  // the driver adds a cargo policy; once accepted, items up to $100,000
+  // the driver adds a commercial auto policy; once accepted, items up to $50,000
+  const upC = await p.api.post('/v1/uploads?purpose=document', JPEG, { 'Content-Type': 'image/jpeg' });
+  const comm = await p.api.post('/v1/driver/documents', { kind: 'insurance_commercial', fileKey: upC.key, insurer: 'Intact', policyNumber: 'K-1', expiresOn: '2027-06-30', riskAck: true });
+  await admin.api.post(`/v1/admin/documents/${comm.id}/review`, { status: 'approved' });
+  assert.equal((await p.api.get('/v1/driver')).driver.cargoLimitCents, 5_000_000);
+  f = await feed();
+  assert.equal(f.find((i) => i.id === tooMuch.id)!.eligibility.canTake, true);
+  assert.equal(f.find((i) => i.id === mid.id)!.eligibility.canTake, true);
+  assert.equal(f.find((i) => i.id === overCommercial.id)!.eligibility.lockReason, 'cargo_limit');
+  // then a cargo policy; once accepted, items up to $100,000
   const up2 = await p.api.post('/v1/uploads?purpose=document', JPEG, { 'Content-Type': 'image/jpeg' });
   const cargo = await p.api.post('/v1/driver/documents', { kind: 'insurance_cargo', fileKey: up2.key, insurer: 'Northbridge', policyNumber: 'C-1', expiresOn: '2027-06-30', coverageCents: 5_000_000 });
   await admin.api.post(`/v1/admin/documents/${cargo.id}/review`, { status: 'approved' });
@@ -208,7 +223,7 @@ test('auto policy: accepted only with the driver taking full liability for the g
   f = await feed();
   assert.equal(f.find((i) => i.id === tooMuch.id)!.eligibility.canTake, true);
   assert.equal(f.find((i) => i.id === big.id)!.eligibility.canTake, true);
-  for (const o of [ok, tooMuch, big]) await buyer.api.post(`/v1/orders/${o.id}/cancel`);
+  for (const o of [ok, tooMuch, mid, overCommercial, big]) await buyer.api.post(`/v1/orders/${o.id}/cancel`);
 });
 
 test('vehicle photos are required to send the application', async () => {

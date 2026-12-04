@@ -38,13 +38,13 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <p>You keep {100 - v.dfee}% of the agreed price. The platform fee is {v.dfee}%. Payouts go to your bank account through Stripe after each delivery.</p>
       <h2>Two levels</h2>
       <ul>
-        <li><b>Basic</b>: with an auto policy and your acceptance of full liability for the goods, loads worth up to $4,000; with a cargo insurance policy, up to $100,000. When the customer buys cargo insurance, up to at least $5,000.</li>
+        <li><b>Basic</b>: with your acceptance of full liability for the goods, loads worth up to $3,000 with a personal auto policy and up to $50,000 with a commercial auto policy; with a cargo insurance policy, up to $100,000. When the customer buys cargo insurance, up to at least $5,000.</li>
         <li><b>Pro</b>: commercial auto and cargo policies. You see new orders first (about 2–3 minutes in town, 30 minutes for intercity) and can take any load, whatever the item is worth.</li>
       </ul>
       <h2>What you need</h2>
       <ul>
         <li>A valid driver’s licence and your vehicle registration</li>
-        <li>Insurance that covers paid deliveries (a delivery endorsement or a commercial policy)</li>
+        <li>Auto insurance: a personal or commercial policy (a cargo policy raises your limit)</li>
         <li>A criminal record check</li>
         <li>Photo ID and a selfie (checked by Stripe), and a bank account for payouts</li>
         <li>Your SIN or business number before the first payout: every platform must report drivers’ earnings to CRA each year</li>
@@ -199,13 +199,13 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <p>Вам остаётся {100 - v.dfee}% согласованной цены. Комиссия платформы — {v.dfee}%. Выплаты приходят на банковский счёт через Stripe после каждой доставки.</p>
       <h2>Два уровня</h2>
       <ul>
-        <li><b>Basic</b>: с автостраховкой и согласием нести полную ответственность за груз — грузы стоимостью до $4 000; с полисом на груз — до $100 000. Если клиент купил страховку груза — не меньше чем до $5 000.</li>
+        <li><b>Basic</b>: с согласием нести полную ответственность за груз — с личным автополисом грузы стоимостью до $3 000, с коммерческим — до $50 000; с полисом на груз — до $100 000. Если клиент купил страховку груза — не меньше чем до $5 000.</li>
         <li><b>Pro</b>: коммерческий автополис и полис на груз. Вы видите новые заказы первыми (около 2–3 минут по городу, 30 минут по межгороду) и можете брать любые грузы, независимо от их стоимости.</li>
       </ul>
       <h2>Что нужно</h2>
       <ul>
         <li>Действующие права и регистрация машины</li>
-        <li>Страховка, покрывающая платные доставки (дополнение на доставку или коммерческий полис)</li>
+        <li>Автостраховка: личный или коммерческий полис (полис на груз повышает лимит)</li>
         <li>Справка о несудимости</li>
         <li>Документ с фото и селфи (проверяет Stripe) и банковский счёт для выплат</li>
         <li>SIN или номер бизнеса до первой выплаты: каждая платформа обязана ежегодно сообщать в CRA о доходах водителей</li>

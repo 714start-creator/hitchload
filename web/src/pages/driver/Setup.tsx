@@ -12,7 +12,7 @@ export function Setup() {
 }
 
 const VEHICLES = ['car', 'suv', 'pickup', 'van', 'cargo_van', 'box_truck', 'tow_truck', 'car_hauler'] as const;
-const INSURANCE = ['insurance_endorsement', 'insurance_commercial', 'insurance_cargo', 'insurance_car_hauling', 'insurance_auto'] as const;
+const INSURANCE = ['insurance_auto', 'insurance_commercial', 'insurance_cargo'] as const;
 type Act = (f: () => Promise<unknown>) => Promise<boolean>;
 
 /** Where each checklist item lives on the page, so "Submit" can point at what is missing. */
@@ -374,16 +374,16 @@ function DocStatus({ data, kind }: { data: DriverOverview; kind: string }) {
 function InsuranceForm({ data, act, invalid }: { data: DriverOverview; act: Act; invalid?: boolean }) {
   const { t } = useApp();
   const f = useFormErrors();
-  const [kind, setKind] = useState<(typeof INSURANCE)[number]>('insurance_endorsement');
+  const [kind, setKind] = useState<(typeof INSURANCE)[number]>('insurance_auto');
   const [file, setFile] = useState<{ key: string; url: string }[]>([]);
   const [insurer, setInsurer] = useState('');
   const [policy, setPolicy] = useState('');
   const [expires, setExpires] = useState('');
   const [coverage, setCoverage] = useState('');
   const [riskAck, setRiskAck] = useState(false);
-  const needsCoverage = kind === 'insurance_cargo' || kind === 'insurance_car_hauling';
-  // any auto policy: the driver accepts full liability for the goods (items up to $4,000); a cargo policy: up to $100,000
-  const personal = kind === 'insurance_auto' || kind === 'insurance_endorsement' || kind === 'insurance_commercial';
+  const needsCoverage = kind === 'insurance_cargo';
+  // auto policy: the driver accepts full liability for the goods (personal up to $3,000, commercial up to $50,000); a cargo policy: up to $100,000
+  const personal = kind === 'insurance_auto' || kind === 'insurance_commercial';
   const policies = data.documents.filter((d) => d.kind.startsWith('insurance_'));
   const labels = { file: t('policyFile'), insurer: t('insurer'), policy: t('policyNumber'), expires: t('expiresOn'), coverage: t('coverage'), riskAck: t('riskAckShort') };
   const today = new Date().toISOString().slice(0, 10);

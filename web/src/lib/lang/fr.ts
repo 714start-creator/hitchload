@@ -406,7 +406,7 @@ export const fr: Partial<Dict> = {
   ck_documents_approved: "Documents examinés par notre équipe",
   docFrontBack: "Permis de conduire",
   insuranceDoc: "Police d’assurance",
-  insuranceKindHint: "Toute assurance auto (personnelle, avec avenant livraison ou commerciale) : articles jusqu’à 4 000 $, avec votre acceptation de l’entière responsabilité. Une assurance marchandises : articles jusqu’à 100 000 $.",
+  insuranceKindHint: "Assurance auto personnelle : articles jusqu’à 3 000 $. Assurance auto commerciale : jusqu’à 50 000 $. Avec une assurance auto, vous acceptez l’entière responsabilité des marchandises. Assurance marchandises : jusqu’à 100 000 $.",
   startDriver: "Commencer la demande",
   driverProfile: "Profil du chauffeur",
   refreshStatus: "Vérifier l’état",
@@ -455,7 +455,7 @@ export const fr: Partial<Dict> = {
   policyFile: "Fichier de la police",
   riskAckShort: "Acceptation de la responsabilité des marchandises",
   riskAck: "J’accepte d’être entièrement responsable des marchandises si elles sont endommagées, perdues, volées ou autrement abîmées pendant qu’elles sont sous ma garde.",
-  personalPolicyNote: "Avec une assurance auto, vous pouvez prendre des articles d’une valeur maximale de 4 000 $, et vous en êtes entièrement responsable. Avec une assurance marchandises, jusqu’à 100 000 $.",
+  personalPolicyNote: "Avec une assurance auto personnelle, vous pouvez prendre des articles d’une valeur maximale de 3 000 $, avec une assurance commerciale jusqu’à 50 000 $, et vous en êtes entièrement responsable. Avec une assurance marchandises, jusqu’à 100 000 $.",
   dk_vehicle_side: "Photo du véhicule : côté",
   dk_vehicle_rear: "Photo du véhicule : arrière, plaque visible",
   vehicleSideHow: "Placez-vous sur le côté pour que tout le véhicule entre dans le cadre : les deux roues, l’avant et l’arrière.",
@@ -525,6 +525,7 @@ export const fr: Partial<Dict> = {
 };
 
 export const frErr: ErrDict = {
+  policy_kind_retired: "Téléversez une assurance auto personnelle, une assurance auto commerciale ou une assurance marchandises.",
   internal_error: "Un problème est survenu de notre côté. Réessayez dans quelques minutes.",
   email_service_error: "Impossible d’envoyer le courriel. Réessayez dans quelques minutes.",
   sms_service_error: "Impossible d’envoyer le SMS à ce numéro. Réessayez dans quelques minutes ou contactez le soutien.",

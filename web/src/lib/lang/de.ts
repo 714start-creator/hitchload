@@ -406,7 +406,7 @@ export const de: Partial<Dict> = {
   ck_documents_approved: "Dokumente von unserem Team geprüft",
   docFrontBack: "Führerschein",
   insuranceDoc: "Versicherungspolice",
-  insuranceKindHint: "Jede Kfz-Versicherung (privat, mit Lieferzusatz oder gewerblich): Sendungen bis 4.000 $, mit Ihrer Übernahme der vollen Haftung. Eine Transportversicherung: Sendungen bis 100.000 $.",
+  insuranceKindHint: "Private Kfz-Versicherung: Sendungen bis 3.000 $. Gewerbliche Kfz-Versicherung: bis 50.000 $. Mit einer Kfz-Versicherung übernehmen Sie die volle Haftung für die Ware. Transportversicherung: bis 100.000 $.",
   startDriver: "Antrag beginnen",
   driverProfile: "Fahrerprofil",
   refreshStatus: "Status prüfen",
@@ -455,7 +455,7 @@ export const de: Partial<Dict> = {
   policyFile: "Datei der Police",
   riskAckShort: "Übernahme der Haftung für die Ware",
   riskAck: "Ich akzeptiere, dass ich die volle Haftung für die Ware trage, wenn sie in meiner Obhut beschädigt, verloren, gestohlen oder anderweitig geschädigt wird.",
-  personalPolicyNote: "Mit einer Kfz-Versicherung dürfen Sie Sendungen im Wert bis 4.000 $ übernehmen und haften voll dafür. Mit einer Transportversicherung bis 100.000 $.",
+  personalPolicyNote: "Mit einer privaten Kfz-Versicherung dürfen Sie Sendungen im Wert bis 3.000 $ übernehmen, mit einer gewerblichen bis 50.000 $, und haften voll dafür. Mit einer Transportversicherung bis 100.000 $.",
   dk_vehicle_side: "Fahrzeugfoto: Seite",
   dk_vehicle_rear: "Fahrzeugfoto: Heck, Kennzeichen sichtbar",
   vehicleSideHow: "Stellen Sie sich seitlich hin, sodass das ganze Fahrzeug im Bild ist: beide Räder, Front und Heck.",
@@ -525,6 +525,7 @@ export const de: Partial<Dict> = {
 };
 
 export const deErr: ErrDict = {
+  policy_kind_retired: "Laden Sie eine private oder gewerbliche Kfz-Versicherung oder eine Transportversicherung hoch.",
   internal_error: "Bei uns ist etwas schiefgelaufen. Versuchen Sie es in ein paar Minuten erneut.",
   email_service_error: "Die E-Mail konnte nicht gesendet werden. Versuchen Sie es in ein paar Minuten erneut.",
   sms_service_error: "Die SMS an diese Nummer konnte nicht gesendet werden. Versuchen Sie es in ein paar Minuten erneut oder wenden Sie sich an den Support.",

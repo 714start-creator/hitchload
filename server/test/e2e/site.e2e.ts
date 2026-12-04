@@ -267,7 +267,7 @@ test('a new driver completes the application on the website', async () => {
   await p.locator('.checks li.done', { hasText: 'Vehicle photos: side and rear' }).waitFor();
   // personal auto policy: accepted only with the risk acknowledgement
   await p.selectOption('#ins-kind', 'insurance_auto');
-  await p.getByText('With an auto policy you can take items worth up to $4,000, and you are fully liable for them.').waitFor();
+  await p.getByText('With a personal auto policy you can take items worth up to $3,000', { exact: false }).waitFor();
   await p.click('#ins-save');
   await p.locator('[data-field=riskAck].invalid', { hasText: 'Tick this box to accept liability for the goods' }).waitFor();
   await p.locator('[data-field=insurer].invalid').waitFor();

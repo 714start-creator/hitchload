@@ -15,19 +15,43 @@ export const DOC_KINDS = [
 ] as const;
 export type DocKind = (typeof DOC_KINDS)[number];
 const INSURANCE_KINDS: DocKind[] = ['insurance_auto', 'insurance_endorsement', 'insurance_commercial', 'insurance_cargo', 'insurance_car_hauling'];
-/** Any auto policy (personal, with a delivery endorsement, commercial). Accepted with the driver's confirmation that they carry full liability for the goods. */
+/** Auto policies (personal or commercial). Accepted with the driver's confirmation that they carry full liability for the goods.
+ *  insurance_endorsement is no longer offered; ones already on file count as a personal policy. */
 export const AUTO_POLICY: DocKind[] = ['insurance_auto', 'insurance_endorsement', 'insurance_commercial'];
-/** A policy that insures the goods themselves. */
+/** A policy that insures the goods themselves (insurance_car_hauling: no longer offered, ones on file count as cargo). */
 export const CARGO_POLICY: DocKind[] = ['insurance_cargo', 'insurance_car_hauling'];
-/** Basic drivers with an auto policy only: items worth up to this much. */
-export const AUTO_POLICY_LIMIT_CENTS = 400_000;
-/** Basic drivers with a valid cargo policy: items worth up to this much. */
+/** Policy kinds a driver can upload now. */
+export const OFFERED_POLICY: DocKind[] = ['insurance_auto', 'insurance_commercial', 'insurance_cargo'];
+/** Basic drivers: the item value each policy allows. */
+export const PERSONAL_POLICY_LIMIT_CENTS = 300_000;
+export const COMMERCIAL_POLICY_LIMIT_CENTS = 5_000_000;
 export const CARGO_POLICY_LIMIT_CENTS = 10_000_000;
+/** The lowest limit (any auto policy). */
+export const AUTO_POLICY_LIMIT_CENTS = PERSONAL_POLICY_LIMIT_CENTS;
 
-/** The item value limit a Basic driver gets from their documents. */
+export function policyLimitCents(kind: string): number {
+  if (CARGO_POLICY.includes(kind as DocKind)) return CARGO_POLICY_LIMIT_CENTS;
+  if (kind === 'insurance_commercial') return COMMERCIAL_POLICY_LIMIT_CENTS;
+  return PERSONAL_POLICY_LIMIT_CENTS;
+}
+
+/** SQL for the limit from a driver's approved, unexpired policies ($1 = today; row alias drivers). */
+export const POLICY_LIMIT_SQL = `COALESCE((SELECT MAX(CASE WHEN x.kind IN ('insurance_cargo','insurance_car_hauling') THEN ${CARGO_POLICY_LIMIT_CENTS}
+    WHEN x.kind = 'insurance_commercial' THEN ${COMMERCIAL_POLICY_LIMIT_CENTS} ELSE ${PERSONAL_POLICY_LIMIT_CENTS} END)
+  FROM documents x WHERE x.driver_id = drivers.user_id
+    AND x.kind IN ('insurance_auto','insurance_endorsement','insurance_commercial','insurance_cargo','insurance_car_hauling')
+    AND x.status = 'approved' AND (x.expires_on IS NULL OR x.expires_on >= $1::date)), ${PERSONAL_POLICY_LIMIT_CENTS})`;
+
+/** The item value limit a Basic driver gets from their documents: the best valid policy. */
 export function basicLimitCents(docs: { kind: string; status: string; expiresOn?: string | null; expires_on?: string | null }[], today: string): number {
-  const cargo = docs.some((d) => CARGO_POLICY.includes(d.kind as DocKind) && d.status !== 'rejected' && !((d.expiresOn ?? d.expires_on) && (d.expiresOn ?? d.expires_on)! < today));
-  return cargo ? CARGO_POLICY_LIMIT_CENTS : AUTO_POLICY_LIMIT_CENTS;
+  let best = PERSONAL_POLICY_LIMIT_CENTS;
+  for (const d of docs) {
+    if (!INSURANCE_KINDS.includes(d.kind as DocKind) || d.status === 'rejected') continue;
+    const exp = d.expiresOn ?? d.expires_on;
+    if (exp && exp < today) continue;
+    best = Math.max(best, policyLimitCents(d.kind));
+  }
+  return best;
 }
 
 export interface DocRow {
@@ -167,6 +191,7 @@ export async function addDocument(ctx: Ctx, userId: string, p: z.infer<typeof do
   if (INSURANCE_KINDS.includes(p.kind)) {
     if (!p.insurer || !p.policyNumber || !p.expiresOn) throw bad('insurance_details_required', 'Insurer, policy number and expiry date are required');
     if (p.expiresOn <= ctx.now().toISOString().slice(0, 10)) throw bad('policy_expired', 'This policy has already expired');
+    if (INSURANCE_KINDS.includes(p.kind) && !OFFERED_POLICY.includes(p.kind)) throw bad('policy_kind_retired', 'Upload a personal auto, commercial auto or cargo policy');
     if ((p.kind === 'insurance_cargo' || p.kind === 'insurance_car_hauling') && !p.coverageCents) throw bad('coverage_required', 'Enter the cargo coverage limit');
     if (AUTO_POLICY.includes(p.kind) && p.riskAck !== true) throw bad('risk_ack_required', 'Confirm that you carry full liability for the goods if they are damaged, lost or stolen');
   }
@@ -384,11 +409,11 @@ export async function reviewDocument(ctx: Ctx, adminId: string, docId: string, p
   if (doc.kind === 'background_check') {
     await ctx.db.query('UPDATE drivers SET background_status = $2 WHERE user_id = $1', [doc.driver_id, p.status === 'approved' ? 'clear' : 'failed']);
   }
-  // an accepted cargo policy lifts an approved Basic driver to the cargo-policy limit
-  if (p.status === 'approved' && CARGO_POLICY.includes(doc.kind)) {
+  // an accepted commercial or cargo policy lifts an approved Basic driver to that policy's limit
+  if (p.status === 'approved' && INSURANCE_KINDS.includes(doc.kind)) {
     await ctx.db.query(
       `UPDATE drivers SET cargo_limit_cents = GREATEST(cargo_limit_cents, $2) WHERE user_id = $1 AND tier = 'basic' AND status = 'approved'`,
-      [doc.driver_id, CARGO_POLICY_LIMIT_CENTS],
+      [doc.driver_id, policyLimitCents(doc.kind)],
     );
   }
   await ctx.db.query(`INSERT INTO audit_log(actor_id, action, target, data) VALUES ($1, 'document_reviewed', $2, $3)`, [adminId, docId, p]);
@@ -414,7 +439,7 @@ export async function decideDriver(ctx: Ctx, adminId: string, userId: string, p:
     if (missing.length) throw bad('not_ready', 'Not ready to approve', { missing });
   }
   const tier = p.tier ?? o.driver.tier;
-  // Basic: $4,000 with an auto policy, $100,000 with a cargo policy; an admin may set less, never more. Pro: no limit (see pricing).
+  // Basic: personal auto 3,000, commercial auto 50,000, cargo policy 100,000 (dollars); an admin may set less, never more. Pro: no limit (see pricing).
   const today = ctx.now().toISOString().slice(0, 10);
   const basicMax = basicLimitCents(o.documents, today);
   const cargoLimit = tier === 'pro'

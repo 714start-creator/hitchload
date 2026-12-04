@@ -406,7 +406,7 @@ export const it: Partial<Dict> = {
   ck_documents_approved: "Documenti verificati dal nostro team",
   docFrontBack: "Patente",
   insuranceDoc: "Polizza assicurativa",
-  insuranceKindHint: "Qualsiasi assicurazione auto (personale, con estensione consegne o commerciale): oggetti fino a 4.000 $, con la tua accettazione della piena responsabilità. Una polizza merci: oggetti fino a 100.000 $.",
+  insuranceKindHint: "Assicurazione auto personale: oggetti fino a 3.000 $. Assicurazione auto commerciale: fino a 50.000 $. Con un’assicurazione auto accetti la piena responsabilità della merce. Polizza merci: fino a 100.000 $.",
   startDriver: "Inizia la domanda",
   driverProfile: "Profilo autista",
   refreshStatus: "Controlla lo stato",
@@ -455,7 +455,7 @@ export const it: Partial<Dict> = {
   policyFile: "File della polizza",
   riskAckShort: "Accettazione della responsabilità per la merce",
   riskAck: "Accetto di essere pienamente responsabile della merce se viene danneggiata, persa, rubata o comunque danneggiata mentre è affidata a me.",
-  personalPolicyNote: "Con un’assicurazione auto puoi prendere oggetti di valore fino a 4.000 $ e ne sei pienamente responsabile. Con una polizza merci, fino a 100.000 $.",
+  personalPolicyNote: "Con un’assicurazione auto personale puoi prendere oggetti di valore fino a 3.000 $, con una commerciale fino a 50.000 $, e ne sei pienamente responsabile. Con una polizza merci, fino a 100.000 $.",
   dk_vehicle_side: "Foto del veicolo: lato",
   dk_vehicle_rear: "Foto del veicolo: retro, targa visibile",
   vehicleSideHow: "Mettiti di lato in modo che tutto il veicolo entri nell’inquadratura: entrambe le ruote, davanti e dietro.",
@@ -525,6 +525,7 @@ export const it: Partial<Dict> = {
 };
 
 export const itErr: ErrDict = {
+  policy_kind_retired: "Carica un’assicurazione auto personale, un’assicurazione auto commerciale o una polizza merci.",
   internal_error: "Qualcosa è andato storto da parte nostra. Riprova tra qualche minuto.",
   email_service_error: "Impossibile inviare l’email. Riprova tra qualche minuto.",
   sms_service_error: "Impossibile inviare l’SMS a questo numero. Riprova tra qualche minuto o contatta l’assistenza.",

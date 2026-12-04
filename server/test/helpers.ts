@@ -164,7 +164,7 @@ export async function onboardDriver(app: TestApp, phone: string, o: { name: stri
     { kind: 'license_front' }, { kind: 'license_back' }, { kind: 'registration' }, { kind: 'background_check' }, { kind: 'vehicle_side' }, { kind: 'vehicle_rear' },
     o.personalPolicy
       ? { kind: 'insurance_auto', insurer: 'Intact', policyNumber: 'A-' + phone.slice(-4), expiresOn: '2027-06-30', riskAck: true }
-      : { kind: o.tier === 'pro' ? 'insurance_commercial' : 'insurance_endorsement', insurer: 'Intact', policyNumber: 'P-' + phone.slice(-4), expiresOn: '2027-06-30', riskAck: true },
+      : { kind: o.tier === 'pro' ? 'insurance_commercial' : 'insurance_auto', insurer: 'Intact', policyNumber: 'P-' + phone.slice(-4), expiresOn: '2027-06-30', riskAck: true },
   ];
   if (o.tier === 'pro') docs.push({ kind: 'insurance_cargo', insurer: 'Aviva', policyNumber: 'C-1', coverageCents: 2_500_000, expiresOn: '2027-06-30' });
   for (const d of docs) await s.api.post('/v1/driver/documents', { ...d, fileKey: await up() });

@@ -33,7 +33,7 @@ async function onboard(phone: string, o: { name: string; tier: 'basic' | 'pro'; 
   await s.api.post('/v1/driver/vehicles', { type: o.vehicle, make: o.vehicle === 'pickup' ? 'Ram' : 'Ford', model: o.vehicle === 'pickup' ? '1500' : 'Transit', year: 2021, plate: 'CTX' + phone.slice(-4), registeredWeightKg: 3200, hasTrailer: o.trailer ?? false, equipment: ['straps', 'blankets'] });
   const docs: Record<string, unknown>[] = [
     { kind: 'license_front' }, { kind: 'license_back' }, { kind: 'registration' }, { kind: 'background_check' }, { kind: 'vehicle_side' }, { kind: 'vehicle_rear' },
-    { kind: o.tier === 'pro' ? 'insurance_commercial' : 'insurance_endorsement', insurer: 'Intact', policyNumber: 'P-' + phone.slice(-4), expiresOn: '2027-06-30', riskAck: true },
+    { kind: o.tier === 'pro' ? 'insurance_commercial' : 'insurance_auto', insurer: 'Intact', policyNumber: 'P-' + phone.slice(-4), expiresOn: '2027-06-30', riskAck: true },
   ];
   if (o.tier === 'pro') docs.push({ kind: 'insurance_cargo', insurer: 'Aviva', policyNumber: 'C-1', coverageCents: 2_500_000, expiresOn: '2027-06-30' });
   for (const d of docs) await s.api.post('/v1/driver/documents', { ...d, fileKey: await upload(s.api, 'document') });
@@ -318,8 +318,8 @@ test('test cards survive a server restart (payment stand-in loses its memory)', 
   assert.equal(taken.status, 'agreed');
 });
 
-test('cargo limits: Basic with a delivery endorsement ($4,000) cannot take a $4,500 fridge unless the customer insures it', async () => {
-  assert.equal((await basic.api.get('/v1/driver')).driver.cargoLimitCents, 400000);
+test('cargo limits: Basic with a personal auto policy ($3,000) cannot take a $4,500 fridge unless the customer insures it', async () => {
+  assert.equal((await basic.api.get('/v1/driver')).driver.cargoLimitCents, 300000);
   const o = await anna.api.post('/v1/orders', { pickup: places.ikeaEdmonton, dropoff: places.secord, size: 'L', declaredValueCents: 450000, insured: false, windowStart: hours(2), windowEnd: hours(5) });
   app.advance(3 * 60_000);
   const item = (await basic.api.get('/v1/driver/feed')).items.find((i: { id: string }) => i.id === o.id);
@@ -390,13 +390,13 @@ test('dispute: admin refunds part of the charge', async () => {
 });
 
 test('insurance expiry: reminders at 30 and 7 days, pause when it lapses', async () => {
-  await app.ctx.db.query(`UPDATE documents SET expires_on = current_date + 20 WHERE driver_id = $1 AND kind = 'insurance_endorsement'`, [basic.id]);
+  await app.ctx.db.query(`UPDATE documents SET expires_on = current_date + 20 WHERE driver_id = $1 AND kind = 'insurance_auto'`, [basic.id]);
   let r = await insuranceCheck(app.ctx);
   assert.equal(r.reminded, 1);
-  await app.ctx.db.query(`UPDATE documents SET expires_on = current_date + 5 WHERE driver_id = $1 AND kind = 'insurance_endorsement'`, [basic.id]);
+  await app.ctx.db.query(`UPDATE documents SET expires_on = current_date + 5 WHERE driver_id = $1 AND kind = 'insurance_auto'`, [basic.id]);
   r = await insuranceCheck(app.ctx);
   assert.equal(r.reminded, 1);
-  await app.ctx.db.query(`UPDATE documents SET expires_on = current_date - 1 WHERE driver_id = $1 AND kind = 'insurance_endorsement'`, [basic.id]);
+  await app.ctx.db.query(`UPDATE documents SET expires_on = current_date - 1 WHERE driver_id = $1 AND kind = 'insurance_auto'`, [basic.id]);
   r = await insuranceCheck(app.ctx);
   assert.equal(r.paused, 1);
   assert.equal((await basic.api.get('/v1/me')).driver.status, 'paused');
