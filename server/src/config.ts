@@ -3,13 +3,14 @@
 // disk storage, logged push), so the whole flow runs on a laptop.
 
 function str(name: string, fallback?: string): string {
-  const v = process.env[name];
+  const v = process.env[name]?.trim();
   if (v !== undefined && v !== '') return v;
   if (fallback !== undefined) return fallback;
   throw new Error(`Missing required environment variable ${name}`);
 }
+// values pasted into a hosting panel often carry a stray space or line break
 function opt(name: string): string | undefined {
-  const v = process.env[name];
+  const v = process.env[name]?.trim();
   return v === undefined || v === '' ? undefined : v;
 }
 function num(name: string, fallback: number): number {
