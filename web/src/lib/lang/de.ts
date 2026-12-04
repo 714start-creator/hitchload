@@ -413,6 +413,7 @@ export const de: Partial<Dict> = {
   ck_documents_approved: "Dokumente von unserem Team geprüft",
   docFrontBack: "Führerschein",
   insuranceDoc: "Versicherungspolice",
+  addPolicy: "+ Weitere Police hinzufügen (z. B. Transport, um Ihr Limit zu erhöhen)",
   insuranceKindHint: "Private Kfz-Versicherung: Sendungen bis 3.000 $. Gewerbliche Kfz-Versicherung: bis 50.000 $. Mit einer Kfz-Versicherung übernehmen Sie die volle Haftung für die Ware. Transportversicherung: bis 100.000 $.",
   startDriver: "Antrag beginnen",
   driverProfile: "Fahrerprofil",

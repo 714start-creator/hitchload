@@ -413,6 +413,7 @@ export const it: Partial<Dict> = {
   ck_documents_approved: "Documenti verificati dal nostro team",
   docFrontBack: "Patente",
   insuranceDoc: "Polizza assicurativa",
+  addPolicy: "+ Aggiungi un’altra polizza (es. merce, per aumentare il limite)",
   insuranceKindHint: "Assicurazione auto personale: oggetti fino a 3.000 $. Assicurazione auto commerciale: fino a 50.000 $. Con un’assicurazione auto accetti la piena responsabilità della merce. Polizza merci: fino a 100.000 $.",
   startDriver: "Inizia la domanda",
   driverProfile: "Profilo autista",

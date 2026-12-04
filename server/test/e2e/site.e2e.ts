@@ -329,6 +329,11 @@ test('a new driver completes the application on the website', async () => {
   await p.check('#ins-risk-ack');
   await p.click('#ins-save');
   await p.locator('.checks li.done', { hasText: 'Auto policy and acceptance of liability for the goods' }).waitFor();
+  // the saved policy folds the form away and the card turns green like the other documents
+  // (the documents section itself folds once everything in it is done)
+  await p.locator('#ins-add').waitFor({ state: 'attached' });
+  assert.equal(await p.locator('#ins-insurer').count(), 0);
+  assert.match((await p.locator('#ins-card').getAttribute('class')) ?? '', /\bhl\b/);
   await p.click('button:has-text("Start the check")');
   await p.waitForURL(/\/driver\/setup\?done=identity/);
   await p.locator('.checks li.done', { hasText: 'ID verified by Stripe' }).waitFor();

@@ -413,6 +413,7 @@ export const fr: Partial<Dict> = {
   ck_documents_approved: "Documents examinés par notre équipe",
   docFrontBack: "Permis de conduire",
   insuranceDoc: "Police d’assurance",
+  addPolicy: "+ Ajouter une autre police (p. ex. marchandise, pour augmenter votre limite)",
   insuranceKindHint: "Assurance auto personnelle : articles jusqu’à 3 000 $. Assurance auto commerciale : jusqu’à 50 000 $. Avec une assurance auto, vous acceptez l’entière responsabilité des marchandises. Assurance marchandises : jusqu’à 100 000 $.",
   startDriver: "Commencer la demande",
   driverProfile: "Profil du chauffeur",

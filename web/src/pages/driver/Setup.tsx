@@ -401,6 +401,10 @@ function InsuranceForm({ data, act, invalid }: { data: DriverOverview; act: Act;
   // auto policy: the driver accepts full liability for the goods (personal up to $3,000, commercial up to $50,000); a cargo policy: up to $100,000
   const personal = kind === 'insurance_auto' || kind === 'insurance_commercial';
   const policies = data.documents.filter((d) => d.kind.startsWith('insurance_'));
+  // once a policy is saved the form folds away; "Add another policy" opens it again (e.g. a cargo policy to raise the limit)
+  const hasPolicy = policies.some((p) => p.status !== 'rejected');
+  const [adding, setAdding] = useState(false);
+  const showForm = !hasPolicy || adding;
   const labels = { file: t('policyFile'), insurer: t('insurer'), policy: t('policyNumber'), expires: t('expiresOn'), coverage: t('coverage'), riskAck: t('riskAckShort') };
   const today = new Date().toISOString().slice(0, 10);
   const save = async () => {
@@ -422,10 +426,10 @@ function InsuranceForm({ data, act, invalid }: { data: DriverOverview; act: Act;
         throw e;
       }
     });
-    if (ok && !fieldErr) { setFile([]); setInsurer(''); setPolicy(''); setExpires(''); setCoverage(''); setRiskAck(false); }
+    if (ok && !fieldErr) { setFile([]); setInsurer(''); setPolicy(''); setExpires(''); setCoverage(''); setRiskAck(false); setAdding(false); }
   };
   return (
-    <div className={`card ${invalid ? 'invalid' : ''}`} id="ins-card">
+    <div className={`card ${hasPolicy ? 'hl' : ''} ${invalid ? 'invalid' : ''}`} id="ins-card">
       <b>{t('insuranceDoc')}</b>
       {invalid ? <span className="small err field-error">{t('errInsuranceMissing')}</span> : null}
       {policies.map((p) => (
@@ -437,6 +441,9 @@ function InsuranceForm({ data, act, invalid }: { data: DriverOverview; act: Act;
           <Pill tone={p.status === 'approved' ? 'go' : p.status === 'pending' ? 'wait' : 'bad'}>{t(p.status === 'approved' ? 'docApproved' : p.status === 'pending' ? 'docPending' : 'docRejected')}</Pill>
         </div>
       ))}
+      {!showForm ? (
+        <Button id="ins-add" small onClick={() => setAdding(true)}>{t('addPolicy')}</Button>
+      ) : <>
       <p className="small muted">{t('insuranceKindHint')}</p>
       <div className="grid2">
         <Field label={t('docKind')}>
@@ -457,7 +464,11 @@ function InsuranceForm({ data, act, invalid }: { data: DriverOverview; act: Act;
       ) : null}
       <PhotoUpload id="ins-file" name="file" invalid={f.errors.file} purpose="document" keys={file} onChange={(k) => { setFile(k); f.clear('file'); }} max={1} accept="image/*,application/pdf" label={t('upload')} />
       <ErrorSummary errors={f.errors} labels={labels} />
-      <Button id="ins-save" onClick={save}>{t('save')}</Button>
+      <div className="row">
+        <Button kind="primary" id="ins-save" onClick={save}>{t('save')}</Button>
+        {hasPolicy ? <Button id="ins-cancel" onClick={() => { setAdding(false); f.setErrors({}); }}>{t('cancel')}</Button> : null}
+      </div>
+      </>}
     </div>
   );
 }
