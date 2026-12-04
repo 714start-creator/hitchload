@@ -287,10 +287,13 @@ export async function startIdentity(ctx: Ctx, userId: string) {
 
 export async function startPayouts(ctx: Ctx, userId: string, email: string | null, phone: string) {
   const d = await getDriver(ctx.db, userId);
+  // Stripe needs a contact email for a payout account
+  if (!email) throw bad('profile_incomplete', 'Add your email in your profile first');
+  const name = d.legal_name ?? null;
   const link = async (stored: string | null) => {
     let accountId = stored;
     if (!accountId) {
-      accountId = await ctx.payments.createConnectedAccount({ userId, email, phone });
+      accountId = await ctx.payments.createConnectedAccount({ userId, email, phone, name });
       await ctx.db.query('UPDATE drivers SET stripe_account_id = $2 WHERE user_id = $1', [userId, accountId]);
     }
     return ctx.payments.onboardingLink(accountId, `${ctx.cfg.publicUrl}/return/payouts`, `${ctx.cfg.publicUrl}/return/payouts?refresh=1`);

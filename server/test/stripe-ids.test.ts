@@ -80,3 +80,34 @@ test('outside-service failures come back with their own code, not a bare 500', a
     mail.send = send;
   }
 });
+
+test('driver payout accounts are created with Stripe Accounts v2 (JSON, v2 version header)', async () => {
+  const { createStripePayments } = await import('../src/providers/payments.js');
+  const calls: { url: string; method: string; headers: Record<string, string>; body: any }[] = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (url: string, init: any) => {
+    calls.push({ url, method: init.method, headers: init.headers, body: init.body && init.headers['Content-Type'] === 'application/json' ? JSON.parse(init.body) : init.body });
+    const res = (status: number, json: unknown) => new Response(JSON.stringify(json), { status, headers: { 'Content-Type': 'application/json' } });
+    if (url.endsWith('/v2/core/accounts')) return res(200, { id: 'acct_v2test' });
+    if (url.endsWith('/v2/core/account_links')) return res(200, { url: 'https://connect.stripe.com/setup/x' });
+    if (url.includes('/v2/core/accounts/acct_v2test')) return res(200, { configuration: { recipient: { capabilities: { stripe_balance: { stripe_transfers: { status: 'active' } } } } } });
+    return res(404, { error: { code: 'not_found', message: 'nope' } });
+  }) as typeof fetch;
+  try {
+    const p = createStripePayments('sk_test_x', 'whsec_x');
+    const id = await p.createConnectedAccount({ userId: 'u1', email: 'd@example.com', phone: '+17805550000', name: 'Dan Driver' });
+    assert.equal(id, 'acct_v2test');
+    const create = calls[0]!;
+    assert.equal(create.headers['Stripe-Version'], '2026-11-18.endive');
+    assert.equal(create.body.dashboard, 'express');
+    assert.equal(create.body.contact_email, 'd@example.com');
+    assert.deepEqual(create.body.defaults.responsibilities, { fees_collector: 'application', losses_collector: 'application' });
+    assert.equal(create.body.configuration.recipient.capabilities.stripe_balance.stripe_transfers.requested, true);
+    assert.equal(create.body.type, undefined, 'no v1 account type');
+    assert.equal(await p.onboardingLink(id, 'https://r', 'https://f'), 'https://connect.stripe.com/setup/x');
+    assert.deepEqual(calls[1]!.body.use_case.account_onboarding.configurations, ['recipient']);
+    assert.equal(await p.accountPayoutsEnabled(id), true);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

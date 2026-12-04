@@ -29,7 +29,7 @@ export interface Payments {
   charge(a: { customerId: string; paymentMethodId: string; amountCents: number; orderId: string; orderNumber: number; idempotencyKey: string }): Promise<ChargeResult>;
   refund(a: { paymentIntentId: string; amountCents: number; idempotencyKey: string }): Promise<{ refundId: string }>;
   transfer(a: { accountId: string; amountCents: number; chargeId: string; orderId: string; idempotencyKey: string }): Promise<{ transferId: string }>;
-  createConnectedAccount(a: { userId: string; email: string | null; phone: string }): Promise<string>;
+  createConnectedAccount(a: { userId: string; email: string | null; phone: string; name?: string | null }): Promise<string>;
   onboardingLink(accountId: string, returnUrl: string, refreshUrl: string): Promise<string>;
   accountPayoutsEnabled(accountId: string): Promise<boolean>;
   createIdentitySession(a: { userId: string; returnUrl: string }): Promise<{ id: string; url: string; clientSecret: string }>;
@@ -38,8 +38,11 @@ export interface Payments {
 
 // ---------------------------------------------------------------- Stripe (REST)
 
-const API = 'https://api.stripe.com/v1';
+const API_ROOT = 'https://api.stripe.com';
+const API = API_ROOT + '/v1';
 const VERSION = '2024-06-20';
+/** API version for the v2 (Accounts v2) endpoints. */
+const VERSION_V2 = '2026-11-18.endive';
 
 function form(obj: Record<string, unknown>, prefix = '', out: string[] = []): string[] {
   for (const [k, v] of Object.entries(obj)) {
@@ -64,7 +67,7 @@ export class StripeError extends Error {
 export function isMissingStripeObject(e: unknown, param?: string): boolean {
   if (!(e instanceof StripeError)) return false;
   const err = e.body?.error;
-  if (err?.code !== 'resource_missing' && !(e.status === 403 && /does not have access to account|not connected to your platform/i.test(err?.message ?? ''))) return false;
+  if (err?.code !== 'resource_missing' && err?.code !== 'not_found' && !(e.status === 403 && /does not have access to account|not connected to your platform/i.test(err?.message ?? ''))) return false;
   return !param || !err?.param || err.param === param || String(err.message ?? '').includes(param);
 }
 
@@ -84,6 +87,17 @@ export function createStripePayments(secretKey: string, webhookSecret: string | 
     if (opts.idempotencyKey) headers['Idempotency-Key'] = opts.idempotencyKey;
     const res = await fetch(url, { method, headers, body });
     const json = (await res.json()) as any;
+    if (!res.ok) throw new StripeError(json?.error?.message ?? `Stripe ${res.status}`, res.status, json);
+    return json as T;
+  }
+
+  /** Stripe API v2: JSON bodies and its own version header. */
+  async function callV2<T = any>(method: 'GET' | 'POST', path: string, body?: Record<string, unknown>, idempotencyKey?: string): Promise<T> {
+    const headers: Record<string, string> = { Authorization: `Bearer ${secretKey}`, 'Stripe-Version': VERSION_V2 };
+    if (body) headers['Content-Type'] = 'application/json';
+    if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey;
+    const res = await fetch(API_ROOT + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    const json = (await res.json().catch(() => ({}))) as any;
     if (!res.ok) throw new StripeError(json?.error?.message ?? `Stripe ${res.status}`, res.status, json);
     return json as T;
   }
@@ -148,30 +162,48 @@ export function createStripePayments(secretKey: string, webhookSecret: string | 
       );
       return { transferId: t.id };
     },
+    // Drivers' payout accounts: Accounts v2 (Stripe refuses v1 "type: express" accounts for new platforms).
+    // Marketplace recipient: Express Dashboard, the platform pays Stripe fees and carries negative balances.
     async createConnectedAccount(a) {
-      const acct = await call(
+      const acct = await callV2(
         'POST',
-        '/accounts',
+        '/v2/core/accounts',
         {
-          type: 'express',
-          country: 'CA',
-          email: a.email ?? undefined,
-          business_type: 'individual',
-          capabilities: { transfers: { requested: true } },
-          business_profile: { mcc: '4215', product_description: 'Independent delivery driver on the Hitchload platform' },
+          contact_email: a.email ?? undefined,
+          display_name: a.name ?? undefined,
+          dashboard: 'express',
+          identity: { country: 'ca' },
+          defaults: { responsibilities: { fees_collector: 'application', losses_collector: 'application' } },
+          configuration: { recipient: { capabilities: { stripe_balance: { stripe_transfers: { requested: true } } } } },
           metadata: { user_id: a.userId },
         },
-        { idempotencyKey: `account-${a.userId}` },
+        `account-v2-${a.userId}`,
       );
       return acct.id as string;
     },
     async onboardingLink(accountId, returnUrl, refreshUrl) {
-      const link = await call('POST', '/account_links', { account: accountId, return_url: returnUrl, refresh_url: refreshUrl, type: 'account_onboarding' });
-      return link.url as string;
+      try {
+        const link = await callV2('POST', '/v2/core/account_links', {
+          account: accountId,
+          use_case: { type: 'account_onboarding', account_onboarding: { configurations: ['recipient'], return_url: returnUrl, refresh_url: refreshUrl } },
+        });
+        return link.url as string;
+      } catch (e) {
+        if (isMissingStripeObject(e)) throw e;
+        // an account made with the v1 API: v1 onboarding link
+        const link = await call('POST', '/account_links', { account: accountId, return_url: returnUrl, refresh_url: refreshUrl, type: 'account_onboarding' });
+        return link.url as string;
+      }
     },
     async accountPayoutsEnabled(accountId) {
-      const acct = await call('GET', `/accounts/${accountId}`);
-      return Boolean(acct.payouts_enabled);
+      try {
+        const acct = await callV2('GET', `/v2/core/accounts/${accountId}?include=configuration.recipient`);
+        return acct.configuration?.recipient?.capabilities?.stripe_balance?.stripe_transfers?.status === 'active';
+      } catch (e) {
+        if (isMissingStripeObject(e)) throw e;
+        const acct = await call('GET', `/accounts/${accountId}`);
+        return Boolean(acct.payouts_enabled);
+      }
     },
     async createIdentitySession(a) {
       const s = await call('POST', '/identity/verification_sessions', {
