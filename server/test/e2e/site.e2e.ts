@@ -48,6 +48,10 @@ const hours = (h: number) => new Date(app.ctx.now().getTime() + h * 3_600_000).t
 
 async function signInUi(p: Page, phone: string, profile?: { name: string; email: string }) {
   await p.fill('#phone', phone);
+  // SMS consent shown before the code is requested (Twilio toll-free requirement)
+  const consent = await p.locator('#sms-consent').textContent();
+  assert.match(consent ?? '', /STOP/);
+  assert.equal(await p.locator('#sms-consent a[href$="/privacy"]').count(), 1);
   await p.click('button[type=submit]');
   const hint = await p.locator('.notice', { hasText: /code/i }).textContent();
   await p.fill('#code', /\d{6}/.exec(hint!)![0]);

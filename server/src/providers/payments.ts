@@ -79,7 +79,9 @@ export function isMissingStripeObject(e: unknown, param?: string): boolean {
   return !param || !err?.param || err.param === param || String(err.message ?? '').includes(param);
 }
 
-export function createStripePayments(secretKey: string, webhookSecret: string | undefined): Payments {
+/** webhookSecrets: one per Stripe endpoint (platform events, connected-account events); a signature valid for any of them is accepted. */
+export function createStripePayments(secretKey: string, webhookSecrets: string | (string | undefined)[] | undefined): Payments {
+  const secrets = (Array.isArray(webhookSecrets) ? webhookSecrets : [webhookSecrets]).filter((x): x is string => !!x);
   async function call<T = any>(method: 'GET' | 'POST' | 'DELETE', path: string, params?: Record<string, unknown>, opts: { idempotencyKey?: string; version?: string } = {}): Promise<T> {
     const headers: Record<string, string> = {
       Authorization: `Bearer ${secretKey}`,
@@ -228,8 +230,12 @@ export function createStripePayments(secretKey: string, webhookSecret: string | 
       return { id: s.id, url: s.url, clientSecret: s.client_secret };
     },
     parseWebhook(raw, signature) {
-      if (!webhookSecret || !signature) return null;
-      return verifyStripeSignature(raw, signature, webhookSecret);
+      if (!signature) return null;
+      for (const secret of secrets) {
+        const ev = verifyStripeSignature(raw, signature, secret);
+        if (ev) return ev;
+      }
+      return null;
     },
   };
 }

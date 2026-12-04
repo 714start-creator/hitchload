@@ -45,6 +45,10 @@ export function SignIn() {
               <input id="phone" inputMode="tel" autoComplete="tel-national" placeholder="(780) 555-0123" value={phone} onChange={(e) => { setPhone(maskPhone(e.target.value)); f.clear('phone'); }} autoFocus />
             </Field>
             <Button kind="primary" type="submit">{t('getCode')}</Button>
+            <p id="sms-consent" className="small muted">
+              {t('smsConsent', { btn: t('getCode'), terms: '\u0000', privacy: '\u0001' }).split(/(\u0000|\u0001)/).map((part, i) =>
+                part === '\u0000' ? <Link key={i} to="/terms">{t('termsPage')}</Link> : part === '\u0001' ? <Link key={i} to="/privacy">{t('privacyPage')}</Link> : <span key={i}>{part}</span>)}
+            </p>
           </form>
         ) : (
           <form className="stack" noValidate onSubmit={async (e) => {

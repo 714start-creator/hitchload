@@ -45,6 +45,8 @@ export function loadConfig() {
     stripe: {
       secretKey: opt('STRIPE_SECRET_KEY'),
       webhookSecret: opt('STRIPE_WEBHOOK_SECRET'),
+      // second endpoint for events from connected accounts (drivers' account.updated)
+      connectWebhookSecret: opt('STRIPE_CONNECT_WEBHOOK_SECRET'),
       publishableKey: opt('STRIPE_PUBLISHABLE_KEY') ?? '',
     },
     twilio: {

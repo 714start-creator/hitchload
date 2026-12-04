@@ -8,7 +8,7 @@ import { haversineKm, matchRoute, roadKm, sameCity } from '../src/lib/geo.js';
 import { inQuietHours, normalizePhone } from '../src/lib/phone.js';
 import { breakdown, cancelSplit, cargoLimitCents, insuranceCents, suggestPriceCents, tripPriceCents } from '../src/lib/pricing.js';
 import { inlineParams } from '../src/db/psql.js';
-import { stripeForm, verifyStripeSignature } from '../src/providers/payments.js';
+import { createStripePayments, stripeForm, verifyStripeSignature } from '../src/providers/payments.js';
 import { presignGet } from '../src/providers/storage.js';
 import { maxSizeFor, validSin } from '../src/services/drivers.js';
 import { sizeFits } from '../src/services/trips.js';
@@ -131,6 +131,18 @@ test('Stripe form encoding and webhook signature', () => {
   assert.equal(verifyStripeSignature(body, `t=${t},v1=${sig}`, secret, 300, t + 10)?.id, 'evt_1');
   assert.equal(verifyStripeSignature(body, `t=${t},v1=${sig}`, secret, 300, t + 1000), null);
   assert.equal(verifyStripeSignature(body, `t=${t},v1=deadbeef`, secret, 300, t), null);
+
+});
+
+test('Stripe webhooks are accepted from either endpoint secret', () => {
+  const body = Buffer.from(JSON.stringify({ id: 'evt_2', type: 'account.updated', data: { object: {} } }));
+  const t = Math.floor(Date.now() / 1000);
+  const sign = (secret: string) => `t=${t},v1=${createHmac('sha256', secret).update(`${t}.${body.toString()}`).digest('hex')}`;
+  const p = createStripePayments('sk_test_x', ['whsec_platform', undefined, 'whsec_connect']);
+  assert.equal(p.parseWebhook(body, sign('whsec_platform'))?.id, 'evt_2');
+  assert.equal(p.parseWebhook(body, sign('whsec_connect'))?.id, 'evt_2');
+  assert.equal(p.parseWebhook(body, sign('whsec_other')), null);
+  assert.equal(createStripePayments('sk_test_x', 'whsec_platform').parseWebhook(body, sign('whsec_platform'))?.id, 'evt_2');
 });
 
 test('S3 presigned URL matches the AWS documentation example', () => {
