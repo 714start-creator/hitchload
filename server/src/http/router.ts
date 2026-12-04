@@ -2,6 +2,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { z, type ZodTypeAny } from 'zod';
 import { HttpError, bad, unauthorized } from '../lib/errors.js';
+import { StripeError } from '../providers/payments.js';
 
 export interface AuthUser {
   id: string;
@@ -169,8 +170,11 @@ export class Router {
     } catch (e) {
       const err = e instanceof HttpError ? e : null;
       if (!err) this.opts.log(`unhandled error ${method} ${url.pathname}`, e);
-      const status = err?.status ?? 500;
-      const payload = { error: { code: err?.code ?? 'internal_error', message: err?.message ?? 'Something went wrong on our side', details: err?.details } };
+      const svc = err ? null : serviceFailure(e);
+      const status = err?.status ?? (svc ? 502 : 500);
+      const payload = err
+        ? { error: { code: err.code, message: err.message, details: err.details } }
+        : { error: { code: svc?.code ?? 'internal_error', message: svc?.message ?? 'Something went wrong on our side. Try again in a few minutes.' } };
       if (!res.headersSent) res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify(payload));
     } finally {
@@ -214,4 +218,15 @@ export class RateLimiter {
     h.n++;
     return h.n <= this.limit;
   }
+}
+
+/** Unexpected errors from an outside service (email, SMS, payments, file storage) get their own code,
+ *  so the site can tell the person what failed instead of a generic message. */
+function serviceFailure(e: unknown): { code: string; message: string } | null {
+  const msg = e instanceof Error ? e.message : '';
+  if (e instanceof StripeError) return { code: 'payment_service_error', message: 'The payment service did not respond. Try again in a few minutes.' };
+  if (/^(Resend|Postmark) \d/.test(msg)) return { code: 'email_service_error', message: 'We could not send the email. Try again in a few minutes.' };
+  if (/^Twilio \d/.test(msg)) return { code: 'sms_service_error', message: 'We could not send the SMS to this number. Try again in a few minutes or contact support.' };
+  if (/^S3 upload failed/.test(msg)) return { code: 'storage_service_error', message: 'We could not save the file. Try again in a few minutes.' };
+  return null;
 }

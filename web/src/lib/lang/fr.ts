@@ -525,6 +525,11 @@ export const fr: Partial<Dict> = {
 };
 
 export const frErr: ErrDict = {
+  internal_error: "Un problème est survenu de notre côté. Réessayez dans quelques minutes.",
+  email_service_error: "Impossible d’envoyer le courriel. Réessayez dans quelques minutes.",
+  sms_service_error: "Impossible d’envoyer le SMS à ce numéro. Réessayez dans quelques minutes ou contactez le soutien.",
+  payment_service_error: "Le service de paiement n’a pas répondu. Réessayez dans quelques minutes.",
+  storage_service_error: "Impossible d’enregistrer le fichier. Réessayez dans quelques minutes.",
   network: "Aucune connexion au serveur. Vérifiez votre connexion Internet et réessayez.",
   invalid_phone: "Entrez un numéro de cellulaire canadien ou américain à 10 chiffres.",
   invalid_code: "Le code est erroné ou a expiré.",

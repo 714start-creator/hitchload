@@ -525,6 +525,11 @@ export const de: Partial<Dict> = {
 };
 
 export const deErr: ErrDict = {
+  internal_error: "Bei uns ist etwas schiefgelaufen. Versuchen Sie es in ein paar Minuten erneut.",
+  email_service_error: "Die E-Mail konnte nicht gesendet werden. Versuchen Sie es in ein paar Minuten erneut.",
+  sms_service_error: "Die SMS an diese Nummer konnte nicht gesendet werden. Versuchen Sie es in ein paar Minuten erneut oder wenden Sie sich an den Support.",
+  payment_service_error: "Der Zahlungsdienst hat nicht geantwortet. Versuchen Sie es in ein paar Minuten erneut.",
+  storage_service_error: "Die Datei konnte nicht gespeichert werden. Versuchen Sie es in ein paar Minuten erneut.",
   network: "Keine Verbindung zum Server. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
   invalid_phone: "Geben Sie eine 10-stellige kanadische oder US-Handynummer ein.",
   invalid_code: "Der Code ist falsch oder abgelaufen.",

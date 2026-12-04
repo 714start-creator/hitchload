@@ -56,3 +56,27 @@ test('stand-in ids are cleared on start with real Stripe; a customer unknown to 
     pay.createCardSetup = orig;
   }
 });
+
+test('outside-service failures come back with their own code, not a bare 500', async () => {
+  const c = await customer(app, '7805550972', 'Sam Service');
+  const pay = app.ctx.payments as any;
+  const orig = pay.createCardSetup;
+  pay.createCardSetup = async () => {
+    throw new StripeError('Stripe is down', 500, { error: { message: 'down' } });
+  };
+  try {
+    await assert.rejects(c.api.post('/v1/me/card/setup'), (e: any) => e.status === 502 && e.body?.error?.code === 'payment_service_error');
+  } finally {
+    pay.createCardSetup = orig;
+  }
+  const mail = app.ctx.email as any;
+  const send = mail.send;
+  mail.send = async () => {
+    throw new Error('Resend 401: {"message":"API key is invalid"}');
+  };
+  try {
+    await assert.rejects(c.api.post('/v1/me/email/verify'), (e: any) => e.status === 502 && e.body?.error?.code === 'email_service_error');
+  } finally {
+    mail.send = send;
+  }
+});

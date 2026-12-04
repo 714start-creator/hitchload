@@ -525,6 +525,11 @@ export const he: Partial<Dict> = {
 };
 
 export const heErr: ErrDict = {
+  internal_error: "משהו השתבש אצלנו. נסו שוב בעוד כמה דקות.",
+  email_service_error: "לא הצלחנו לשלוח את האימייל. נסו שוב בעוד כמה דקות.",
+  sms_service_error: "לא הצלחנו לשלוח SMS למספר הזה. נסו שוב בעוד כמה דקות או פנו לתמיכה.",
+  payment_service_error: "שירות התשלומים לא הגיב. נסו שוב בעוד כמה דקות.",
+  storage_service_error: "לא הצלחנו לשמור את הקובץ. נסו שוב בעוד כמה דקות.",
   network: "אין חיבור לשרת. בדקו את האינטרנט ונסו שוב.",
   invalid_phone: "הזינו מספר נייד קנדי או אמריקאי בן 10 ספרות.",
   invalid_code: "הקוד שגוי או שפג תוקפו.",

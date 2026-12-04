@@ -525,6 +525,11 @@ export const it: Partial<Dict> = {
 };
 
 export const itErr: ErrDict = {
+  internal_error: "Qualcosa è andato storto da parte nostra. Riprova tra qualche minuto.",
+  email_service_error: "Impossibile inviare l’email. Riprova tra qualche minuto.",
+  sms_service_error: "Impossibile inviare l’SMS a questo numero. Riprova tra qualche minuto o contatta l’assistenza.",
+  payment_service_error: "Il servizio di pagamento non ha risposto. Riprova tra qualche minuto.",
+  storage_service_error: "Impossibile salvare il file. Riprova tra qualche minuto.",
   network: "Nessuna connessione al server. Controlla internet e riprova.",
   invalid_phone: "Inserisci un numero di cellulare canadese o statunitense di 10 cifre.",
   invalid_code: "Il codice è errato o scaduto.",

@@ -1051,6 +1051,11 @@ const ERR: Record<string, { en: string; ru: string }> = {
   too_many_alerts: { en: 'You can keep up to 20 route alerts.', ru: 'Можно держать до 20 оповещений о маршрутах.' },
   unknown_city: { en: 'Choose a city from the list.', ru: 'Выберите город из списка.' },
   account_blocked: { en: 'This account is blocked. Contact support.', ru: 'Аккаунт заблокирован. Напишите в поддержку.' },
+  internal_error: { en: 'Something went wrong on our side. Try again in a few minutes.', ru: 'У нас что-то пошло не так. Попробуйте через несколько минут.' },
+  email_service_error: { en: 'We could not send the email. Try again in a few minutes.', ru: 'Не удалось отправить письмо. Попробуйте через несколько минут.' },
+  sms_service_error: { en: 'We could not send the SMS to this number. Try again in a few minutes or contact support.', ru: 'Не удалось отправить SMS на этот номер. Попробуйте через несколько минут или напишите в поддержку.' },
+  payment_service_error: { en: 'The payment service did not respond. Try again in a few minutes.', ru: 'Платёжный сервис не ответил. Попробуйте через несколько минут.' },
+  storage_service_error: { en: 'We could not save the file. Try again in a few minutes.', ru: 'Не удалось сохранить файл. Попробуйте через несколько минут.' },
 };
 
 export type ErrDict = Partial<Record<string, string>>;
