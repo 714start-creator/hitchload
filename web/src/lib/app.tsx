@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { api, getToken, setToken, setUnauthorizedHandler } from './api';
 import { errorText, isLang, langInfo, translate, type Key, type Lang } from './i18n';
 import type { City, Me, SiteConfig } from './types';
+import { hasFrench, langPath, pageMeta, splitPath } from '../seo/meta';
 
 // ---------------------------------------------------------------- router
 
@@ -39,7 +40,15 @@ export function match(pattern: string, path: string): Record<string, string> | n
   return params;
 }
 
-export function Link({ to, children, className, onClick, ...rest }: { to: string; children: ReactNode; className?: string; onClick?: () => void; 'aria-current'?: 'page' | undefined; id?: string }) {
+/** While on a French page (/fr/…), links to pages that have a French version stay in French. */
+export function localize(to: string): string {
+  if (!splitPath(location.pathname).fr || !to.startsWith('/') || splitPath(to).fr) return to;
+  const [p, q = ''] = to.split('?');
+  return hasFrench(p!) ? langPath(p!, 'fr') + (q ? `?${q}` : '') : to;
+}
+
+export function Link({ to: raw, children, className, onClick, ...rest }: { to: string; children: ReactNode; className?: string; onClick?: () => void; 'aria-current'?: 'page' | undefined; id?: string }) {
+  const to = localize(raw);
   return (
     <a
       href={to}
@@ -91,7 +100,7 @@ interface AppState {
   setUnread: (n: number) => void;
 }
 
-const Ctx = createContext<AppState | null>(null);
+export const Ctx = createContext<AppState | null>(null);
 export const useApp = () => {
   const c = useContext(Ctx);
   if (!c) throw new Error('useApp outside provider');
@@ -100,6 +109,7 @@ export const useApp = () => {
 
 const LANG_KEY = 'hl.lang';
 function initialLang(): Lang {
+  if (splitPath(location.pathname).fr) return 'fr';
   try {
     const s = localStorage.getItem(LANG_KEY);
     if (isLang(s)) return s;
@@ -117,7 +127,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [site, setSite] = useState<SiteConfig | null>(null);
   const [me, setMe] = useState<Me | null>(null);
   const [ready, setReady] = useState(false);
-  const [lang, setLangState] = useState<Lang>(initialLang);
+  const [langPref, setLangState] = useState<Lang>(initialLang);
+  const { path } = useLocation();
+  const urlFr = splitPath(path).fr;
+  // a French URL shows French; other URLs use the visitor's choice
+  const lang: Lang = urlFr ? 'fr' : langPref;
   const [cities, setCities] = useState<City[]>([]);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [unread, setUnread] = useState(0);
@@ -167,6 +181,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
+    // switching language on a page with an English and a French URL moves to the matching URL
+    const { fr, base } = splitPath(location.pathname);
+    if (fr && l !== 'fr') navigate(base + location.search);
+    else if (!fr && l === 'fr' && hasFrench(base)) navigate(langPath(base, 'fr') + location.search);
     try {
       localStorage.setItem(LANG_KEY, l);
     } catch {
@@ -224,9 +242,29 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<AppState>(() => ({ site, me, ready, lang, setLang, t, err, refreshMe, signedIn, signOut, cities, toast, onLive, unread, setUnread }), [site, me, ready, lang, setLang, t, err, refreshMe, signedIn, signOut, cities, toast, onLive, unread]);
 
+  // visiting a French URL makes French the chosen language
   useEffect(() => {
-    if (site?.brand) document.title = `${site.brand} · ${translate(lang, 'tagline')}`;
-  }, [site?.brand, lang]);
+    if (urlFr && langPref !== 'fr') {
+      setLangState('fr');
+      try {
+        localStorage.setItem(LANG_KEY, 'fr');
+      } catch {
+        /* ignore */
+      }
+    }
+  }, [urlFr, langPref]);
+
+  // title, description and canonical follow the page; app pages get a generic title
+  useEffect(() => {
+    const m = pageMeta(path);
+    document.title = m?.title ?? `${site?.brand ?? 'Hitchload'} · ${translate(lang, 'tagline')}`;
+    const set = (sel: string, attr: string, v: string | null) => {
+      const el = document.head.querySelector(sel);
+      if (el && v != null) el.setAttribute(attr, v);
+    };
+    set('meta[name="description"]', 'content', m?.desc ?? null);
+    set('link[rel="canonical"]', 'href', m?.canonical ?? null);
+  }, [path, lang, site?.brand]);
 
   return (
     <Ctx.Provider value={value}>
@@ -247,6 +285,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
           </div>
         ))}
       </div>
+    </Ctx.Provider>
+  );
+}
+
+/** Fixed state for pre-rendering pages to HTML at build time (no session, no network). */
+export function StaticAppProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
+  const noop = () => undefined;
+  const value: AppState = {
+    site: null, me: null, ready: false, lang, setLang: noop,
+    t: (k, vars) => translate(lang, k, vars), err: (e) => errorText(lang, e),
+    refreshMe: async () => null, signedIn: noop, signOut: noop, cities: [], toast: noop,
+    onLive: () => noop, unread: 0, setUnread: noop,
+  };
+  return (
+    <Ctx.Provider value={value}>
+      {children}
+      <div className="toasts" aria-live="polite"></div>
     </Ctx.Provider>
   );
 }

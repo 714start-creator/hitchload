@@ -38,8 +38,8 @@ const en = {
   langSwitch: 'RU',
 
   // home
-  heroTitle: 'Ship anything with a driver who is already going your way',
-  heroText: 'Parcels across town, furniture from the store, boxes to another province. Verified drivers with a seat or a truck bed to spare take your item on a trip they are making anyway, so you pay less.',
+  heroTitle: 'Same-day and intercity delivery with a driver already going your way',
+  heroText: 'Furniture, appliances, Marketplace and Kijiji buys, parcels and boxes — across town today or to another province. Verified drivers with a truck bed, a van or a trunk to spare take your item on a trip they are making anyway, so you pay less.',
   heroSend: 'I want to send',
   heroDrive: 'I am driving',
   searchFrom: 'From',

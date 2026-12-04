@@ -1,6 +1,6 @@
 // Wires config, database, providers and the HTTP server together.
 import { readFile } from 'node:fs/promises';
-import { createServer, type Server } from 'node:http';
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { dirname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Config } from './config.js';
@@ -86,14 +86,11 @@ export function createApp(ctx: Ctx): Server {
     // the public website (static build of ../web); unknown paths get index.html (client-side routing)
     if ((req.method === 'GET' || req.method === 'HEAD') && req.url && isSitePath(req.url)) {
       if (req.url === '/robots.txt') {
-        res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }).end(`User-agent: *\nAllow: /\nDisallow: /account\nDisallow: /orders\nDisallow: /driver\nDisallow: /notifications\nDisallow: /o/\nSitemap: ${ctx.cfg.publicUrl}/sitemap.xml\n`);
+        res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' }).end(`User-agent: *\nAllow: /\nDisallow: /account\nDisallow: /orders\nDisallow: /driver\nDisallow: /notifications\nDisallow: /o/\nDisallow: /send/new\nSitemap: ${ctx.cfg.publicUrl}/sitemap.xml\n`);
         return;
       }
-      if (req.url.startsWith('/sitemap.xml')) {
-        res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8' }).end(sitemap(ctx.cfg.publicUrl));
-        return;
-      }
-      await serveSite(req.url, res);
+
+      await serveSite(req, res);
       return;
     }
     await router.handle(req, res);
@@ -140,8 +137,8 @@ const SITE_TYPES: Record<string, string> = { ...ADMIN_TYPES, ico: 'image/x-icon'
 const SITE_CSP = [
   "default-src 'self'",
   "script-src 'self' https://js.stripe.com https://unpkg.com",
-  "style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline' https://unpkg.com",
+  "font-src 'self'",
   "img-src 'self' data: blob: https:",
   "connect-src 'self' ws: wss: https://api.stripe.com https://places.googleapis.com",
   "frame-src https://js.stripe.com https://hooks.stripe.com",
@@ -151,31 +148,81 @@ const SITE_CSP = [
   "form-action 'self'",
 ].join('; ');
 
-async function serveSite(url: string, res: import('node:http').ServerResponse) {
-  const path = decodeURIComponent(new URL(url, 'http://x').pathname);
-  const file = normalize(join(WEB_DIR, path));
-  const headers = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Content-Security-Policy': SITE_CSP, 'X-Frame-Options': 'DENY' };
-  if (file.startsWith(WEB_DIR + '/') && /\.[a-z0-9]+$/i.test(path)) {
+// public pages are pre-rendered at build time (web/dist/_pages); app pages get the app shell; anything else is a real 404
+let appRoutes: string[] | null = null;
+async function isAppRoute(path: string): Promise<boolean> {
+  if (!appRoutes) {
     try {
-      const body = await readFile(file);
-      const ext = file.split('.').pop() ?? '';
-      const immutable = /\.[0-9a-f]{8,}\./.test(path);
-      res.writeHead(200, { ...headers, 'Content-Type': SITE_TYPES[ext] ?? 'application/octet-stream', 'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache' }).end(body);
-      return;
+      appRoutes = JSON.parse(await readFile(join(WEB_DIR, 'app-routes.json'), 'utf8')) as string[];
     } catch {
-      res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');
-      return;
+      appRoutes = [];
+    }
+  }
+  const parts = path.split('/').filter(Boolean);
+  return appRoutes.some((r) => {
+    const a = r.split('/').filter(Boolean);
+    return a.length === parts.length && a.every((x, i) => x.startsWith(':') || x === parts[i]);
+  });
+}
+
+const COMPRESSIBLE = /\.(html|js|css|svg|xml|json|webmanifest|txt)$/;
+
+/** Sends a file from the web build, using the pre-compressed .br / .gz copy when the browser accepts it. */
+async function sendFile(req: IncomingMessage, res: ServerResponse, file: string, status: number, headers: Record<string, string>): Promise<boolean> {
+  const accept = String(req.headers['accept-encoding'] ?? '');
+  const vary = COMPRESSIBLE.test(file) ? { Vary: 'Accept-Encoding' } : {};
+  for (const [enc, ext] of [['br', '.br'], ['gzip', '.gz']] as const) {
+    if (!vary.Vary || !new RegExp(`\\b${enc}\\b`).test(accept)) continue;
+    try {
+      const body = await readFile(file + ext);
+      res.writeHead(status, { ...headers, ...vary, 'Content-Encoding': enc, 'Content-Length': String(body.length) }).end(req.method === 'HEAD' ? undefined : body);
+      return true;
+    } catch {
+      /* no compressed copy: fall through */
     }
   }
   try {
-    const body = await readFile(join(WEB_DIR, 'index.html'));
-    res.writeHead(200, { ...headers, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }).end(body);
+    const body = await readFile(file);
+    res.writeHead(status, { ...headers, ...vary, 'Content-Length': String(body.length) }).end(req.method === 'HEAD' ? undefined : body);
+    return true;
   } catch {
-    res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Website is not built. Run: cd web && npm run build');
+    return false;
   }
 }
 
-function sitemap(base: string): string {
-  const pages = ['/', '/send', '/drive', '/loads', '/how-it-works', '/pricing', '/safety', '/faq', '/terms', '/privacy'];
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map((p) => `<url><loc>${base}${p}</loc></url>`).join('')}</urlset>`;
+async function serveSite(req: IncomingMessage, res: ServerResponse) {
+  const url = new URL(req.url!, 'http://x');
+  let path: string;
+  try {
+    path = decodeURIComponent(url.pathname);
+  } catch {
+    path = '/';
+  }
+  const headers = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Content-Security-Policy': SITE_CSP, 'X-Frame-Options': 'DENY' };
+  const html = { ...headers, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' };
+  // one URL per page: drop a trailing slash
+  if (path.length > 1 && path.endsWith('/')) {
+    res.writeHead(301, { Location: path.replace(/\/+$/, '') + url.search }).end();
+    return;
+  }
+  // files: hashed ones are cached forever; the build's internals are not served
+  if (/\.[a-z0-9]+$/i.test(path)) {
+    const file = normalize(join(WEB_DIR, path));
+    const internal = path.startsWith('/_pages/') || /^\/(app|404)\.html$|^\/app-routes\.json$|\.(br|gz)$/.test(path);
+    if (file.startsWith(WEB_DIR + '/') && !internal) {
+      const ext = file.split('.').pop() ?? '';
+      const immutable = /\.[0-9A-Za-z]{8,}\.(js|css|woff2)$/.test(path);
+      if (await sendFile(req, res, file, 200, { ...headers, 'Content-Type': SITE_TYPES[ext] ?? 'application/octet-stream', 'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache' })) return;
+    }
+    if (await sendFile(req, res, join(WEB_DIR, '404.html'), 404, html)) return;
+    res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');
+    return;
+  }
+  const page = normalize(join(WEB_DIR, '_pages', path === '/' ? 'index.html' : `${path}.html`));
+  if (page.startsWith(join(WEB_DIR, '_pages') + '/') && (await sendFile(req, res, page, 200, html))) return;
+  if (await isAppRoute(path)) {
+    if (await sendFile(req, res, join(WEB_DIR, 'app.html'), 200, { ...html, 'X-Robots-Tag': 'noindex' })) return;
+  } else if (await sendFile(req, res, join(WEB_DIR, '404.html'), 404, { ...html, 'X-Robots-Tag': 'noindex' })) return;
+  res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Website is not built. Run: cd web && npm run build');
 }
+

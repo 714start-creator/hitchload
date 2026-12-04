@@ -7,3 +7,4 @@ ios/
 android/
 *.log
 package-lock.json
+.ssr/

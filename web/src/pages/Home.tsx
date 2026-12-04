@@ -5,6 +5,7 @@ import { RouteMap } from '../lib/map';
 import type { Stop } from '../lib/types';
 import { useFormErrors } from '../lib/form';
 import { Button, CityInput, isoDay } from '../lib/ui';
+import { HomeLinks } from './Seo';
 
 export function RouteSearch({ initialFrom = '', initialTo = '', initialDate = '', compact }: { initialFrom?: string; initialTo?: string; initialDate?: string; compact?: boolean }) {
   const { t, cities } = useApp();
@@ -109,6 +110,8 @@ export function Home() {
           <Link to="/loads" className="btn">{t('seeLoads')}</Link>
         </div>
       </section>
+
+      <HomeLinks />
 
       <section className="band cta">
         <h2>{t('ctaTitle')}</h2>

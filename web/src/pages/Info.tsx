@@ -20,7 +20,7 @@ export function Info({ page }: { page: Page }) {
   const insMin = rules ? money(rules.insuranceMinCents) : '$3.00';
   const late = rules?.cancelLateHours ?? 24;
   const v = { brand, email, fee, dfee, ins, insMin, late, driveTo: me?.driver ? '/driver/setup' : '/driver/setup' };
-  const content = (lang === 'ru' ? RU : EN)[page](v);
+  const content = (lang === 'ru' ? RU : lang === 'fr' ? FR : EN)[page](v);
   return <article className="page prose">{content}</article>;
 }
 
@@ -31,9 +31,17 @@ const Draft = ({ ru }: { ru?: boolean }) => <Notice>{ru ? 'Черновик дл
 const EN: Record<Page, (v: V) => ReactNode> = {
   drive: (v) => (
     <>
-      <h1>Drive with {v.brand}: get paid for the trips you already make</h1>
+      <h1>Make money with your pickup truck, van or car: drive with {v.brand}</h1>
       <p className="lead">Post the route you are driving. We show you loads along the way and tell people who need something sent on that route that you are going. You set when you go; we bring the cargo.</p>
       <div className="row"><Link to={v.driveTo} className="btn primary">Apply to drive</Link><Link to="/loads" className="btn">See open loads</Link></div>
+      <h2>Who drives</h2>
+      <ul>
+        <li><b>Pickup trucks and cargo vans</b>: furniture, appliances, Marketplace and store pickups, small moves and dump runs</li>
+        <li><b>Cars and SUVs</b>: parcels, boxes and smaller items across town</li>
+        <li><b>Trailers and hotshot rigs</b>: bulky and intercity loads, backhaul on the way home</li>
+      </ul>
+      <h2>Side hustle or full days</h2>
+      <p>Drive when it suits you: an evening run across town, the trip to another city you already planned, or a backhaul instead of coming home empty. There are no shifts and no minimums.</p>
       <h2>What you earn</h2>
       <p>You keep {100 - v.dfee}% of the agreed price. The platform fee is {v.dfee}%. Payouts go to your bank account through Stripe after each delivery.</p>
       <h2>Two levels</h2>
@@ -126,12 +134,14 @@ const EN: Record<Page, (v: V) => ReactNode> = {
   ),
   faq: (v) => (
     <>
-      <h1>Questions</h1>
+      <h1>Delivery questions and answers</h1>
       <h3>When is my card charged?</h3><p>When a driver confirms your order. Posting an order is free.</p>
+      <h3>Can you pick up something I bought on Facebook Marketplace or Kijiji?</h3><p>Yes. Pay the seller yourself, then post an order with the seller’s address as the pickup. See <Link to="/marketplace-delivery">Marketplace and Kijiji pickup</Link>.</p>
+      <h3>Do you do small moves and junk removal?</h3><p>Yes, with drivers who have a pickup truck, van or trailer. See <Link to="/small-moves">small moves</Link> and <Link to="/junk-removal">junk removal</Link>.</p>
       <h3>What if nobody takes my order?</h3><p>If no driver confirms before the loading window ends, the order closes and nothing is charged.</p>
       <h3>Can I talk to the driver by phone?</h3><p>Use the chat on the order page. Contacts are hidden to keep payment protection and insurance in place.</p>
       <h3>Is my item insured?</h3><p>The driver’s policy covers it up to its limits. For more certainty add cargo insurance to the order: {v.ins}% of the declared value, minimum {v.insMin}.</p>
-      <h3>Which cities do you cover?</h3><p>All of Canada: local deliveries in cities and intercity and interprovincial trips. Availability depends on drivers on your route; route alerts tell you when one appears.</p>
+      <h3>Which cities do you cover?</h3><p>All of Canada: local deliveries in cities and intercity and interprovincial trips. Availability depends on drivers on your route; route alerts tell you when one appears. See <Link to="/cities">cities</Link>.</p>
       <h3>I am a driver. Do I need a commercial licence?</h3><p>For most cars, SUVs, pickups and vans a regular licence is enough. Heavier vehicles and interprovincial commercial trips may need a carrier safety certificate; check your province’s rules.</p>
       <h3>Why do you ask drivers for a SIN or BN?</h3><p>Canadian law requires platforms to report sellers’ earnings to CRA every year. Without it we must hold payouts.</p>
     </>
@@ -350,4 +360,126 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <p>В браузере хранятся токен входа и язык. Рекламных трекеров нет.</p>
     </>
   ),
+};
+
+const FR: Record<Page, (v: V) => ReactNode> = {
+  drive: (v) => (
+    <>
+      <h1>Gagnez de l’argent avec votre pick-up, fourgonnette ou voiture : conduisez avec {v.brand}</h1>
+      <p className="lead">Publiez le trajet que vous faites. Nous vous montrons les chargements en chemin et prévenons les personnes qui ont quelque chose à envoyer sur ce trajet. Vous décidez quand partir ; nous apportons la marchandise.</p>
+      <div className="row"><Link to={v.driveTo} className="btn primary">Devenir chauffeur</Link><Link to="/loads" className="btn">Voir les chargements</Link></div>
+      <h2>Qui conduit</h2>
+      <ul>
+        <li><b>Pick-up et fourgonnettes</b> : meubles, électroménagers, retraits en magasin et Marketplace, petits déménagements, voyages à l’écocentre</li>
+        <li><b>Voitures et VUS</b> : colis, boîtes et petits articles en ville</li>
+        <li><b>Remorques</b> : chargements volumineux et entre villes, chargements de retour</li>
+      </ul>
+      <h2>Revenu d’appoint ou journées complètes</h2>
+      <p>Conduisez quand ça vous convient : une course en ville le soir, le trajet vers une autre ville que vous aviez déjà prévu, ou un chargement de retour au lieu de rentrer à vide. Pas de quarts de travail, pas de minimum.</p>
+      <h2>Ce que vous gagnez</h2>
+      <p>Vous gardez {100 - v.dfee} % du prix convenu. Les frais de la plateforme sont de {v.dfee} %. Les paiements arrivent sur votre compte bancaire par Stripe après chaque livraison.</p>
+      <h2>Deux niveaux</h2>
+      <ul>
+        <li><b>Basic</b> : en acceptant l’entière responsabilité de la marchandise, des chargements d’une valeur jusqu’à 3 000 $ avec une assurance auto personnelle et jusqu’à 50 000 $ avec une assurance auto commerciale ; avec une assurance marchandise, jusqu’à 100 000 $. Quand le client achète l’assurance marchandise, au moins jusqu’à 5 000 $.</li>
+        <li><b>Pro</b> : assurances auto commerciale et marchandise. Vous voyez les nouvelles commandes en premier (environ 2–3 minutes en ville, 30 minutes entre villes) et pouvez prendre tout chargement, quelle que soit sa valeur.</li>
+      </ul>
+      <h2>Ce qu’il vous faut</h2>
+      <ul>
+        <li>Un permis de conduire valide et l’immatriculation de votre véhicule</li>
+        <li>Une assurance auto personnelle ou commerciale (une assurance marchandise augmente votre limite)</li>
+        <li>Une vérification du casier judiciaire</li>
+        <li>Une pièce d’identité avec photo et un selfie (vérifiés par Stripe), et un compte bancaire pour les paiements</li>
+        <li>Votre NAS ou numéro d’entreprise avant le premier paiement : chaque plateforme doit déclarer les revenus des chauffeurs à l’ARC chaque année</li>
+      </ul>
+      <h2>Comment se passe une course</h2>
+      <ol>
+        <li>Prenez un chargement au prix affiché ou proposez le vôtre ; le client peut faire une contre-offre.</li>
+        <li>À votre confirmation, la carte du client est débitée. Ramassez l’article et prenez-le en photo.</li>
+        <li>Remettez-le quand le destinataire vous donne le bon NIP. Votre paiement part aussitôt.</li>
+      </ol>
+      <p className="small muted">Les chauffeurs sont des travailleurs autonomes. Vous choisissez vos courses et êtes responsable de votre véhicule, de vos assurances, permis et impôts.</p>
+    </>
+  ),
+  how: (v) => (
+    <>
+      <h1>Comment fonctionne la livraison {v.brand}</h1>
+      <h2>Pour ceux qui envoient</h2>
+      <ol>
+        <li><b>Trouvez un trajet ou publiez une commande.</b> Indiquez le départ, l’arrivée et la plage de chargement. Vous voyez les chauffeurs qui font déjà ce trajet, leur heure de départ et leur passage dans chaque ville.</li>
+        <li><b>Convenez du prix.</b> Acceptez le prix suggéré ou fixez le vôtre. Les chauffeurs acceptent ou proposent un autre prix ; chaque côté a droit à une contre-offre.</li>
+        <li><b>Paiement.</b> Vous ajoutez une carte à l’inscription. Rien n’est débité pendant l’attente ; la carte est débitée quand un chauffeur confirme.</li>
+        <li><b>Ramassage et livraison.</b> Le chauffeur photographie l’article au ramassage. Le destinataire reçoit un NIP par SMS et le chauffeur ne remet l’article qu’avec ce NIP.</li>
+        <li><b>Alertes de trajet.</b> Personne sur votre trajet pour l’instant ? Appuyez sur « M’avertir » : nous vous écrivons dès qu’un chauffeur publie un trajet par vos villes.</li>
+      </ol>
+      <h2>Pour les chauffeurs</h2>
+      <ol>
+        <li>Inscrivez-vous et faites-vous vérifier (permis, immatriculation, assurance, identité, casier judiciaire).</li>
+        <li>Publiez un trajet : départ, arrêts en chemin, destination et heure de départ.</li>
+        <li>Nous trouvons les chargements sur votre trajet et prévenons les clients. Les nouveaux chargements vous sont envoyés en notification.</li>
+      </ol>
+      <h2>Toute la communication reste sur {v.brand}</h2>
+      <p>Numéros de téléphone, courriels et liens sont masqués dans le clavardage. La protection des paiements, l’assurance et le règlement des litiges restent ainsi actifs pour les deux côtés.</p>
+    </>
+  ),
+  pricing: (v) => (
+    <>
+      <h1>Prix et frais de livraison</h1>
+      <h2>Pour les clients</h2>
+      <ul>
+        <li><b>Le prix pour le chauffeur</b> est celui que vous convenez ensemble. Nous en suggérons un selon la taille et la distance ; les trajets déjà prévus coûtent généralement moins cher.</li>
+        <li><b>Frais de service : {v.fee} %</b> du prix du chauffeur, débités avec la commande.</li>
+        <li><b>Assurance marchandise (facultative) : {v.ins} %</b> de la valeur déclarée, minimum {v.insMin}. Disponible pour toute valeur, même 20 $.</li>
+      </ul>
+      <h2>Pour les chauffeurs</h2>
+      <p>Frais de plateforme : <b>{v.dfee} %</b> du prix convenu. Vous recevez le reste après la livraison.</p>
+      <h2>Annulation par le client</h2>
+      <table className="table">
+        <tbody>
+          <tr><td>Avant la confirmation d’un chauffeur</td><td>Gratuit</td></tr>
+          <tr><td>Après confirmation, plus de {v.late} h avant le chargement</td><td>5 % au chauffeur, 5 % à la plateforme</td></tr>
+          <tr><td>Moins de {v.late} h avant le chargement, ou le chauffeur est parti</td><td>30 % au chauffeur, 10 % à la plateforme</td></tr>
+          <tr><td>Le chauffeur est arrivé et l’article n’était pas là</td><td>40 % au chauffeur, 10 % à la plateforme</td></tr>
+        </tbody>
+      </table>
+      <p>Après la confirmation, les frais de service de {v.fee} % ne sont pas remboursés. Tout le reste revient sur votre carte.</p>
+      <h2>Si le chauffeur annule</h2>
+      <p>Vous êtes remboursé en entier et la commande retourne aux autres chauffeurs.</p>
+    </>
+  ),
+  safety: (v) => (
+    <>
+      <h1>Sécurité et assurance</h1>
+      <h2>Qui conduit</h2>
+      <p>Chaque chauffeur passe une vérification d’identité avec photo et selfie (Stripe Identity), fournit son permis, l’immatriculation du véhicule, sa police d’assurance et une vérification du casier judiciaire. Notre équipe examine chaque document avant la première course. Une assurance expirée suspend automatiquement le compte.</p>
+      <h2>Protection pendant la course</h2>
+      <ul>
+        <li>Les photos de l’article au ramassage et à la livraison sont conservées avec la commande.</li>
+        <li>L’article n’est remis qu’avec le NIP du destinataire.</li>
+        <li>Le client voit la position du chauffeur pendant la course.</li>
+        <li>Les deux côtés s’évaluent après la livraison.</li>
+      </ul>
+      <h2>Assurance</h2>
+      <p>Les chauffeurs ont leur propre assurance : une police qui couvre les livraisons pour le niveau Basic, des assurances auto commerciale et marchandise pour le niveau Pro. Les clients peuvent ajouter une assurance marchandise à toute commande. {v.brand} est une plateforme et ne transporte pas de marchandises elle-même.</p>
+      <h2>Ce qu’on ne peut pas envoyer</h2>
+      <p>Matières dangereuses (explosifs, liquides inflammables, bonbonnes de gaz, corrosifs), armes et munitions, objets illégaux, cannabis et alcool, médicaments sur ordonnance, argent comptant, animaux vivants, restes humains, et tout ce qu’un chauffeur n’a pas le droit de transporter.</p>
+      <h2>Problèmes</h2>
+      <p>Utilisez « Signaler un problème » sur la page de la commande ou écrivez à <a href={`mailto:${v.email}`}>{v.email}</a>. Les paiements des commandes en litige peuvent être retenus pendant l’examen.</p>
+    </>
+  ),
+  faq: (v) => (
+    <>
+      <h1>Questions fréquentes sur la livraison</h1>
+      <h3>Quand ma carte est-elle débitée ?</h3><p>Quand un chauffeur confirme votre commande. Publier une commande est gratuit.</p>
+      <h3>Pouvez-vous récupérer un article acheté sur Facebook Marketplace ou Kijiji ?</h3><p>Oui. Payez le vendeur vous-même, puis publiez une commande avec son adresse comme ramassage. Voir <Link to="/marketplace-delivery">ramassage Marketplace et Kijiji</Link>.</p>
+      <h3>Faites-vous les petits déménagements et l’enlèvement de déchets ?</h3><p>Oui, avec des chauffeurs qui ont un pick-up, une fourgonnette ou une remorque. Voir <Link to="/small-moves">petits déménagements</Link> et <Link to="/junk-removal">enlèvement de déchets</Link>.</p>
+      <h3>Et si personne ne prend ma commande ?</h3><p>Si aucun chauffeur ne confirme avant la fin de la plage de chargement, la commande se ferme et rien n’est débité.</p>
+      <h3>Puis-je parler au chauffeur par téléphone ?</h3><p>Utilisez le clavardage de la commande. Les coordonnées sont masquées pour garder la protection des paiements et l’assurance.</p>
+      <h3>Mon article est-il assuré ?</h3><p>L’assurance du chauffeur le couvre jusqu’à ses limites. Pour plus de certitude, ajoutez une assurance marchandise : {v.ins} % de la valeur déclarée, minimum {v.insMin}.</p>
+      <h3>Quelles villes desservez-vous ?</h3><p>Tout le Canada : livraisons locales en ville et trajets entre villes et entre provinces. La disponibilité dépend des chauffeurs sur votre trajet ; les alertes vous préviennent quand un chauffeur apparaît. Voir les <Link to="/cities">villes</Link>.</p>
+      <h3>Je suis chauffeur. Ai-je besoin d’un permis commercial ?</h3><p>Pour la plupart des voitures, VUS, pick-up et fourgonnettes, un permis ordinaire suffit. Les véhicules plus lourds et les trajets commerciaux entre provinces peuvent exiger un certificat de sécurité de transporteur ; vérifiez les règles de votre province.</p>
+      <h3>Pourquoi demandez-vous un NAS ou un NE aux chauffeurs ?</h3><p>La loi canadienne oblige les plateformes à déclarer chaque année les revenus des vendeurs à l’ARC. Sans ce numéro, nous devons retenir les paiements.</p>
+    </>
+  ),
+  terms: (v) => EN.terms(v),
+  privacy: (v) => EN.privacy(v),
 };

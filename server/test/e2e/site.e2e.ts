@@ -340,6 +340,64 @@ test('mobile layout, Russian, static pages and 404', async () => {
   await ctx.close();
 });
 
+test('search engines: pre-rendered pages, French URLs, real 404, compression', async () => {
+  const get = (path: string, init?: RequestInit) => fetch(app.url + path, { redirect: 'manual', ...init });
+  // public pages arrive as full HTML with their own title, canonical and language versions
+  let res = await get('/cities/edmonton');
+  assert.equal(res.status, 200);
+  let html = await res.text();
+  assert.match(html, /<h1>Delivery and courier service in Edmonton, Alberta<\/h1>/);
+  assert.match(html, /<title>Edmonton Delivery &amp; Courier Service \| Hitchload<\/title>/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/hitchload\.ca\/cities\/edmonton">/);
+  assert.match(html, /hreflang="fr-CA" href="https:\/\/hitchload\.ca\/fr\/cities\/edmonton"/);
+  assert.match(html, /"@type":"FAQPage"/);
+  res = await get('/fr/cities/montreal');
+  html = await res.text();
+  assert.equal(res.status, 200);
+  assert.match(html, /<html lang="fr">/);
+  assert.match(html, /<h1>Livraison et messagerie à Montréal \(Québec\)<\/h1>/);
+  for (const path of ['/', '/fr', '/drive', '/fr/drive', '/furniture-delivery', '/fr/junk-removal', '/routes/edmonton-calgary', '/cities', '/send', '/loads', '/terms']) {
+    res = await get(path);
+    assert.equal(res.status, 200, path);
+    assert.match(await res.text(), /<h1/, path);
+  }
+  // unknown pages and French versions that do not exist are real 404s; app pages are not indexed
+  for (const path of ['/nope', '/fr/terms', '/cities/atlantis', '/fr/account', '/_pages/index.html', '/app.html']) assert.equal((await get(path)).status, 404, path);
+  res = await get('/account');
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('x-robots-tag'), 'noindex');
+  assert.equal((await get('/orders/123')).status, 200);
+  res = await get('/drive/');
+  assert.equal(res.status, 301);
+  assert.equal(res.headers.get('location'), '/drive');
+  res = await get('/cities/edmonton', { headers: { 'Accept-Encoding': 'br, gzip' } });
+  assert.equal(res.headers.get('content-encoding'), 'br');
+  const sitemap = await (await get('/sitemap.xml')).text();
+  assert.match(sitemap, /<loc>https:\/\/hitchload\.ca\/fr\/cities\/quebec-city<\/loc>/);
+
+  // in the browser: React takes over the HTML without re-rendering it, and the language menu moves to the French URL
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-CA' });
+  await ctx.route(/unpkg\.com/, (r) => r.abort());
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errors.push(String(e)));
+  await p.goto(app.url + '/cities/edmonton');
+  await p.getByRole('heading', { name: 'Delivery and courier service in Edmonton, Alberta' }).waitFor();
+  await p.waitForFunction('document.querySelector("#root a")?.onclick !== undefined');
+  await p.waitForTimeout(300);
+  assert.deepEqual(await p.evaluate('window.__hydrationErrors ?? []'), []);
+  await shot(p, 'site-15-city-page');
+  await p.selectOption('#lang-head', 'fr');
+  await p.waitForURL(/\/fr\/cities\/edmonton$/);
+  await p.getByRole('heading', { name: /Livraison et messagerie à Edmonton/ }).waitFor();
+  assert.equal(await p.title(), 'Livraison et messagerie à Edmonton | Hitchload');
+  await p.click('a[href="/fr/cities/st-albert"]');
+  await p.waitForURL(/\/fr\/cities\/st-albert$/);
+  await p.selectOption('#lang-head', 'en');
+  await p.waitForURL(/\/cities\/st-albert$/);
+  await p.getByRole('heading', { name: /St\. Albert, Alberta/ }).waitFor();
+  await ctx.close();
+});
+
 test('forms say what is missing: sign-in and the order form', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await ctx.route(/unpkg\.com|fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
