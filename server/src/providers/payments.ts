@@ -42,6 +42,14 @@ const API_ROOT = 'https://api.stripe.com';
 const API = API_ROOT + '/v1';
 const VERSION = '2024-06-20';
 /** API version for the v2 (Accounts v2) endpoints. */
+/**
+ * Drivers have no website. Stripe onboarding asks for a website OR a description of the business;
+ * prefilling the description means the website question is not asked.
+ */
+const DRIVER_PROFILE = {
+  product_description: 'Independent delivery driver. Picks up and delivers customers\' items (parcels, furniture, appliances) as a contractor through the Hitchload marketplace (hitchload.ca), which collects payment from customers and pays the driver per delivery.',
+};
+
 const VERSION_V2 = '2026-11-18.endive';
 
 function form(obj: Record<string, unknown>, prefix = '', out: string[] = []): string[] {
@@ -173,7 +181,7 @@ export function createStripePayments(secretKey: string, webhookSecret: string | 
           display_name: a.name ?? undefined,
           dashboard: 'express',
           identity: { country: 'ca' },
-          defaults: { responsibilities: { fees_collector: 'application', losses_collector: 'application' } },
+          defaults: { responsibilities: { fees_collector: 'application', losses_collector: 'application' }, profile: DRIVER_PROFILE },
           configuration: { recipient: { capabilities: { stripe_balance: { stripe_transfers: { requested: true } } } } },
           metadata: { user_id: a.userId },
         },
@@ -183,6 +191,10 @@ export function createStripePayments(secretKey: string, webhookSecret: string | 
     },
     async onboardingLink(accountId, returnUrl, refreshUrl) {
       try {
+        // accounts made before the description was prefilled: add it, so onboarding does not ask for a website
+        await callV2('POST', `/v2/core/accounts/${accountId}`, { defaults: { profile: DRIVER_PROFILE } }).catch((e) => {
+          if (isMissingStripeObject(e)) throw e;
+        });
         const link = await callV2('POST', '/v2/core/account_links', {
           account: accountId,
           use_case: { type: 'account_onboarding', account_onboarding: { configurations: ['recipient'], return_url: returnUrl, refresh_url: refreshUrl } },
@@ -191,6 +203,7 @@ export function createStripePayments(secretKey: string, webhookSecret: string | 
       } catch (e) {
         if (isMissingStripeObject(e)) throw e;
         // an account made with the v1 API: v1 onboarding link
+        await call('POST', `/accounts/${accountId}`, { business_profile: { product_description: DRIVER_PROFILE.product_description } }).catch(() => undefined);
         const link = await call('POST', '/account_links', { account: accountId, return_url: returnUrl, refresh_url: refreshUrl, type: 'account_onboarding' });
         return link.url as string;
       }

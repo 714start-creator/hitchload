@@ -104,8 +104,14 @@ test('driver payout accounts are created with Stripe Accounts v2 (JSON, v2 versi
     assert.deepEqual(create.body.defaults.responsibilities, { fees_collector: 'application', losses_collector: 'application' });
     assert.equal(create.body.configuration.recipient.capabilities.stripe_balance.stripe_transfers.requested, true);
     assert.equal(create.body.type, undefined, 'no v1 account type');
+    // drivers have no website: the business description is prefilled so onboarding does not ask for one
+    assert.match(create.body.defaults.profile.product_description, /delivery driver/);
+    assert.equal(create.body.defaults.profile.business_url, undefined);
     assert.equal(await p.onboardingLink(id, 'https://r', 'https://f'), 'https://connect.stripe.com/setup/x');
-    assert.deepEqual(calls[1]!.body.use_case.account_onboarding.configurations, ['recipient']);
+    // older accounts get the description added before the onboarding link is made
+    assert.match(calls[1]!.url, /\/v2\/core\/accounts\/acct_v2test$/);
+    assert.match(calls[1]!.body.defaults.profile.product_description, /delivery driver/);
+    assert.deepEqual(calls[2]!.body.use_case.account_onboarding.configurations, ['recipient']);
     assert.equal(await p.accountPayoutsEnabled(id), true);
   } finally {
     globalThis.fetch = realFetch;
