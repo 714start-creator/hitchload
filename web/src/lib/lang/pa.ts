@@ -273,6 +273,7 @@ export const pa: Partial<Dict> = {
   upload: "ਅੱਪਲੋਡ ਕਰੋ",
   uploaded: "ਅੱਪਲੋਡ ਹੋਇਆ",
   docPending: "ਜਾਂਚ ਅਧੀਨ",
+  docUploaded: "{date} ਨੂੰ ਅੱਪਲੋਡ ਕੀਤਾ",
   docApproved: "ਮਨਜ਼ੂਰ",
   docRejected: "ਨਾਮਨਜ਼ੂਰ",
   docsHint: "ਸਾਫ਼ ਫ਼ੋਟੋਆਂ ਜਾਂ PDF। Pro ਪੱਧਰ ਲਈ ਕਮਰਸ਼ੀਅਲ ਆਟੋ ਪਾਲਿਸੀ ਅਤੇ ਮਾਲ ਪਾਲਿਸੀ ਚਾਹੀਦੀ ਹੈ।",

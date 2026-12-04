@@ -273,6 +273,7 @@ export const fr: Partial<Dict> = {
   upload: "Téléverser",
   uploaded: "Téléversé",
   docPending: "En cours d’examen",
+  docUploaded: "Téléversé le {date}",
   docApproved: "Accepté",
   docRejected: "Refusé",
   docsHint: "Photos nettes ou PDF. Le niveau Pro exige une police auto commerciale et une police marchandises.",

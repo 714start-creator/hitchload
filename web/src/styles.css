@@ -306,3 +306,7 @@ fieldset.datetime { border: 0; padding: 0; margin: 0; min-width: 0; }
 @media (max-width: 760px) { .seo-links { grid-template-columns: 1fr; } }
 .thumbs.big .thumb { width: 140px; height: 140px; }
 .stripe-box.card-field { padding: 13px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.doc-uploaded { display: flex; gap: 12px; align-items: center; }
+.doc-uploaded .stack-tight { display: grid; gap: 4px; justify-items: start; }
+.thumb.doc-thumb { width: 96px; height: 96px; display: grid; place-items: center; font-weight: 700; }
+.thumb.doc-thumb.small-thumb { width: 48px; height: 48px; font-size: 12px; }

@@ -273,6 +273,7 @@ export const de: Partial<Dict> = {
   upload: "Hochladen",
   uploaded: "Hochgeladen",
   docPending: "In Prüfung",
+  docUploaded: "Hochgeladen am {date}",
   docApproved: "Akzeptiert",
   docRejected: "Abgelehnt",
   docsHint: "Scharfe Fotos oder PDFs. Für die Pro-Stufe brauchen Sie eine gewerbliche Kfz-Police und eine Transportversicherung.",

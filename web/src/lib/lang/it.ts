@@ -273,6 +273,7 @@ export const it: Partial<Dict> = {
   upload: "Carica",
   uploaded: "Caricato",
   docPending: "In verifica",
+  docUploaded: "Caricato il {date}",
   docApproved: "Accettato",
   docRejected: "Rifiutato",
   docsHint: "Foto nitide o PDF. Il livello Pro richiede una polizza auto commerciale e una polizza merci.",

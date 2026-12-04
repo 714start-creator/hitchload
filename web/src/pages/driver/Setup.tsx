@@ -5,6 +5,7 @@ import { Link, useApp, useLoad, useLocation } from '../../lib/app';
 import { ErrorSummary, useFormErrors, type Errors } from '../../lib/form';
 import { dollarsToCents, money } from '../../lib/format';
 import type { DriverOverview } from '../../lib/types';
+import { dayTime } from '../../lib/format';
 import { Button, Card, Check, CityInput, ErrorBox, Field, Loading, Notice, PageHead, PhotoUpload, Pill, RequireAuth, cityLabel } from '../../lib/ui';
 
 export function Setup() {
@@ -365,15 +366,24 @@ function RearExample() {
   );
 }
 
+/** What was uploaded for this document: a preview (tap to open), when, and the review status. */
 function DocStatus({ data, kind }: { data: DriverOverview; kind: string }) {
-  const { t } = useApp();
+  const { t, lang } = useApp();
   const doc = data.documents.find((d) => d.kind === kind);
   if (!doc) return null;
   return (
-    <span className="small">
-      <Pill tone={doc.status === 'approved' ? 'go' : doc.status === 'pending' ? 'wait' : 'bad'}>{t(doc.status === 'approved' ? 'docApproved' : doc.status === 'pending' ? 'docPending' : 'docRejected')}</Pill>
-      {doc.note ? <span className="muted"> {doc.note}</span> : null}
-    </span>
+    <div className="doc-uploaded" id={`doc-preview-${kind}`}>
+      {doc.url ? (
+        <a href={doc.url} target="_blank" rel="noreferrer" className="thumb doc-thumb">
+          {doc.pdf ? <span>PDF</span> : <img src={doc.url} alt="" onError={(e) => { (e.target as HTMLImageElement).replaceWith(Object.assign(document.createElement('span'), { textContent: '✓' })); }} />}
+        </a>
+      ) : null}
+      <span className="small stack-tight">
+        <Pill tone={doc.status === 'approved' ? 'go' : doc.status === 'pending' ? 'wait' : 'bad'}>{t(doc.status === 'approved' ? 'docApproved' : doc.status === 'pending' ? 'docPending' : 'docRejected')}</Pill>
+        {doc.createdAt ? <span className="muted">{t('docUploaded', { date: dayTime(doc.createdAt, lang) })}</span> : null}
+        {doc.note ? <span className="muted">{doc.note}</span> : null}
+      </span>
+    </div>
   );
 }
 
@@ -420,7 +430,10 @@ function InsuranceForm({ data, act, invalid }: { data: DriverOverview; act: Act;
       {invalid ? <span className="small err field-error">{t('errInsuranceMissing')}</span> : null}
       {policies.map((p) => (
         <div key={p.id} className="row between small">
-          <span>{t(`dk_${p.kind}` as 'dk_insurance_auto')} · {p.insurer} · {p.expiresOn}</span>
+          <span className="row">
+            {p.url ? <a href={p.url} target="_blank" rel="noreferrer" className="thumb doc-thumb small-thumb">{p.pdf ? <span>PDF</span> : <img src={p.url} alt="" />}</a> : null}
+            <span>{t(`dk_${p.kind}` as 'dk_insurance_auto')} · {p.insurer} · {p.expiresOn}</span>
+          </span>
           <Pill tone={p.status === 'approved' ? 'go' : p.status === 'pending' ? 'wait' : 'bad'}>{t(p.status === 'approved' ? 'docApproved' : p.status === 'pending' ? 'docPending' : 'docRejected')}</Pill>
         </div>
       ))}

@@ -305,6 +305,9 @@ test('a new driver completes the application on the website', async () => {
   for (const k of ['license_front', 'license_back', 'registration', 'background_check', 'vehicle_side', 'vehicle_rear']) {
     await p.setInputFiles(`#doc-${k}`, PHOTO);
     await p.locator('.doc', { has: p.locator(`#doc-${k}`) }).locator('.pill', { hasText: 'Under review' }).waitFor();
+    // the driver sees what was uploaded: a preview and when
+    await p.locator(`#doc-preview-${k} .doc-thumb`).waitFor();
+    await p.locator(`#doc-preview-${k}`, { hasText: 'Uploaded' }).waitFor();
   }
   await p.locator('.checks li.done', { hasText: 'Vehicle photos: side and rear' }).waitFor();
   // personal auto policy: accepted only with the risk acknowledgement

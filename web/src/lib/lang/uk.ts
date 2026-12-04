@@ -273,6 +273,7 @@ export const uk: Partial<Dict> = {
   upload: "Завантажити",
   uploaded: "Завантажено",
   docPending: "На перевірці",
+  docUploaded: "Завантажено {date}",
   docApproved: "Прийнято",
   docRejected: "Відхилено",
   docsHint: "Чіткі фото або PDF. Для рівня Pro потрібні комерційний автополіс і поліс на вантаж.",

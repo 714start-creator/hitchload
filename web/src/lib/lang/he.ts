@@ -273,6 +273,7 @@ export const he: Partial<Dict> = {
   upload: "העלאה",
   uploaded: "הועלה",
   docPending: "בבדיקה",
+  docUploaded: "הועלה ב-{date}",
   docApproved: "התקבל",
   docRejected: "נדחה",
   docsHint: "תמונות ברורות או קובצי PDF. לרמת Pro נדרשות פוליסת רכב מסחרית ופוליסת מטען.",

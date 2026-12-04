@@ -206,7 +206,7 @@ export async function addDocument(ctx: Ctx, userId: string, p: z.infer<typeof do
 
 export const docDto = (d: DocRow, url?: string) => ({
   id: d.id, kind: d.kind, status: d.status, insurer: d.insurer, policyNumber: d.policy_number, coverageCents: d.coverage_cents,
-  expiresOn: d.expires_on, note: d.note, createdAt: d.created_at, riskAcknowledgedAt: d.risk_ack_at ?? null, url,
+  expiresOn: d.expires_on, note: d.note, createdAt: d.created_at, riskAcknowledgedAt: d.risk_ack_at ?? null, url, pdf: /\.pdf$/i.test(d.file_key),
 });
 
 // ---------------------------------------------------------------- tax info (CRA reporting)
@@ -377,7 +377,8 @@ export async function driverOverview(ctx: Ctx, userId: string) {
   return {
     driver: driverSelfDto(d),
     vehicles: vehicles.map(vehicleDto),
-    documents: docs.map((x) => docDto(x)),
+    // the driver sees a preview of what they uploaded (short-lived private link)
+    documents: docs.map((x) => docDto(x, ctx.storage.url(x.file_key))),
     checklist: checklist(d, vehicles, docs, today),
   };
 }
