@@ -193,7 +193,13 @@ export async function clientOrder(ctx: Ctx, clientId: string, orderId: string) {
   const o = await getOrder(ctx.db, orderId);
   if (o.client_id !== clientId) throw notFound('Order not found');
   const offers = await ctx.db.query<OfferRow>('SELECT * FROM offers WHERE order_id = $1 ORDER BY created_at', [o.id]);
-  return orderDto(o, 'client', { offers, ...(await participants(ctx, o)), urls: (k) => ctx.storage.url(k) });
+  return { ...orderDto(o, 'client', { offers, ...(await participants(ctx, o)), urls: (k) => ctx.storage.url(k) }), rated: await hasRated(ctx, clientId, o.id) };
+}
+
+/** Whether this user has already rated the other side of the order (the rating form is shown once). */
+async function hasRated(ctx: Ctx, userId: string, orderId: string): Promise<boolean> {
+  const r = await ctx.db.query<{ n: number }>('SELECT count(*)::int AS n FROM ratings WHERE order_id = $1 AND from_user_id = $2', [orderId, userId]);
+  return r[0]!.n > 0;
 }
 
 export async function clientOrders(ctx: Ctx, clientId: string) {
@@ -205,7 +211,7 @@ export async function clientOrders(ctx: Ctx, clientId: string) {
 export async function driverOrder(ctx: Ctx, driverId: string, orderId: string) {
   const o = await getOrder(ctx.db, orderId);
   const offers = await ctx.db.query<OfferRow>('SELECT * FROM offers WHERE order_id = $1 AND driver_id = $2 ORDER BY created_at', [o.id, driverId]);
-  if (o.driver_id === driverId) return { ...orderDto(o, 'driver', { offers, ...(await participants(ctx, o)), urls: (k) => ctx.storage.url(k) }), eligibility: null };
+  if (o.driver_id === driverId) return { ...orderDto(o, 'driver', { offers, ...(await participants(ctx, o)), urls: (k) => ctx.storage.url(k) }), eligibility: null, rated: await hasRated(ctx, driverId, o.id) };
   const dc = await loadDriverContext(ctx.db, driverId);
   if (!dc) throw notFound('Order not found');
   const e = evaluate(ctx, o, dc);

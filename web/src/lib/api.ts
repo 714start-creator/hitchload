@@ -132,6 +132,7 @@ export const api = {
   enRoute: (id: string) => post<Order>(`/v1/driver/orders/${id}/en-route`),
   pickup: (id: string, photoKeys: string[]) => post<Order>(`/v1/driver/orders/${id}/pickup`, { photoKeys }),
   depart: (id: string) => post<Order>(`/v1/driver/orders/${id}/depart`),
+  contact: (p: { name: string; email: string; topic: string; orderNumber?: string; message: string }) => post<{ ok: true }>('/v1/contact', p),
   deliveryPhotos: (id: string, photoKeys: string[]) => post<Order>(`/v1/driver/orders/${id}/delivery-photos`, { photoKeys }),
   deliver: (id: string, pin: string, photoKeys: string[] = []) => post<Order>(`/v1/driver/orders/${id}/deliver`, { pin, photoKeys }),
   drop: (id: string, reason: string) => post(`/v1/driver/orders/${id}/drop`, { reason }),

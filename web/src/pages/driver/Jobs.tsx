@@ -198,7 +198,7 @@ function JobPage({ id }: { id: string }) {
             </Card>
           ) : null}
           {mine && o.status !== 'cancelled' ? <Chat orderId={o.id} closed={o.status === 'delivered'} /> : null}
-          {mine && o.status === 'delivered' ? <RateBox orderId={o.id} label={t('rateClient')} /> : null}
+          {mine && o.status === 'delivered' ? <RateBox orderId={o.id} label={t('rateClient')} rated={o.rated} /> : null}
           {mine && o.status !== 'open' && o.status !== 'cancelled' ? <DisputeBox orderId={o.id} /> : null}
           {msg ? <Notice tone="go">{msg}</Notice> : null}
           {actErr ? <Notice tone="bad">{actErr}</Notice> : null}

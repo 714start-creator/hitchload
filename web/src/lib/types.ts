@@ -88,6 +88,8 @@ export interface Order {
   pin?: string | null;
   /** the driver has sent a delivery photo and is waiting for the PIN */
   awaitingPin?: boolean;
+  /** the viewer has already rated this order */
+  rated?: boolean;
   recipientName?: string | null;
   insuranceCents?: number;
   clientFeeCents?: number | null;

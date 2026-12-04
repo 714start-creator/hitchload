@@ -6,6 +6,8 @@ export interface EmailMessage {
   subject: string;
   html: string;
   text: string;
+  /** where replies go (e.g. the person who wrote to support) */
+  replyTo?: string;
 }
 
 export interface Email {
@@ -20,7 +22,7 @@ export function createResendEmail(apiKey: string, from: string): Email {
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ from, to: [m.to], subject: m.subject, html: m.html, text: m.text }),
+        body: JSON.stringify({ from, to: [m.to], subject: m.subject, html: m.html, text: m.text, ...(m.replyTo ? { reply_to: m.replyTo } : {}) }),
       });
       if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
     },
@@ -34,7 +36,7 @@ export function createPostmarkEmail(serverToken: string, from: string): Email {
       const res = await fetch('https://api.postmarkapp.com/email', {
         method: 'POST',
         headers: { 'X-Postmark-Server-Token': serverToken, 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ From: from, To: m.to, Subject: m.subject, HtmlBody: m.html, TextBody: m.text, MessageStream: 'outbound' }),
+        body: JSON.stringify({ From: from, To: m.to, Subject: m.subject, HtmlBody: m.html, TextBody: m.text, MessageStream: 'outbound', ...(m.replyTo ? { ReplyTo: m.replyTo } : {}) }),
       });
       if (!res.ok) throw new Error(`Postmark ${res.status}: ${await res.text()}`);
     },

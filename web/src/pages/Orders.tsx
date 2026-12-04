@@ -164,7 +164,7 @@ function OrderDetail({ id }: { id: string }) {
           ) : null}
           {o.status === 'agreed' ? <CancelBox order={o} act={act} /> : null}
           {o.driver && o.status !== 'open' && o.status !== 'cancelled' ? <Chat orderId={o.id} closed={o.status === 'delivered'} /> : null}
-          {o.status === 'delivered' ? <RateBox orderId={o.id} label={t('rateDriver')} /> : null}
+          {o.status === 'delivered' ? <RateBox orderId={o.id} label={t('rateDriver')} rated={o.rated} /> : null}
           {o.status !== 'open' && o.status !== 'cancelled' ? <DisputeBox orderId={o.id} /> : null}
           {actErr ? <Notice tone="bad">{actErr}</Notice> : null}
         </div>
@@ -253,13 +253,13 @@ function PaymentProblem({ code, onFixed }: { code: string; onFixed: () => unknow
   );
 }
 
-export function RateBox({ orderId, label }: { orderId: string; label: string }) {
+export function RateBox({ orderId, label, rated }: { orderId: string; label: string; rated?: boolean }) {
   const { t, err } = useApp();
   const [stars, setStars] = useState(0);
   const [comment, setComment] = useState('');
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  if (done) return <Notice tone="go">{t('rated')}</Notice>;
+  if (done || rated) return <Notice tone="go">{t('rated')}</Notice>;
   return (
     <Card>
       <span className="label">{label}</span>

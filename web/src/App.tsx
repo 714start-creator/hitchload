@@ -7,6 +7,7 @@ import { Home, } from './pages/Home';
 import { Info } from './pages/Info';
 import { Loads } from './pages/Loads';
 import { Send } from './pages/Send';
+import { Contact, CONTACT_LABEL } from './pages/Contact';
 import { CitiesIndex, CityPage, RoutePageView, SERVICE_LABEL, ServicePageView } from './pages/Seo';
 import { SERVICES } from './seo/content';
 import { hasFrench, splitPath } from './seo/meta';
@@ -30,6 +31,7 @@ const Trips = named(() => import('./pages/driver/Trips'), 'Trips');
 
 type Route = [string, (p: Record<string, string>) => ReactNode];
 const ROUTES: Route[] = [
+  ['/contact', () => <Contact />],
   ['/cities', () => <CitiesIndex />],
   ['/cities/:slug', (p) => <CityPage slug={p.slug!} />],
   ['/routes/:slug', (p) => <RoutePageView slug={p.slug!} />],
@@ -64,7 +66,7 @@ const ROUTES: Route[] = [
 export const APP_PATTERNS = ['/send/new', '/sign-in', '/account', '/notifications', '/orders', '/orders/:id', '/o/:id', '/driver', '/driver/setup', '/driver/trips', '/driver/jobs', '/driver/jobs/:id', '/driver/earnings', '/driver/tax', '/driver/loads/:id'];
 
 function Header() {
-  const { me, t, site, unread } = useApp();
+  const { me, t, site, unread, lang } = useApp();
   const { path: full } = useLocation();
   const path = splitPath(full).base;
   const [open, setOpen] = useState(false);
@@ -75,6 +77,7 @@ function Header() {
     [isDriver ? '/driver' : '/drive', isDriver ? t('navDriver') : t('navDrive')],
   ];
   if (me) nav.push(['/orders', t('navOrders')]);
+  nav.push(['/contact', CONTACT_LABEL[lang]]);
   const brand = site?.brand ?? 'Hitchload';
   return (
     <header className="site-head">
@@ -126,6 +129,7 @@ function Footer() {
           <Link to="/pricing">{t('pricingPage')}</Link>
           <Link to="/safety">{t('safetyPage')}</Link>
           <Link to="/faq">{t('faqPage')}</Link>
+          <Link to="/contact">{CONTACT_LABEL[lang]}</Link>
           <Link to="/drive">{t('navDrive')}</Link>
           <Link to="/terms">{t('termsPage')}</Link>
           <Link to="/privacy">{t('privacyPage')}</Link>

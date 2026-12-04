@@ -51,6 +51,7 @@ const T: Record<string, Record<Lang, [string, string]>> = {
   driver_rejected: { ru: ['Проверка не пройдена', '{reason}'], en: ['Application not approved', '{reason}'] },
   doc_rejected: { ru: ['Документ отклонён', '{doc}: {reason}'], en: ['Document rejected', '{doc}: {reason}'] },
   driver_submitted: { ru: ['Новая анкета водителя', '{name}'], en: ['New driver application', '{name}'] },
+  contact_message: { ru: ['Сообщение в поддержку: {topic}', '{name}: {text}'], en: ['Support message: {topic}', '{name}: {text}'] },
   dispute_opened: { ru: ['Открыт спор', 'Заказ #{number}: {reason}'], en: ['Dispute opened', 'Order #{number}: {reason}'] },
   dispute_resolved: { ru: ['Спор решён', 'Заказ #{number}: {resolution}'], en: ['Dispute resolved', 'Order #{number}: {resolution}'] },
   tax_info_needed: { ru: ['Нужны налоговые данные', 'Чтобы получить выплату, укажите SIN или BN — это требование CRA ко всем платформам'], en: ['Tax details needed', 'To get paid, add your SIN or BN. CRA requires this from every platform'] },

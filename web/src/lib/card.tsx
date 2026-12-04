@@ -30,6 +30,8 @@ export function CardForm({ onSaved }: { onSaved: (me: Me) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const stripe = useRef<any>(null);
   const elements = useRef<any>(null);
+  const card = useRef<any>(null);
+  const secret = useRef<string>('');
   const test = site?.fakePayments || !site?.stripePublishableKey;
 
   useEffect(() => {
@@ -40,13 +42,17 @@ export function CardForm({ onSaved }: { onSaved: (me: Me) => void }) {
         const [setup] = await Promise.all([api.cardSetup(), loadStripe()]);
         if (!alive || !box.current) return;
         stripe.current = window.Stripe!(setup.publishableKey || site!.stripePublishableKey);
+        // a plain card field without Link: Link remembers cards per browser, so on a shared computer
+        // it offered one person's saved card and phone to another account
         const css = getComputedStyle(document.documentElement);
-        elements.current = stripe.current.elements({
-          clientSecret: setup.setupIntentClientSecret,
-          locale: (lang === 'pa' || lang === 'uk' ? 'en' : lang) as string,
-          appearance: { theme: 'stripe', variables: { colorPrimary: css.getPropertyValue('--sign').trim() || '#0b6b45', borderRadius: '8px' } },
+        secret.current = setup.setupIntentClientSecret;
+        elements.current = stripe.current.elements({ locale: (lang === 'pa' || lang === 'uk' ? 'en' : lang) as string });
+        card.current = elements.current.create('card', {
+          disableLink: true,
+          hidePostalCode: false,
+          style: { base: { fontSize: '16px', color: css.getPropertyValue('--ink').trim() || '#18201c', fontFamily: 'IBM Plex Sans, system-ui, sans-serif', '::placeholder': { color: css.getPropertyValue('--muted').trim() || '#5c6862' } } },
         });
-        elements.current.create('payment', { layout: 'tabs' }).mount(box.current);
+        card.current.mount(box.current);
         setReady(true);
       } catch (e) {
         if (alive) setError(e);
@@ -74,10 +80,10 @@ export function CardForm({ onSaved }: { onSaved: (me: Me) => void }) {
   }
   return (
     <div className="stack">
-      <div ref={box} className="stripe-box" />
+      <div ref={box} className="stripe-box card-field" />
       <Button kind="primary" disabled={!ready} onClick={async () => {
         setError(null);
-        const r = await stripe.current.confirmSetup({ elements: elements.current, redirect: 'if_required', confirmParams: { return_url: location.href } });
+        const r = await stripe.current.confirmCardSetup(secret.current, { payment_method: { card: card.current } });
         if (r.error) {
           setError({ message: r.error.message });
           return;

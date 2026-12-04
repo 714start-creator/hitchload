@@ -1,4 +1,4 @@
-// Chat, ratings and disputes.
+// Chat, ratings, disputes and messages to support.
 import { z } from 'zod';
 import type { Ctx } from '../ctx.js';
 import { isPgCode, maybeOne, one, PgCode } from '../db/db.js';
@@ -7,6 +7,7 @@ import { bad, conflict, notFound } from '../lib/errors.js';
 import { fmtCad } from '../lib/pricing.js';
 import type { OrderRow } from './dto.js';
 import { notify, notifyAdmins } from './notify.js';
+import { layout } from '../providers/email.js';
 import { applyCancel } from './orders.js';
 
 async function participantOrder(ctx: Ctx, userId: string, orderId: string, isAdmin = false): Promise<{ o: OrderRow; role: 'client' | 'driver' | 'admin' }> {
@@ -115,5 +116,38 @@ export async function resolveDispute(ctx: Ctx, adminId: string, disputeId: strin
   await ctx.db.query(`UPDATE disputes SET status = 'resolved', resolution = $2, resolved_by = $3, resolved_at = now() WHERE id = $1`, [d.id, p.resolution, adminId]);
   await ctx.db.query(`INSERT INTO audit_log(actor_id, action, target, data) VALUES ($1, 'dispute_resolved', $2, $3)`, [adminId, d.id, p]);
   for (const u of [o.client_id, o.driver_id]) if (u) await notify(ctx, u, 'dispute_resolved', { number: o.number, resolution: p.resolution.slice(0, 120) }, { orderId: o.id });
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------- messages to support (contact form)
+
+export const CONTACT_TOPICS = ['question', 'order', 'complaint', 'driver', 'payment', 'account', 'other'] as const;
+export const contactSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  email: z.string().trim().email().max(120),
+  topic: z.enum(CONTACT_TOPICS),
+  orderNumber: z.string().trim().max(20).optional(),
+  message: z.string().trim().min(10).max(3000),
+});
+
+const TOPIC_NAME: Record<(typeof CONTACT_TOPICS)[number], string> = {
+  question: 'Question', order: 'Order', complaint: 'Complaint', driver: 'Driver application', payment: 'Payment', account: 'Account', other: 'Other',
+};
+
+/** A message from the contact page: emailed to support (reply goes straight to the person) and shown to admins in the app. */
+export async function contactSupport(ctx: Ctx, p: z.infer<typeof contactSchema>, userId?: string) {
+  const u = userId ? await maybeOne<{ phone: string; name: string | null }>(ctx.db, 'SELECT phone, name FROM users WHERE id = $1', [userId]) : null;
+  const topic = TOPIC_NAME[p.topic];
+  const lines = [
+    `From: ${p.name} <${p.email}>`,
+    u ? `Signed in as: ${u.name ?? '-'} · ${u.phone}` : 'Not signed in',
+    `Topic: ${topic}`,
+    p.orderNumber ? `Order: #${p.orderNumber.replace(/^#/, '')}` : '',
+    '',
+    p.message,
+  ].filter((l, i) => l !== '' || i === 4);
+  const m = layout({ brand: ctx.cfg.brand, title: `${topic}: message from ${p.name}`, body: lines.join('\n'), footer: 'Reply to this email to answer the person directly.' });
+  await ctx.email.send({ to: ctx.cfg.supportEmail, subject: `[${ctx.cfg.brand} support] ${topic} · ${p.name}`, html: m.html, text: m.text, replyTo: p.email });
+  await notifyAdmins(ctx, 'contact_message', { topic, name: p.name, text: p.message.slice(0, 160) });
   return { ok: true };
 }

@@ -92,6 +92,11 @@ const STATIC: Record<string, Def> = {
     desc: { en: 'When your card is charged, insurance, which cities we cover, Marketplace pickups, small moves and what drivers need. Answers to common questions.', fr: 'Quand votre carte est débitée, assurance, villes desservies, achats Marketplace, petits déménagements et exigences pour les chauffeurs.' },
     fr: true,
   },
+  '/contact': {
+    title: { en: 'Contact Us: Support and Complaints | Hitchload', fr: 'Nous joindre : soutien et plaintes | Hitchload' },
+    desc: { en: 'Questions, complaints or a problem with a delivery: how to report a problem on an order and how to write to Hitchload support.', fr: 'Questions, plaintes ou problème de livraison : comment signaler un problème sur une commande et écrire au soutien Hitchload.' },
+    fr: true,
+  },
   '/terms': {
     title: { en: 'Terms of Service | Hitchload', fr: 'Conditions d’utilisation | Hitchload' },
     desc: { en: 'The terms for using the Hitchload delivery marketplace.', fr: 'Les conditions d’utilisation de la plateforme Hitchload.' },

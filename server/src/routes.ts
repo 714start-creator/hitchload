@@ -27,6 +27,7 @@ export function buildRouter(ctx: Ctx): Router {
   const r = new Router({ authenticate: (t) => users.authenticate(ctx, t), corsOrigins: ctx.cfg.corsOrigins, log: ctx.log });
   const otpPhoneLimit = new RateLimiter(5, 15 * 60_000);
   const otpIpLimit = new RateLimiter(30, 15 * 60_000);
+  const contactLimit = new RateLimiter(5, 60 * 60_000);
 
   // ---------------------------------------------------------------- public
   r.get('/health', async () => ({ ok: true, payments: ctx.payments.kind, sms: ctx.sms.kind, push: ctx.push.kind, storage: ctx.storage.kind }), { access: 'public' });
@@ -77,6 +78,10 @@ export function buildRouter(ctx: Ctx): Router {
     return matching.searchTrips(ctx, { from: cityParam(req.query.get('from'), 'from'), to: cityParam(req.query.get('to'), 'to'), size: (size ?? undefined) as never, date: date ?? undefined, excludeDriver: req.user?.id });
   }, { access: 'public' });
   r.get('/v1/public/loads', async (req) => matching.publicLoads(ctx, { from: req.query.get('from') ?? undefined, to: req.query.get('to') ?? undefined, province: req.query.get('province') ?? undefined }), { access: 'public' });
+  r.post('/v1/contact', async (req) => {
+    if (!contactLimit.check(req.ip)) throw new HttpError(429, 'too_many_requests', 'Too many messages. Try again in an hour or email us');
+    return support.contactSupport(ctx, parse(support.contactSchema, req.body), req.user?.id);
+  }, { access: 'public' });
   r.get('/v1/public/stats', async () => matching.publicStats(ctx), { access: 'public' });
   r.get('/v1/public/site', async () => ({
     brand: ctx.cfg.brand,

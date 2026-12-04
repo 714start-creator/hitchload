@@ -177,6 +177,27 @@ test('chat hides contacts; pickup with a photo, delivery by PIN, rating', async 
   await shipper.locator('.stars button').nth(4).click();
   await shipper.click('button:has-text("Send rating")');
   await shipper.getByText('Thanks for the rating').waitFor();
+  // opening the order again (e.g. from a notification) does not offer a second rating
+  await shipper.reload();
+  await shipper.getByText('Thanks for the rating').waitFor();
+  assert.equal(await shipper.locator('button:has-text("Send rating")').count(), 0);
+});
+
+test('contact page: in the menu, explains disputes, the form reaches support by email', async () => {
+  await shipper.click('header nav a[href="/contact"]');
+  await shipper.waitForURL(/\/contact$/);
+  await shipper.getByRole('heading', { name: 'A problem with an order' }).waitFor();
+  assert.equal(await shipper.inputValue('#contact-email'), 'anna@example.com', 'filled from the profile');
+  await shipper.selectOption('#contact-topic', 'complaint');
+  await shipper.fill('#contact-order', '1');
+  await shipper.fill('#contact-message', 'The driver was two hours late and did not answer in the chat.');
+  await shipper.click('#contact-send');
+  await shipper.getByText('Message sent. We will reply to anna@example.com.').waitFor();
+  const m = app.emails.find((e) => e.to === 'support@hitchload.ca' && /Complaint/.test(e.subject));
+  assert.ok(m, 'email to support');
+  assert.equal(m!.replyTo, 'anna@example.com');
+  assert.match(m!.text, /two hours late/);
+  assert.match(m!.text, /Order: #1/);
 });
 
 test('driver posts a trip; the customer with a matching alert is notified', async () => {
