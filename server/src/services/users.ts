@@ -8,6 +8,7 @@ import { dispatchOrder } from './dispatch.js';
 import { notify } from './notify.js';
 import type { OrderRow } from './dto.js';
 import { isValidSubscription } from '../providers/webpush.js';
+import { isMissingStripeObject } from '../providers/payments.js';
 import { bad, HttpError } from '../lib/errors.js';
 import { normalizePhone } from '../lib/phone.js';
 import type { AuthUser } from '../http/router.js';
@@ -148,9 +149,20 @@ export async function removePushToken(ctx: Ctx, userId: string, token: string) {
 /** Starts saving a card: creates the Stripe customer and returns PaymentSheet secrets. */
 export async function startCardSetup(ctx: Ctx, userId: string) {
   const u = await one<UserRow>(ctx.db, 'SELECT * FROM users WHERE id = $1', [userId]);
-  const customerId = await ctx.payments.ensureCustomer({ id: u.id, phone: u.phone, name: u.name, email: u.email, stripeCustomerId: u.stripe_customer_id });
-  if (customerId !== u.stripe_customer_id) await ctx.db.query('UPDATE users SET stripe_customer_id = $2 WHERE id = $1', [userId, customerId]);
-  const s = await ctx.payments.createCardSetup(customerId);
+  const setup = async (stored: string | null) => {
+    const customerId = await ctx.payments.ensureCustomer({ id: u.id, phone: u.phone, name: u.name, email: u.email, stripeCustomerId: stored });
+    if (customerId !== stored) await ctx.db.query('UPDATE users SET stripe_customer_id = $2 WHERE id = $1', [userId, customerId]);
+    return ctx.payments.createCardSetup(customerId);
+  };
+  let s;
+  try {
+    s = await setup(u.stripe_customer_id);
+  } catch (e) {
+    // the stored customer is not in this Stripe account (test stand-in, or sandbox vs live keys): start over
+    if (!u.stripe_customer_id || !isMissingStripeObject(e, 'customer')) throw e;
+    await ctx.db.query('UPDATE users SET stripe_customer_id = NULL, payment_method_id = NULL, card_brand = NULL, card_last4 = NULL WHERE id = $1', [userId]);
+    s = await setup(null);
+  }
   return { ...s, publishableKey: ctx.cfg.stripe.publishableKey, merchantDisplayName: ctx.cfg.brand };
 }
 

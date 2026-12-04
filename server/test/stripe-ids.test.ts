@@ -1,0 +1,58 @@
+// Switching from the local payment stand-in (or sandbox) to other Stripe keys: stored ids that
+// this Stripe account does not know are dropped instead of breaking "Save card" and payouts.
+import assert from 'node:assert/strict';
+import { after, before, test } from 'node:test';
+import { StripeError } from '../src/providers/payments.js';
+import { dropStandInPaymentIds } from '../src/services/payouts.js';
+import { startCardSetup } from '../src/services/users.js';
+import { customer, startTestApp, type TestApp } from './helpers.js';
+
+let app: TestApp;
+before(async () => {
+  app = await startTestApp('stripeids');
+});
+after(async () => {
+  await app?.close();
+});
+
+const missing = (param: string) => new StripeError(`No such ${param}`, 400, { error: { code: 'resource_missing', param, message: `No such ${param}: 'x'` } });
+
+test('stand-in ids are cleared on start with real Stripe; a customer unknown to Stripe is recreated', async () => {
+  const c = await customer(app, '7805550971', 'Carla Card');
+  const [u] = await app.ctx.db.query<{ id: string; stripe_customer_id: string; card_last4: string }>(`SELECT id, stripe_customer_id, card_last4 FROM users WHERE phone = '+17805550971'`);
+  assert.match(u!.stripe_customer_id, /^cus_fake_/);
+  assert.equal(u!.card_last4, '4242');
+
+  await dropStandInPaymentIds(app.ctx);
+  const [cleared] = await app.ctx.db.query<{ stripe_customer_id: string | null; card_last4: string | null; payment_method_id: string | null }>('SELECT stripe_customer_id, card_last4, payment_method_id FROM users WHERE id = $1', [u!.id]);
+  assert.deepEqual(cleared, { stripe_customer_id: null, card_last4: null, payment_method_id: null });
+  assert.equal((await c.api.get('/v1/me')).card ?? null, null, 'the account no longer shows the test card');
+
+  // a real-looking id from another Stripe account (sandbox → live): Stripe answers resource_missing once
+  await app.ctx.db.query(`UPDATE users SET stripe_customer_id = 'cus_from_sandbox', card_last4 = '4242', card_brand = 'visa', payment_method_id = 'pm_x' WHERE id = $1`, [u!.id]);
+  const pay = app.ctx.payments as any;
+  const orig = pay.createCardSetup;
+  pay.createCardSetup = async (customerId: string) => {
+    if (customerId === 'cus_from_sandbox') throw missing('customer');
+    return orig.call(pay, customerId);
+  };
+  try {
+    const s = await startCardSetup(app.ctx, u!.id);
+    assert.notEqual(s.customerId, 'cus_from_sandbox');
+  } finally {
+    pay.createCardSetup = orig;
+  }
+  const [after] = await app.ctx.db.query<{ stripe_customer_id: string; card_last4: string | null }>('SELECT stripe_customer_id, card_last4 FROM users WHERE id = $1', [u!.id]);
+  assert.notEqual(after!.stripe_customer_id, 'cus_from_sandbox');
+  assert.equal(after!.card_last4, null, 'the old card is forgotten');
+
+  // other Stripe errors are not swallowed
+  pay.createCardSetup = async () => {
+    throw new StripeError('Your card was declined', 402, { error: { code: 'card_declined' } });
+  };
+  try {
+    await assert.rejects(startCardSetup(app.ctx, u!.id), /declined/);
+  } finally {
+    pay.createCardSetup = orig;
+  }
+});

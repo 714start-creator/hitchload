@@ -6,6 +6,7 @@ import { decrypt, encrypt } from '../lib/crypto.js';
 import { bad, conflict, forbidden, notFound } from '../lib/errors.js';
 import { driverSelfDto, type DriverRow } from './dto.js';
 import { notify, notifyAdmins } from './notify.js';
+import { isMissingStripeObject } from '../providers/payments.js';
 
 export const DOC_KINDS = [
   'license_front', 'license_back', 'registration',
@@ -261,19 +262,37 @@ export async function startIdentity(ctx: Ctx, userId: string) {
 
 export async function startPayouts(ctx: Ctx, userId: string, email: string | null, phone: string) {
   const d = await getDriver(ctx.db, userId);
-  let accountId = d.stripe_account_id;
-  if (!accountId) {
-    accountId = await ctx.payments.createConnectedAccount({ userId, email, phone });
-    await ctx.db.query('UPDATE drivers SET stripe_account_id = $2 WHERE user_id = $1', [userId, accountId]);
+  const link = async (stored: string | null) => {
+    let accountId = stored;
+    if (!accountId) {
+      accountId = await ctx.payments.createConnectedAccount({ userId, email, phone });
+      await ctx.db.query('UPDATE drivers SET stripe_account_id = $2 WHERE user_id = $1', [userId, accountId]);
+    }
+    return ctx.payments.onboardingLink(accountId, `${ctx.cfg.publicUrl}/return/payouts`, `${ctx.cfg.publicUrl}/return/payouts?refresh=1`);
+  };
+  let url: string;
+  try {
+    url = await link(d.stripe_account_id);
+  } catch (e) {
+    // the stored account is not on this platform (test stand-in, or sandbox vs live keys): create a new one
+    if (!d.stripe_account_id || !isMissingStripeObject(e)) throw e;
+    await ctx.db.query('UPDATE drivers SET stripe_account_id = NULL, payouts_enabled = false WHERE user_id = $1', [userId]);
+    url = await link(null);
   }
-  const url = await ctx.payments.onboardingLink(accountId, `${ctx.cfg.publicUrl}/return/payouts`, `${ctx.cfg.publicUrl}/return/payouts?refresh=1`);
   return { url };
 }
 
 export async function refreshPayouts(ctx: Ctx, userId: string) {
   const d = await getDriver(ctx.db, userId);
   if (d.stripe_account_id) {
-    const enabled = await ctx.payments.accountPayoutsEnabled(d.stripe_account_id);
+    let enabled: boolean;
+    try {
+      enabled = await ctx.payments.accountPayoutsEnabled(d.stripe_account_id);
+    } catch (e) {
+      if (!isMissingStripeObject(e)) throw e;
+      await ctx.db.query('UPDATE drivers SET stripe_account_id = NULL, payouts_enabled = false WHERE user_id = $1', [userId]);
+      return driverOverview(ctx, userId);
+    }
     await ctx.db.query('UPDATE drivers SET payouts_enabled = $2 WHERE user_id = $1', [userId, enabled]);
     if (enabled) {
       const { retryHeldPayouts } = await import('./payouts.js');

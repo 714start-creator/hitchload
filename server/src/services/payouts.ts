@@ -83,3 +83,15 @@ export async function driverEarnings(ctx: Ctx, driverId: string) {
   }
   return { todayCents: today, weekCents: week, yearCents: year, heldCents: held, feesYearCents: fees, jobsYear: rows.filter((r) => r.status === 'delivered').length };
 }
+
+/** Forgets payment ids created by the local stand-in, so users and drivers start over with real Stripe. */
+export async function dropStandInPaymentIds(ctx: Ctx) {
+  const u = await ctx.db.query(
+    `UPDATE users SET stripe_customer_id = NULL, payment_method_id = NULL, card_brand = NULL, card_last4 = NULL
+      WHERE stripe_customer_id LIKE 'cus\\_fake\\_%' OR payment_method_id LIKE 'pm\\_fake\\_%' RETURNING id`,
+  );
+  const d = await ctx.db.query(
+    `UPDATE drivers SET stripe_account_id = NULL, payouts_enabled = false WHERE stripe_account_id LIKE 'acct\\_fake\\_%' RETURNING user_id`,
+  );
+  if (u.length || d.length) ctx.log(`Stripe: cleared test stand-in ids for ${u.length} users and ${d.length} drivers`);
+}

@@ -53,10 +53,19 @@ function form(obj: Record<string, unknown>, prefix = '', out: string[] = []): st
 }
 export const stripeForm = (obj: Record<string, unknown>) => form(obj).join('&');
 
-class StripeError extends Error {
+export class StripeError extends Error {
   constructor(message: string, readonly status: number, readonly body: any) {
     super(message);
   }
+}
+
+/** True when Stripe says the customer / account we stored does not exist in this Stripe account
+ *  (ids from the local stand-in, or from sandbox after switching to live keys). */
+export function isMissingStripeObject(e: unknown, param?: string): boolean {
+  if (!(e instanceof StripeError)) return false;
+  const err = e.body?.error;
+  if (err?.code !== 'resource_missing' && !(e.status === 403 && /does not have access to account|not connected to your platform/i.test(err?.message ?? ''))) return false;
+  return !param || !err?.param || err.param === param || String(err.message ?? '').includes(param);
 }
 
 export function createStripePayments(secretKey: string, webhookSecret: string | undefined): Payments {
