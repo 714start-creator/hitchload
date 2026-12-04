@@ -98,7 +98,7 @@ test('city order: Pro sees it first, Basic after the Pro window', async () => {
   });
   cityOrderId = o.id;
   assert.equal(o.status, 'open');
-  assert.match(o.pin, /^\d{4}$/);
+  assert.equal(o.pin, null, 'the customer gets the PIN only after the delivery photo');
   assert.equal(o.photos.length, 1);
   const driverPushes = app.pushes.filter((p) => String(p.data?.type).startsWith('new_order'));
   assert.deepEqual(driverPushes.map((p) => p.to), ['ExponentPushToken[pro]']);
@@ -164,10 +164,21 @@ test('pickup with photos, transit, delivery by PIN; payout waits for tax number'
   o = await anna.api.get(`/v1/orders/${cityOrderId}`);
   assert.equal(o.status, 'in_transit');
   assert.equal(o.pickupPhotos.length, 2);
+  assert.equal(o.pin, null);
+  // the PIN is asked for only after the customer has seen a delivery photo
+  await expectError(basic.api.post(`/v1/driver/orders/${cityOrderId}/deliver`, { pin: '1234' }), 400, 'delivery_photo_required');
+  await expectError(basic.api.post(`/v1/driver/orders/${cityOrderId}/delivery-photos`, { photoKeys: [await upload(anna.api, 'delivery')] }), 403);
+  const sms = app.sms.length;
+  await basic.api.post(`/v1/driver/orders/${cityOrderId}/delivery-photos`, { photoKeys: [await upload(basic.api, 'delivery')] });
+  o = await anna.api.get(`/v1/orders/${cityOrderId}`);
+  assert.match(o.pin, /^\d{4}$/);
+  assert.equal(o.awaitingPin, true);
+  assert.ok(o.pickupPhotos.some((f: { stage: string }) => f.stage === 'delivery'));
+  assert.ok(app.sms.slice(sms).some((m) => /delivery photo|фото доставки/i.test(m.text)), 'the customer gets an SMS to check the photo');
   const wrong = o.pin === '0000' ? '1111' : '0000';
   const err = await expectError(basic.api.post(`/v1/driver/orders/${cityOrderId}/deliver`, { pin: wrong }), 400, 'wrong_pin');
   assert.equal(err.error.details.attemptsLeft, 9);
-  const done = await basic.api.post(`/v1/driver/orders/${cityOrderId}/deliver`, { pin: o.pin, photoKeys: [await upload(basic.api, 'delivery')] });
+  const done = await basic.api.post(`/v1/driver/orders/${cityOrderId}/deliver`, { pin: o.pin });
   assert.equal(done.status, 'delivered');
   assert.equal(done.payoutHeldReason, 'tax_info_missing');
   assert.equal(app.payments.calls.filter((c) => c.op === 'transfer').length, 0);
@@ -375,8 +386,9 @@ test('trip booking not confirmed in time opens to everyone; unclaimed orders clo
 test('dispute: admin refunds part of the charge', async () => {
   const o = await anna.api.post('/v1/orders', { pickup: places.ikeaEdmonton, dropoff: places.whyteAve, size: 'M', declaredValueCents: 5000, insured: false, windowStart: hours(3), windowEnd: hours(5), priceCents: 5000 });
   await pro.api.post(`/v1/driver/orders/${o.id}/take`);
-  const fresh = await anna.api.get(`/v1/orders/${o.id}`);
   await pro.api.post(`/v1/driver/orders/${o.id}/pickup`, { photoKeys: [await upload(pro.api, 'pickup')] });
+  await pro.api.post(`/v1/driver/orders/${o.id}/delivery-photos`, { photoKeys: [await upload(pro.api, 'delivery')] });
+  const fresh = await anna.api.get(`/v1/orders/${o.id}`);
   await pro.api.post(`/v1/driver/orders/${o.id}/deliver`, { pin: fresh.pin });
   const d = await anna.api.post(`/v1/orders/${o.id}/disputes`, { reason: 'Одна коробка порвана' });
   await expectError(pro.api.post(`/v1/orders/${o.id}/disputes`, { reason: 'Второй спор' }), 409, 'dispute_open');

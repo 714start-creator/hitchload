@@ -168,9 +168,22 @@ function JobPage({ id }: { id: string }) {
 
           {mine && (o.status === 'picked_up' || o.status === 'in_transit') ? (
             <Card>
-              <Field label={t('enterPin')}><input id="pin" inputMode="numeric" maxLength={4} value={pin} onChange={(ev) => setPin(ev.target.value.replace(/\D/g, '').slice(0, 4))} className="pin-input" /></Field>
-              <PhotoUpload id="delivery-photos" purpose="delivery" keys={photos} onChange={setPhotos} label={t('photosDelivery')} />
-              <Button kind="primary" id="deliver" disabled={pin.length !== 4} onClick={() => act(async () => { await api.deliver(o.id, pin, photos.map((p) => p.key)); setPhotos([]); setPin(''); })}>{t('deliver')}</Button>
+              {/* first a photo from the drop-off goes to the customer; only then the PIN */}
+              {o.pickupPhotos.some((p) => p.stage === 'delivery') ? (
+                <>
+                  <span className="label">{t('photosDelivery')}</span>
+                  <div className="thumbs">{o.pickupPhotos.filter((p) => p.stage === 'delivery').map((p) => <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className="thumb"><img src={p.url} alt="" /></a>)}</div>
+                  <p className="small muted" id="pin-wait">{t('pinWaitHint')}</p>
+                  <Field label={t('enterPin')}><input id="pin" inputMode="numeric" maxLength={4} value={pin} onChange={(ev) => setPin(ev.target.value.replace(/\D/g, '').slice(0, 4))} className="pin-input" /></Field>
+                  <Button kind="primary" id="deliver" disabled={pin.length !== 4} onClick={() => act(async () => { await api.deliver(o.id, pin); setPin(''); })}>{t('deliver')}</Button>
+                </>
+              ) : (
+                <>
+                  <p className="small muted">{t('deliveryPhotoHint')}</p>
+                  <PhotoUpload id="delivery-photos" purpose="delivery" keys={photos} onChange={setPhotos} label={t('photosDelivery')} />
+                  <Button kind="primary" id="send-delivery-photos" disabled={photos.length === 0} onClick={() => act(async () => { await api.deliveryPhotos(o.id, photos.map((p) => p.key)); setPhotos([]); })}>{t('sendDeliveryPhotos')}</Button>
+                </>
+              )}
             </Card>
           ) : null}
         </div>

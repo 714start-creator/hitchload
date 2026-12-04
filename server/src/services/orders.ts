@@ -460,10 +460,27 @@ export async function depart(ctx: Ctx, driverId: string, orderId: string) {
     return u;
   });
   await notify(ctx, o.client_id, 'in_transit', { number: o.number, city: o.dropoff.city }, { orderId });
-  if (o.recipient_phone && o.pin) {
+  // the recipient learns the delivery is coming; the PIN stays with the customer, who gives it after seeing the delivery photo
+  if (o.recipient_phone) {
     const c = await one<{ name: string | null; lang: string }>(ctx.db, 'SELECT name, lang FROM users WHERE id = $1', [o.client_id]);
-    await smsTo(ctx, o.recipient_phone, 'recipient_in_transit', c.lang, { client: firstName(c.name) ?? '', pin: o.pin });
+    await smsTo(ctx, o.recipient_phone, 'recipient_in_transit', c.lang, { client: firstName(c.name) ?? '' });
   }
+  emit(ctx, o);
+  return driverOrder(ctx, driverId, orderId);
+}
+
+/** At the drop-off: the driver sends photos of the delivered item; the customer checks them and then gives the PIN. */
+export async function deliveryPhotos(ctx: Ctx, driverId: string, orderId: string, p: z.infer<typeof photosSchema>) {
+  for (const k of p.photoKeys) if (!k.startsWith(`u/${driverId}/`)) throw forbidden('A photo does not belong to you');
+  const o = await ctx.db.tx(async (q) => {
+    const cur = await myJob(q, driverId, orderId);
+    if (cur.status !== 'picked_up' && cur.status !== 'in_transit') throw conflict('bad_status', 'This order is not on the way');
+    for (const k of p.photoKeys) await q.query('INSERT INTO order_photos(order_id, stage, file_key, lat, lng) VALUES ($1, $2, $3, $4, $5)', [orderId, 'delivery', k, p.lat ?? null, p.lng ?? null]);
+    await event(q, orderId, driverId, 'delivery_photos', { photos: p.photoKeys.length });
+    return cur;
+  });
+  await notify(ctx, o.client_id, 'delivery_photos', { number: o.number }, { orderId });
+  await systemMessage(ctx, o, 'The driver sent a delivery photo. Check it, then give the driver the PIN');
   emit(ctx, o);
   return driverOrder(ctx, driverId, orderId);
 }
@@ -476,6 +493,8 @@ export async function deliver(ctx: Ctx, driverId: string, orderId: string, p: z.
     const cur = await myJob(q, driverId, orderId);
     if (cur.status !== 'picked_up' && cur.status !== 'in_transit') throw conflict('bad_status', 'This order is not on the way');
     if (cur.pin_attempts >= 10) throw new HttpError(423, 'pin_locked', 'Too many wrong PINs. Contact support');
+    const shown = await q.query<{ n: number }>(`SELECT count(*)::int AS n FROM order_photos WHERE order_id = $1 AND stage = 'delivery'`, [orderId]);
+    if (!shown[0]!.n) throw bad('delivery_photo_required', 'Send the delivery photo to the customer first, then ask for the PIN');
     if (!cur.pin || !safeEqual(cur.pin, p.pin)) {
       await q.query('UPDATE orders SET pin_attempts = pin_attempts + 1 WHERE id = $1', [orderId]);
       return { ok: false as const, left: 9 - cur.pin_attempts };

@@ -226,7 +226,9 @@ export function orderDto(o: OrderRow, viewer: Viewer, x: OrderExtras = {}) {
   if (viewer === 'client' || viewer === 'admin') {
     return {
       ...base,
-      pin: o.status === 'delivered' || o.status === 'cancelled' ? null : o.pin,
+      // the customer sees the PIN only after the driver sends a delivery photo: they check the photo, then give the PIN
+      pin: o.status === 'delivered' || o.status === 'cancelled' || (viewer === 'client' && !(x.photos ?? []).some((f) => f.stage === 'delivery')) ? null : o.pin,
+      awaitingPin: (o.status === 'picked_up' || o.status === 'in_transit') && (x.photos ?? []).some((f) => f.stage === 'delivery'),
       recipientName: o.recipient_name,
       recipientPhone: o.recipient_phone,
       insuranceCents: o.insurance_cents,

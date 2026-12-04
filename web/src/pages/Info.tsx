@@ -61,7 +61,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <ol>
         <li>Take a load at its price or offer yours; the customer can make one counter-offer.</li>
         <li>When you confirm, the customer’s card is charged. Pick up and take photos of the item.</li>
-        <li>Hand it over when the recipient tells you the right PIN. Your payout starts right away.</li>
+        <li>At the drop-off, send the customer a photo of the delivered item. They check it and give you the PIN; enter it and your payout starts right away.</li>
       </ol>
       <p className="small muted">Drivers are independent contractors. You decide which jobs to take and are responsible for your vehicle, insurance, permits and taxes.</p>
     </>
@@ -74,7 +74,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
         <li><b>Find a trip or post an order.</b> Enter where from, where to and the loading window. You see drivers already driving that route, with their departure time and when they pass each city.</li>
         <li><b>Agree on the price.</b> Take the suggested price or set your own. Drivers accept, or offer another price; each side gets one counter-offer.</li>
         <li><b>Payment.</b> You add a card when you sign up. Nothing is charged while you wait; the card is charged at the moment a driver confirms.</li>
-        <li><b>Pickup and delivery.</b> The driver photographs the item at pickup. The recipient gets a PIN by SMS and the driver hands the item over only with that PIN.</li>
+        <li><b>Pickup and delivery.</b> The driver photographs the item at pickup. At the drop-off the driver sends you a photo of the delivered item; you check it and only then give the driver the PIN that closes the order.</li>
         <li><b>Route alerts.</b> No driver on your route yet? Press “Notify me”: we email you and send a browser notification the moment someone posts a trip through your cities.</li>
       </ol>
       <h2>For drivers</h2>
@@ -120,7 +120,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <h2>Protection during the job</h2>
       <ul>
         <li>Photos of the item at pickup and delivery are stored with the order.</li>
-        <li>The item is handed over only with the recipient’s PIN.</li>
+        <li>The delivery is closed only with your PIN, which you give after checking the photo from the drop-off.</li>
         <li>The customer sees the driver’s position while the job is active.</li>
         <li>Both sides rate each other after delivery.</li>
       </ul>
@@ -224,7 +224,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <ol>
         <li>Возьмите груз по его цене или предложите свою; клиент может сделать одно встречное предложение.</li>
         <li>Когда вы подтвердили, с карты клиента списываются деньги. Заберите груз и сфотографируйте его.</li>
-        <li>Отдайте груз, когда получатель назовёт правильный PIN. Выплата начинается сразу.</li>
+        <li>На месте доставки отправьте отправителю фото груза. Он проверит его и назовёт PIN; введите его, и выплата начнётся сразу.</li>
       </ol>
       <p className="small muted">Водители — независимые подрядчики. Вы сами решаете, какие заказы брать, и отвечаете за свою машину, страховку, разрешения и налоги.</p>
     </>
@@ -237,7 +237,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
         <li><b>Найдите поездку или разместите заказ.</b> Укажите откуда, куда и окно погрузки. Вы увидите водителей, которые уже едут по этому маршруту, время выезда и когда они будут в каждом городе.</li>
         <li><b>Договоритесь о цене.</b> Согласитесь с рекомендованной ценой или назовите свою. Водитель принимает или предлагает другую цену; у каждой стороны одно встречное предложение.</li>
         <li><b>Оплата.</b> Карта добавляется при регистрации. Пока вы ждёте, ничего не списывается; деньги списываются в момент, когда водитель подтвердил заказ.</li>
-        <li><b>Погрузка и доставка.</b> Водитель фотографирует груз при погрузке. Получатель получает PIN по SMS, и водитель отдаёт груз только по этому коду.</li>
+        <li><b>Погрузка и доставка.</b> Водитель фотографирует груз при погрузке. На месте доставки он присылает вам фото доставленного груза; вы проверяете его и только после этого называете водителю PIN, который закрывает заказ.</li>
         <li><b>Оповещения о маршруте.</b> На вашем маршруте пока нет водителя? Нажмите «Сообщить мне»: пришлём письмо и уведомление в браузере, как только кто-то опубликует поездку через ваши города.</li>
       </ol>
       <h2>Для водителей</h2>
@@ -283,7 +283,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <h2>Защита во время заказа</h2>
       <ul>
         <li>Фото груза при погрузке и доставке сохраняются в заказе.</li>
-        <li>Груз отдаётся только по PIN-коду получателя.</li>
+        <li>Доставка закрывается только вашим PIN-кодом, который вы называете, проверив фото с места доставки.</li>
         <li>Клиент видит, где водитель, пока заказ выполняется.</li>
         <li>После доставки стороны оценивают друг друга.</li>
       </ul>
@@ -395,7 +395,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       <ol>
         <li>Prenez un chargement au prix affiché ou proposez le vôtre ; le client peut faire une contre-offre.</li>
         <li>À votre confirmation, la carte du client est débitée. Ramassez l’article et prenez-le en photo.</li>
-        <li>Remettez-le quand le destinataire vous donne le bon NIP. Votre paiement part aussitôt.</li>
+        <li>À la livraison, envoyez au client une photo de l’article livré. Il la vérifie et vous donne le NIP; entrez-le et votre paiement part aussitôt.</li>
       </ol>
       <p className="small muted">Les chauffeurs sont des travailleurs autonomes. Vous choisissez vos courses et êtes responsable de votre véhicule, de vos assurances, permis et impôts.</p>
     </>
@@ -408,7 +408,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
         <li><b>Trouvez un trajet ou publiez une commande.</b> Indiquez le départ, l’arrivée et la plage de chargement. Vous voyez les chauffeurs qui font déjà ce trajet, leur heure de départ et leur passage dans chaque ville.</li>
         <li><b>Convenez du prix.</b> Acceptez le prix suggéré ou fixez le vôtre. Les chauffeurs acceptent ou proposent un autre prix ; chaque côté a droit à une contre-offre.</li>
         <li><b>Paiement.</b> Vous ajoutez une carte à l’inscription. Rien n’est débité pendant l’attente ; la carte est débitée quand un chauffeur confirme.</li>
-        <li><b>Ramassage et livraison.</b> Le chauffeur photographie l’article au ramassage. Le destinataire reçoit un NIP par SMS et le chauffeur ne remet l’article qu’avec ce NIP.</li>
+        <li><b>Ramassage et livraison.</b> Le chauffeur photographie l’article au ramassage. À la livraison, il vous envoie une photo de l’article livré; vous la vérifiez et seulement ensuite vous lui donnez le NIP qui clôt la commande.</li>
         <li><b>Alertes de trajet.</b> Personne sur votre trajet pour l’instant ? Appuyez sur « M’avertir » : nous vous écrivons dès qu’un chauffeur publie un trajet par vos villes.</li>
       </ol>
       <h2>Pour les chauffeurs</h2>
@@ -454,7 +454,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       <h2>Protection pendant la course</h2>
       <ul>
         <li>Les photos de l’article au ramassage et à la livraison sont conservées avec la commande.</li>
-        <li>L’article n’est remis qu’avec le NIP du destinataire.</li>
+        <li>La livraison n’est close qu’avec votre NIP, donné après avoir vérifié la photo du lieu de livraison.</li>
         <li>Le client voit la position du chauffeur pendant la course.</li>
         <li>Les deux côtés s’évaluent après la livraison.</li>
       </ul>

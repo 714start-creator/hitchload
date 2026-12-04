@@ -124,18 +124,33 @@ function OrderDetail({ id }: { id: string }) {
             </Card>
           ) : null}
 
-          {o.pin && assigned ? (
-            <Card>
+          {/* the PIN is shown only after the driver sends a photo from the drop-off: check it, then give the PIN */}
+          {o.awaitingPin && o.pin ? (
+            <Card hl id="check-delivery">
+              <span className="label">{t('photosDelivery')}</span>
+              <div className="thumbs big">{o.pickupPhotos.filter((p) => p.stage === 'delivery').map((p) => <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className="thumb"><img src={p.url} alt="" /></a>)}</div>
+              <p>{t('checkPhotoGivePin')}</p>
               <span className="label">{t('pinTitle')}</span>
               <div className="pin" id="order-pin">{o.pin}</div>
               <p className="small muted">{t('pinText')}</p>
             </Card>
+          ) : assigned && (o.status === 'agreed' || o.status === 'picked_up' || o.status === 'in_transit') ? (
+            <Card>
+              <span className="label">{t('pinTitle')}</span>
+              <p className="small muted" id="pin-later">{t('pinAfterPhoto')}</p>
+            </Card>
           ) : null}
 
-          {o.pickupPhotos.length ? (
+          {o.pickupPhotos.some((p) => p.stage !== 'delivery') ? (
             <Card>
               <span className="label">{t('photosPickup')}</span>
-              <div className="thumbs">{o.pickupPhotos.map((p) => <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className="thumb"><img src={p.url} alt={p.stage} /></a>)}</div>
+              <div className="thumbs">{o.pickupPhotos.filter((p) => p.stage !== 'delivery').map((p) => <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className="thumb"><img src={p.url} alt={p.stage} /></a>)}</div>
+            </Card>
+          ) : null}
+          {o.status === 'delivered' && o.pickupPhotos.some((p) => p.stage === 'delivery') ? (
+            <Card>
+              <span className="label">{t('photosDelivery')}</span>
+              <div className="thumbs">{o.pickupPhotos.filter((p) => p.stage === 'delivery').map((p) => <a key={p.url} href={p.url} target="_blank" rel="noreferrer" className="thumb"><img src={p.url} alt="" /></a>)}</div>
             </Card>
           ) : null}
         </div>

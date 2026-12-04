@@ -110,9 +110,11 @@ test('an order is delivered and the customer opens a dispute (API)', async () =>
   orderNumber = o.number;
   const drv = await signIn(app, '7805550444');
   await drv.api.post(`/v1/driver/orders/${o.id}/take`);
-  const pin = (await anna.api.get(`/v1/orders/${o.id}`)).pin;
   const photo = (await drv.api.post('/v1/uploads?purpose=pickup', JPEG, { 'Content-Type': 'image/jpeg' })).key;
   await drv.api.post(`/v1/driver/orders/${o.id}/pickup`, { photoKeys: [photo] });
+  const dropPhoto = (await drv.api.post('/v1/uploads?purpose=delivery', JPEG, { 'Content-Type': 'image/jpeg' })).key;
+  await drv.api.post(`/v1/driver/orders/${o.id}/delivery-photos`, { photoKeys: [dropPhoto] });
+  const pin = (await anna.api.get(`/v1/orders/${o.id}`)).pin;
   await drv.api.post(`/v1/driver/orders/${o.id}/deliver`, { pin });
   await anna.api.post(`/v1/orders/${o.id}/messages`, { body: 'Позвони мне 780 555 1234' });
   await anna.api.post(`/v1/orders/${o.id}/disputes`, { reason: 'Царапина на крышке комода' });

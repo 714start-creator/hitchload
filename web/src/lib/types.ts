@@ -86,6 +86,8 @@ export interface Order {
   pickupPhotos: { stage: string; url: string; createdAt: string }[];
   // customer view
   pin?: string | null;
+  /** the driver has sent a delivery photo and is waiting for the PIN */
+  awaitingPin?: boolean;
   recipientName?: string | null;
   insuranceCents?: number;
   clientFeeCents?: number | null;

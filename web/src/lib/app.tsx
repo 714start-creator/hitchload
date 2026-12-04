@@ -212,6 +212,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }
         if (e.type === 'notification') {
           setUnread((n) => n + 1);
+          // approval, tier change, document review: the profile may have changed
+          void refreshMe();
           toast({ title: e.data.title, body: e.data.body, link: e.data.link, tone: 'info' });
         }
         live.current.forEach((f) => f(e));
@@ -227,7 +229,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
       stopped = true;
       ws?.close();
     };
-  }, [me?.id, toast]);
+  }, [me?.id, toast, refreshMe]);
+
+  // a tab left open for hours: re-read the profile when the visitor comes back to it
+  useEffect(() => {
+    let last = Date.now();
+    const back = () => {
+      if (document.visibilityState !== 'visible' || !getToken() || Date.now() - last < 30_000) return;
+      last = Date.now();
+      void refreshMe();
+    };
+    document.addEventListener('visibilitychange', back);
+    window.addEventListener('focus', back);
+    return () => {
+      document.removeEventListener('visibilitychange', back);
+      window.removeEventListener('focus', back);
+    };
+  }, [refreshMe]);
 
   const onLive = useCallback((f: (e: LiveEvent) => void) => {
     live.current.add(f);

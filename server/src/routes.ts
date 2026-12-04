@@ -249,6 +249,7 @@ export function buildRouter(ctx: Ctx): Router {
   r.post('/v1/driver/orders/:id/en-route', async (req) => orders.enRoute(ctx, uid(req), id(req)));
   r.post('/v1/driver/orders/:id/pickup', async (req) => orders.pickUp(ctx, uid(req), id(req), parse(orders.photosSchema, req.body)));
   r.post('/v1/driver/orders/:id/depart', async (req) => orders.depart(ctx, uid(req), id(req)));
+  r.post('/v1/driver/orders/:id/delivery-photos', async (req) => orders.deliveryPhotos(ctx, uid(req), id(req), parse(orders.photosSchema, req.body)));
   r.post('/v1/driver/orders/:id/deliver', async (req) => orders.deliver(ctx, uid(req), id(req), parse(orders.deliverSchema, req.body)));
   r.post('/v1/driver/orders/:id/drop', async (req) => {
     const p = parse(z.object({ reason: z.string().trim().min(3).max(300) }), req.body);

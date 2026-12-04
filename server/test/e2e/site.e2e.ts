@@ -140,8 +140,9 @@ test('driver signs in, sees the request on the dashboard and takes it; the custo
   await driverPage.locator('.pill', { hasText: 'Driver confirmed' }).waitFor();
   // customer sees the change without reloading
   await shipper.locator('.pill', { hasText: 'Driver confirmed' }).waitFor();
-  pin = (await shipper.locator('#order-pin').textContent())!.trim();
-  assert.match(pin, /^\d{4}$/);
+  // no PIN yet: it appears only after the driver sends a delivery photo
+  await shipper.locator('#pin-later').waitFor();
+  assert.equal(await shipper.locator('#order-pin').count(), 0);
   await shipper.locator('.toast', { hasText: 'Order confirmed' }).waitFor();
   await shot(shipper, 'site-5-order-confirmed');
 });
@@ -155,6 +156,16 @@ test('chat hides contacts; pickup with a photo, delivery by PIN, rating', async 
   await driverPage.locator('.thumb img').first().waitFor();
   await driverPage.click('#picked-up');
   await driverPage.click('#depart');
+  // at the drop-off: photo first; the PIN field appears only after it is sent
+  assert.equal(await driverPage.locator('#pin').count(), 0);
+  await driverPage.setInputFiles('#delivery-photos', PHOTO);
+  await driverPage.click('#send-delivery-photos');
+  await driverPage.locator('#pin-wait').waitFor();
+  // the customer sees the photo and, below it, the PIN
+  await shipper.locator('#check-delivery .thumb img').first().waitFor();
+  pin = (await shipper.locator('#order-pin').textContent())!.trim();
+  assert.match(pin, /^\d{4}$/);
+  await shot(shipper, 'site-5b-check-delivery-photo');
   await driverPage.fill('#pin', '0000' === pin ? '1111' : '0000');
   await driverPage.click('#deliver');
   await driverPage.getByText(/Wrong PIN/).waitFor();
@@ -202,6 +213,16 @@ test('driver: a trip around one city, loads split into "On your way" and "All lo
   await driverPage.click('#take');
   await driverPage.locator('.pill', { hasText: 'Driver confirmed' }).waitFor();
   await shot(driverPage, 'site-7b-feed-take-far');
+  // the public load board knows the visitor is an approved driver (page loads pre-rendered, then signs in)
+  await driverPage.goto(app.url + '/loads');
+  await driverPage.locator('.card a', { hasText: 'Loads for you' }).first().waitFor();
+  assert.equal(await driverPage.locator('.card a', { hasText: 'Become a driver' }).count(), 0);
+  // same in Russian: the pre-rendered English page is replaced, the button still knows the driver
+  await driverPage.evaluate(`localStorage.setItem(${JSON.stringify('hl.lang')}, 'ru')`);
+  await driverPage.goto(app.url + '/loads');
+  await driverPage.locator('.card a', { hasText: 'Грузы для вас' }).first().waitFor();
+  assert.equal(await driverPage.locator('.card a', { hasText: 'Станьте водителем' }).count(), 0);
+  await driverPage.evaluate(`localStorage.setItem(${JSON.stringify('hl.lang')}, 'en')`);
 });
 
 test('email confirmation link from the account page', async () => {

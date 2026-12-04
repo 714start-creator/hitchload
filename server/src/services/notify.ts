@@ -26,7 +26,8 @@ const T: Record<string, Record<Lang, [string, string]>> = {
   en_route: { ru: ['Водитель едет к вам', 'Заказ #{number}: {driver} выехал на погрузку'], en: ['Driver on the way', 'Order #{number}: {driver} is heading to pick up'] },
   picked_up: { ru: ['Груз забран', 'Заказ #{number}: груз у водителя, фото в приложении'], en: ['Picked up', 'Order #{number}: the driver has the cargo, photos in the app'] },
   in_transit: { ru: ['Груз в пути', 'Заказ #{number} в пути в {city}'], en: ['On the way', 'Order #{number} is on the way to {city}'] },
-  recipient_in_transit: { ru: ['Вам едет груз', '{brand}: груз от {client} в пути. Назовите водителю PIN {pin}'], en: ['Delivery on the way', '{brand}: a delivery from {client} is on the way. Give the driver PIN {pin}'] },
+  recipient_in_transit: { ru: ['Вам едет груз', '{brand}: груз от {client} в пути. Отправитель назовёт водителю PIN, когда увидит фото доставки'], en: ['Delivery on the way', '{brand}: a delivery from {client} is on the way. The sender gives the driver the PIN after seeing the delivery photo'] },
+  delivery_photos: { ru: ['Водитель прислал фото доставки', 'Заказ #{number}: проверьте фото в заказе. Если всё на месте, назовите водителю PIN — он показан в заказе'], en: ['Delivery photo from the driver', 'Order #{number}: check the photo in the order. If everything is there, give the driver the PIN shown in the order'] },
   order_created: { ru: ['Заказ #{number} опубликован', '{route}. Погрузка {window}. Деньги спишем с карты, только когда водитель подтвердит заказ'], en: ['Order #{number} is posted', '{route}. Loading {window}. Your card is charged only when a driver confirms the order'] },
   driver_on_your_order: { ru: ['Водитель едет по вашему маршруту', '{driver} едет {route}, выезд {date}. Заказ #{number}: предложите ему ваш груз'], en: ['A driver is going your way', '{driver} is driving {route}, leaving {date}. Order #{number}: ask them to take it'] },
   driver_on_alert: { ru: ['Новый водитель по вашему маршруту', '{driver} едет {route}, выезд {date}. Отправьте груз с ним'], en: ['New driver on your route', '{driver} is driving {route}, leaving {date}. Send your item with them'] },
@@ -89,7 +90,7 @@ const EMAIL_TYPES = new Set([
 /** Matching suggestions: the user can switch these emails off. */
 const ALERT_TYPES = new Set(['driver_on_your_order', 'driver_on_alert', 'new_order_on_trip']);
 /** Types that also go out as SMS. */
-const SMS_TYPES = new Set(['payment_failed', 'delivered', 'doc_expiring_7', 'account_paused', 'insurance_lapsed', 'paused_drops', 'trip_request', 'cancelled_by_client', 'driver_dropped']);
+const SMS_TYPES = new Set(['payment_failed', 'delivered', 'delivery_photos', 'doc_expiring_7', 'account_paused', 'insurance_lapsed', 'paused_drops', 'trip_request', 'cancelled_by_client', 'driver_dropped']);
 
 export function render(type: string, lang: string, vars: Vars, brand = 'Hitchload'): { title: string; body: string } {
   const entry = T[type];

@@ -45,6 +45,12 @@ function SetupPage() {
       await refreshMe();
       return true;
     } catch (e) {
+      // the page was opened before the review: the driver is already approved, show the real state
+      if ((e as { code?: string })?.code === 'already_approved') {
+        await refreshMe();
+        await reload();
+        return true;
+      }
       setActErr(err(e));
       return false;
     }

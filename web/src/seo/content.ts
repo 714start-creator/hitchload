@@ -22,8 +22,8 @@ const VERIFIED: L = {
   fr: 'Chaque chauffeur passe une vérification d’identité avec selfie, fournit permis, immatriculation et assurance, ainsi qu’une vérification du casier judiciaire avant sa première course.',
 };
 const PIN: L = {
-  en: 'The driver photographs the item at pickup and hands it over only when the recipient gives the PIN we send by SMS.',
-  fr: 'Le chauffeur photographie l’article au ramassage et ne le remet que sur présentation du NIP envoyé par SMS au destinataire.',
+  en: 'The driver photographs the item at pickup and again at the drop-off. You check the delivery photo, and only then give the driver the PIN that closes the order.',
+  fr: 'Le chauffeur photographie l’article au ramassage et à la livraison. Vous vérifiez la photo de livraison, et seulement ensuite vous lui donnez le NIP qui clôt la commande.',
 };
 const CHARGE: L = {
   en: 'Posting an order is free. Your card is charged only when a driver confirms; if nobody does, nothing is charged.',
@@ -67,7 +67,7 @@ export const SERVICES: ServicePage[] = [
     faq: [
       { q: { en: 'How fast can a driver come?', fr: 'En combien de temps un chauffeur peut-il venir ?' }, a: { en: 'It depends on drivers near you at that moment. In larger cities orders posted in the morning are often picked up the same day; choose a wider loading window to get more offers.', fr: 'Cela dépend des chauffeurs proches à ce moment-là. Dans les grandes villes, une commande publiée le matin est souvent ramassée le jour même ; une plage plus large attire plus d’offres.' } },
       { q: { en: 'Can I send to another city the same day?', fr: 'Puis-je envoyer dans une autre ville le jour même ?' }, a: { en: 'Yes, if a driver is making that trip today. Search the route to see drivers already going there and when they leave.', fr: 'Oui, si un chauffeur fait ce trajet aujourd’hui. Cherchez l’itinéraire pour voir les chauffeurs qui y vont déjà et leur heure de départ.' } },
-      { q: { en: 'Do I need to be there at pickup?', fr: 'Dois-je être présent au ramassage ?' }, a: { en: 'Someone needs to hand the item over. The recipient gets the PIN by SMS; you can send to someone else’s phone.', fr: 'Quelqu’un doit remettre l’article. Le destinataire reçoit le NIP par SMS ; vous pouvez indiquer le téléphone d’une autre personne.' } },
+      { q: { en: 'Do I need to be there at pickup?', fr: 'Dois-je être présent au ramassage ?' }, a: { en: 'Someone needs to hand the item over at pickup. At the drop-off the driver sends you a photo, and you give the PIN from the app, wherever you are.', fr: 'Quelqu’un doit remettre l’article au ramassage. À la livraison, le chauffeur vous envoie une photo et vous donnez le NIP depuis l’application, où que vous soyez.' } },
     ],
   },
   {
@@ -263,7 +263,7 @@ export const SERVICES: ServicePage[] = [
     ],
     faq: [
       { q: { en: 'Who pays the landfill fee?', fr: 'Qui paie les frais du site d’enfouissement ?' }, a: { en: 'Include it in the price you offer: say in the description which site and roughly what it charges, so the driver can accept or counter-offer knowing the full cost.', fr: 'Incluez-les dans le prix proposé : indiquez dans la description le site et ce qu’il facture environ, pour que le chauffeur accepte ou fasse une contre-offre en connaissant le coût total.' } },
-      { q: { en: 'Is the PIN needed at the landfill?', fr: 'Le NIP est-il nécessaire au site d’enfouissement ?' }, a: { en: 'Put your own phone as the recipient. When the driver sends a photo from the site in the order chat, reply with the PIN to close the job.', fr: 'Indiquez votre propre téléphone comme destinataire. Quand le chauffeur envoie une photo du site dans le clavardage, répondez avec le NIP pour clore la course.' } },
+      { q: { en: 'Is the PIN needed at the landfill?', fr: 'Le NIP est-il nécessaire au site d’enfouissement ?' }, a: { en: 'When the driver sends the delivery photo from the site, check it in the order and give the PIN in the order chat to close the job.', fr: 'Quand le chauffeur envoie la photo de livraison depuis le site, vérifiez-la dans la commande et donnez le NIP dans le clavardage pour clore la course.' } },
       { q: { en: 'Can usable things go to a donation centre?', fr: 'Les objets utilisables peuvent-ils aller à un centre de dons ?' }, a: { en: 'Yes. Make the drop-off the thrift store or donation centre instead of the landfill.', fr: 'Oui. Choisissez la friperie ou le centre de dons comme lieu de livraison au lieu du site d’enfouissement.' } },
     ],
   },
