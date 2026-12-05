@@ -533,6 +533,7 @@ export const de: Partial<Dict> = {
 };
 
 export const deErr: ErrDict = {
+  identity_unavailable: "Die Ausweisprüfung ist noch nicht verfügbar. Füllen Sie die anderen Schritte aus; wir melden uns, sobald sie freigeschaltet ist.",
   policy_kind_retired: "Laden Sie eine private oder gewerbliche Kfz-Versicherung oder eine Transportversicherung hoch.",
   internal_error: "Bei uns ist etwas schiefgelaufen. Versuchen Sie es in ein paar Minuten erneut.",
   email_service_error: "Die E-Mail konnte nicht gesendet werden. Versuchen Sie es in ein paar Minuten erneut.",

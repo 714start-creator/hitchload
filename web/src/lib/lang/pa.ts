@@ -533,6 +533,7 @@ export const pa: Partial<Dict> = {
 };
 
 export const paErr: ErrDict = {
+  identity_unavailable: "ਦਸਤਾਵੇਜ਼ ਦੀ ਜਾਂਚ ਅਜੇ ਉਪਲਬਧ ਨਹੀਂ। ਬਾਕੀ ਕਦਮ ਭਰੋ; ਖੁੱਲ੍ਹਣ ’ਤੇ ਅਸੀਂ ਦੱਸਾਂਗੇ।",
   policy_kind_retired: "ਨਿੱਜੀ ਆਟੋ ਬੀਮਾ, ਕਮਰਸ਼ੀਅਲ ਆਟੋ ਬੀਮਾ ਜਾਂ ਕਾਰਗੋ ਪਾਲਿਸੀ ਅੱਪਲੋਡ ਕਰੋ।",
   internal_error: "ਸਾਡੇ ਪਾਸੇ ਕੁਝ ਗਲਤ ਹੋ ਗਿਆ। ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
   email_service_error: "ਈਮੇਲ ਨਹੀਂ ਭੇਜੀ ਜਾ ਸਕੀ। ਕੁਝ ਮਿੰਟਾਂ ਬਾਅਦ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",

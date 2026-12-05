@@ -533,6 +533,7 @@ export const it: Partial<Dict> = {
 };
 
 export const itErr: ErrDict = {
+  identity_unavailable: "La verifica del documento non è ancora disponibile. Completa gli altri passaggi: ti avviseremo quando sarà attiva.",
   policy_kind_retired: "Carica un’assicurazione auto personale, un’assicurazione auto commerciale o una polizza merci.",
   internal_error: "Qualcosa è andato storto da parte nostra. Riprova tra qualche minuto.",
   email_service_error: "Impossibile inviare l’email. Riprova tra qualche minuto.",

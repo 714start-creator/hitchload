@@ -1039,6 +1039,7 @@ const ERR: Record<string, { en: string; ru: string }> = {
   order_taken: { en: 'Another driver has just taken this order.', ru: 'Этот заказ только что взял другой водитель.' },
   pro_window: { en: 'Pro drivers see this order first. It opens for you shortly.', ru: 'Сначала заказ видят Pro-водители. Скоро он откроется для вас.' },
   cargo_limit: { en: 'The item value is above your insurance limit.', ru: 'Стоимость груза выше лимита вашей страховки.' },
+  identity_unavailable: { en: 'The ID check is not available yet. Fill in the other steps; we will let you know when it opens.', ru: 'Проверка документа пока недоступна. Заполните остальные шаги — мы сообщим, когда она откроется.' },
   payment_failed: { en: 'The customer’s bank card was declined, so the payment for this order did not go through. The order is back in the list and we have told the customer.', ru: 'Банковская карта заказчика отклонена, оплата по заказу не прошла. Заказ вернулся в список, мы сообщили заказчику.' },
   client_payment: { en: 'The customer’s bank card was declined. This order opens again when they replace the card.', ru: 'Банковская карта заказчика отклонена. Заказ снова откроется, когда он заменит карту.' },
   risk_ack_required: { en: "Tick the box accepting full liability for the goods if they are damaged, lost or stolen.", ru: "Отметьте пункт о том, что вы несёте полную ответственность за груз в случае повреждения, утери или кражи." },

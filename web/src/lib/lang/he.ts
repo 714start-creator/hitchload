@@ -533,6 +533,7 @@ export const he: Partial<Dict> = {
 };
 
 export const heErr: ErrDict = {
+  identity_unavailable: "בדיקת המסמך עדיין לא זמינה. מלאו את שאר השלבים — נודיע לכם כשהיא תיפתח.",
   policy_kind_retired: "העלו ביטוח רכב פרטי, ביטוח רכב מסחרי או פוליסת מטען.",
   internal_error: "משהו השתבש אצלנו. נסו שוב בעוד כמה דקות.",
   email_service_error: "לא הצלחנו לשלוח את האימייל. נסו שוב בעוד כמה דקות.",

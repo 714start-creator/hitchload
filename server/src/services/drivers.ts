@@ -3,10 +3,11 @@ import { z } from 'zod';
 import type { Ctx } from '../ctx.js';
 import { maybeOne, one, type Queryable } from '../db/db.js';
 import { decrypt, encrypt } from '../lib/crypto.js';
-import { bad, conflict, forbidden, notFound } from '../lib/errors.js';
+import { bad, conflict, forbidden, HttpError, notFound } from '../lib/errors.js';
 import { driverSelfDto, type DriverRow } from './dto.js';
 import { notify, notifyAdmins } from './notify.js';
-import { isMissingStripeObject } from '../providers/payments.js';
+import { isMissingStripeObject, StripeError } from '../providers/payments.js';
+import { driverPageUrl } from './driverPage.js';
 
 export const DOC_KINDS = [
   'license_front', 'license_back', 'registration',
@@ -280,7 +281,18 @@ export async function submitAgreement(ctx: Ctx, userId: string, answers: Record<
 export async function startIdentity(ctx: Ctx, userId: string) {
   const d = await getDriver(ctx.db, userId);
   if (d.identity_status === 'verified') throw conflict('already_verified', 'Identity is already verified');
-  const s = await ctx.payments.createIdentitySession({ userId, returnUrl: `${ctx.cfg.publicUrl}/return/identity` });
+  let s: Awaited<ReturnType<Ctx['payments']['createIdentitySession']>>;
+  try {
+    s = await ctx.payments.createIdentitySession({ userId, returnUrl: `${ctx.cfg.publicUrl}/return/identity` });
+  } catch (e) {
+    // Stripe Identity is not switched on for this Stripe account yet (its application is pending or missing)
+    if (e instanceof StripeError && e.body?.error?.code === 'identity_api_invalid_application') {
+      ctx.log('Stripe Identity: the application for this account is not approved yet (identity_api_invalid_application)');
+      await notifyAdmins(ctx, 'identity_unavailable', {}).catch(() => undefined);
+      throw new HttpError(503, 'identity_unavailable', 'The ID check is not available yet. Fill in the other steps; we will let you know when it opens.');
+    }
+    throw e;
+  }
   await ctx.db.query(`UPDATE drivers SET identity_status = 'pending', identity_session_id = $2 WHERE user_id = $1`, [userId, s.id]);
   return { url: s.url, clientSecret: s.clientSecret };
 }
@@ -293,10 +305,10 @@ export async function startPayouts(ctx: Ctx, userId: string, email: string | nul
   const link = async (stored: string | null) => {
     let accountId = stored;
     if (!accountId) {
-      accountId = await ctx.payments.createConnectedAccount({ userId, email, phone, name });
+      accountId = await ctx.payments.createConnectedAccount({ userId, email, phone, name, profileUrl: driverPageUrl(ctx, userId) });
       await ctx.db.query('UPDATE drivers SET stripe_account_id = $2 WHERE user_id = $1', [userId, accountId]);
     }
-    return ctx.payments.onboardingLink(accountId, `${ctx.cfg.publicUrl}/return/payouts`, `${ctx.cfg.publicUrl}/return/payouts?refresh=1`);
+    return ctx.payments.onboardingLink(accountId, `${ctx.cfg.publicUrl}/return/payouts`, `${ctx.cfg.publicUrl}/return/payouts?refresh=1`, driverPageUrl(ctx, userId));
   };
   let url: string;
   try {

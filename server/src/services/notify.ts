@@ -51,6 +51,7 @@ const T: Record<string, Record<Lang, [string, string]>> = {
   driver_rejected: { ru: ['Проверка не пройдена', '{reason}'], en: ['Application not approved', '{reason}'] },
   doc_rejected: { ru: ['Документ отклонён', '{doc}: {reason}'], en: ['Document rejected', '{doc}: {reason}'] },
   driver_submitted: { ru: ['Новая анкета водителя', '{name}'], en: ['New driver application', '{name}'] },
+  identity_unavailable: { ru: ['Проверка личности водителей не работает', 'Stripe Identity не включён для аккаунта: подайте заявку в Stripe → Identity.'], en: ['Driver ID check is not working', 'Stripe Identity is not enabled for this account: submit the application in Stripe → Identity.'] },
   contact_message: { ru: ['Сообщение в поддержку: {topic}', '{name}: {text}'], en: ['Support message: {topic}', '{name}: {text}'] },
   dispute_opened: { ru: ['Открыт спор', 'Заказ #{number}: {reason}'], en: ['Dispute opened', 'Order #{number}: {reason}'] },
   dispute_resolved: { ru: ['Спор решён', 'Заказ #{number}: {resolution}'], en: ['Dispute resolved', 'Order #{number}: {resolution}'] },

@@ -30,6 +30,8 @@ function SetupPage() {
   const [actErr, setActErr] = useState<string | null>(null);
   const [missingShown, setMissingShown] = useState<string[]>([]);
   const done = query.get('done');
+  // an error from a button far down the page: bring the message into view
+  useEffect(() => { if (actErr) document.getElementById('act-err')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, [actErr]);
 
   // back from Stripe: re-read payout status
   useEffect(() => {
@@ -106,7 +108,7 @@ function SetupPage() {
           {data.checklist.map((c) => <li key={c.key} className={`${c.done ? 'done' : c.requiredToSubmit ? 'todo' : 'opt'} ${flagged(c.key) ? 'err' : ''}`}>{t(`ck_${c.key}` as 'ck_profile')}</li>)}
         </ul>
       </Card>
-      {actErr ? <Notice tone="bad">{actErr}</Notice> : null}
+      {actErr ? <div id="act-err"><Notice tone="bad">{actErr}</Notice></div> : null}
 
       <Section id="sec-profile" n={1} title={t('step_profile')} done={ck('profile')} invalid={flagged('profile')}>
         <ProfileForm data={data} editable={editable} act={act} />

@@ -533,6 +533,7 @@ export const fr: Partial<Dict> = {
 };
 
 export const frErr: ErrDict = {
+  identity_unavailable: "La vérification d’identité n’est pas encore disponible. Remplissez les autres étapes; nous vous préviendrons dès qu’elle sera ouverte.",
   policy_kind_retired: "Téléversez une assurance auto personnelle, une assurance auto commerciale ou une assurance marchandises.",
   internal_error: "Un problème est survenu de notre côté. Réessayez dans quelques minutes.",
   email_service_error: "Impossible d’envoyer le courriel. Réessayez dans quelques minutes.",

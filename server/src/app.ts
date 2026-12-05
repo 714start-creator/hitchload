@@ -8,6 +8,7 @@ import type { Ctx } from './ctx.js';
 import type { Db } from './db/db.js';
 import { createHub, type Hub } from './http/realtime.js';
 import { createLogEmail, createPostmarkEmail, createResendEmail, type Email } from './providers/email.js';
+import { driverPageHtml } from './services/driverPage.js';
 import { createFakePayments, createStripePayments, type Payments } from './providers/payments.js';
 import { createExpoPush, createLogPush, type Push } from './providers/push.js';
 import { createLocalSms, createTwilioSms, type Sms } from './providers/sms.js';
@@ -90,6 +91,14 @@ export function createApp(ctx: Ctx): Server {
         return;
       }
 
+      // a driver's public page (the website on their Stripe payout profile)
+      const dm = /^\/d\/([0-9a-f-]{36})$/i.exec(req.url.split('?')[0]!);
+      if (dm) {
+        const page = await driverPageHtml(ctx, dm[1]!).catch((e) => { ctx.log('driver page failed', e); return null; });
+        res.writeHead(page ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex' })
+          .end(page ?? 'Not found');
+        return;
+      }
       await serveSite(req, res);
       return;
     }

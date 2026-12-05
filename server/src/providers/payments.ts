@@ -29,8 +29,8 @@ export interface Payments {
   charge(a: { customerId: string; paymentMethodId: string; amountCents: number; orderId: string; orderNumber: number; idempotencyKey: string }): Promise<ChargeResult>;
   refund(a: { paymentIntentId: string; amountCents: number; idempotencyKey: string }): Promise<{ refundId: string }>;
   transfer(a: { accountId: string; amountCents: number; chargeId: string; orderId: string; idempotencyKey: string }): Promise<{ transferId: string }>;
-  createConnectedAccount(a: { userId: string; email: string | null; phone: string; name?: string | null }): Promise<string>;
-  onboardingLink(accountId: string, returnUrl: string, refreshUrl: string): Promise<string>;
+  createConnectedAccount(a: { userId: string; email: string | null; phone: string; name?: string | null; profileUrl?: string }): Promise<string>;
+  onboardingLink(accountId: string, returnUrl: string, refreshUrl: string, profileUrl?: string): Promise<string>;
   accountPayoutsEnabled(accountId: string): Promise<boolean>;
   createIdentitySession(a: { userId: string; returnUrl: string }): Promise<{ id: string; url: string; clientSecret: string }>;
   parseWebhook(raw: Buffer, signature: string | undefined): StripeEvent | null;
@@ -46,9 +46,11 @@ const VERSION = '2024-06-20';
  * Drivers have no website. Stripe onboarding asks for a website OR a description of the business;
  * prefilling the description means the website question is not asked.
  */
-const DRIVER_PROFILE = {
+// profile url: the driver's public page on the platform (Stripe asks for a website; drivers have none)
+const driverProfile = (url?: string) => ({
+  ...(url ? { business_url: url } : {}),
   product_description: 'Independent delivery driver. Picks up and delivers customers\' items (parcels, furniture, appliances) as a contractor through the Hitchload marketplace (hitchload.ca), which collects payment from customers and pays the driver per delivery.',
-};
+});
 
 const VERSION_V2 = '2026-11-18.endive';
 
@@ -183,7 +185,7 @@ export function createStripePayments(secretKey: string, webhookSecrets: string |
           display_name: a.name ?? undefined,
           dashboard: 'express',
           identity: { country: 'ca' },
-          defaults: { responsibilities: { fees_collector: 'application', losses_collector: 'application' }, profile: DRIVER_PROFILE },
+          defaults: { responsibilities: { fees_collector: 'application', losses_collector: 'application' }, profile: driverProfile(a.profileUrl) },
           configuration: { recipient: { capabilities: { stripe_balance: { stripe_transfers: { requested: true } } } } },
           metadata: { user_id: a.userId },
         },
@@ -191,10 +193,10 @@ export function createStripePayments(secretKey: string, webhookSecrets: string |
       );
       return acct.id as string;
     },
-    async onboardingLink(accountId, returnUrl, refreshUrl) {
+    async onboardingLink(accountId, returnUrl, refreshUrl, profileUrl) {
       try {
         // accounts made before the description was prefilled: add it, so onboarding does not ask for a website
-        await callV2('POST', `/v2/core/accounts/${accountId}`, { defaults: { profile: DRIVER_PROFILE } }).catch((e) => {
+        await callV2('POST', `/v2/core/accounts/${accountId}`, { defaults: { profile: driverProfile(profileUrl) } }).catch((e) => {
           if (isMissingStripeObject(e)) throw e;
         });
         const link = await callV2('POST', '/v2/core/account_links', {
@@ -205,7 +207,7 @@ export function createStripePayments(secretKey: string, webhookSecrets: string |
       } catch (e) {
         if (isMissingStripeObject(e)) throw e;
         // an account made with the v1 API: v1 onboarding link
-        await call('POST', `/accounts/${accountId}`, { business_profile: { product_description: DRIVER_PROFILE.product_description } }).catch(() => undefined);
+        await call('POST', `/accounts/${accountId}`, { business_profile: { product_description: driverProfile().product_description, ...(profileUrl ? { url: profileUrl } : {}) } }).catch(() => undefined);
         const link = await call('POST', '/account_links', { account: accountId, return_url: returnUrl, refresh_url: refreshUrl, type: 'account_onboarding' });
         return link.url as string;
       }
