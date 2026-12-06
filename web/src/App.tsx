@@ -136,7 +136,7 @@ function Footer() {
           {site?.supportEmail ? <a href={`mailto:${site.supportEmail}`}>{t('contact')}: {site.supportEmail}</a> : null}
         </nav>
       </div>
-      <p className="small muted copy">© {new Date().getFullYear()} {brand}</p>
+      <p className="small muted copy" id="operator">© {new Date().getFullYear()} {brand} · operated by Hitchload Services (Artur Udovichenko, sole proprietor), Edmonton, Alberta, Canada</p>
     </footer>
   );
 }

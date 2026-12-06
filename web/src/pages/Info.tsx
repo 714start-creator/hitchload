@@ -151,6 +151,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <Draft />
       <h2>1. What {v.brand} is</h2>
       <p>{v.brand} is an online marketplace that connects people who want items moved (“Customers”) with independent drivers (“Drivers”). {v.brand} does not transport goods, is not a carrier, freight forwarder or insurer, and is not a party to the transport agreement between a Customer and a Driver.</p>
+      <p>{v.brand} is operated by Hitchload Services, a sole proprietorship of Artur Udovichenko registered in Alberta, Canada (Edmonton). Contact: <a href={`mailto:${v.email}`}>{v.email}</a>.</p>
       <h2>2. Accounts</h2>
       <p>You must be at least 18 and give accurate information. You are responsible for activity on your account. One person, one account.</p>
       <h2>3. Orders, prices and payment</h2>
@@ -316,6 +317,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <p className="small muted">Юридически действующей будет английская версия; это перевод для удобства.</p>
       <h2>1. Что такое {v.brand}</h2>
       <p>{v.brand} — онлайн-площадка, которая соединяет тех, кому нужно перевезти вещи («Клиенты»), с независимыми водителями («Водители»). {v.brand} не перевозит грузы, не является перевозчиком, экспедитором или страховщиком и не является стороной договора перевозки между Клиентом и Водителем.</p>
+      <p>{v.brand} управляет Hitchload Services — индивидуальный предприниматель Artur Udovichenko, зарегистрирован в Альберте, Канада (Эдмонтон). Связь: <a href={`mailto:${v.email}`}>{v.email}</a>.</p>
       <h2>2. Аккаунты</h2>
       <p>Пользователю должно быть не меньше 18 лет, данные должны быть достоверными. Вы отвечаете за действия в своём аккаунте. Один человек — один аккаунт.</p>
       <h2>3. Заказы, цены и оплата</h2>
