@@ -1,4 +1,5 @@
 // Driver onboarding, documents, vehicles, payouts setup and admin review.
+import { CITIES } from '../data/cities.js';
 import { DRIVER_AGREEMENT_VERSION } from '../legal.js';
 import { z } from 'zod';
 import type { Ctx } from '../ctx.js';
@@ -116,6 +117,10 @@ export async function updateDriverProfile(ctx: Ctx, userId: string, p: z.infer<t
   if (p.dateOfBirth) {
     const age = (ctx.now().getTime() - new Date(p.dateOfBirth + 'T00:00:00Z').getTime()) / (365.25 * 86_400_000);
     if (age < 18) throw bad('too_young', 'Drivers must be at least 18');
+  }
+  // drivers are based in the service area (Alberta for now)
+  if (p.homeCity !== undefined && !CITIES.some((c) => c.city.toLowerCase() === p.homeCity!.toLowerCase() && ctx.cfg.rules.serviceProvinces.includes(c.province))) {
+    throw new HttpError(400, 'outside_service_area', `Hitchload works in ${ctx.cfg.rules.serviceProvinces.join(', ')} only for now`);
   }
   const identityFields = p.legalName !== undefined || p.dateOfBirth !== undefined;
   if (identityFields && (d.status === 'approved' || d.status === 'pending')) throw conflict('locked', 'Name and date of birth can only be changed by support after review');

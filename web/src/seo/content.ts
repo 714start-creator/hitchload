@@ -1,5 +1,7 @@
 // Text of the service and route landing pages, in English and French. No prices: the customer and driver agree on one per order.
 
+import { PLACES } from './places';
+
 export type SeoLang = 'en' | 'fr';
 export type L = Record<SeoLang, string>;
 export interface Section { h: L; p?: L[]; li?: L[] }
@@ -41,7 +43,7 @@ const DESCRIBE: L = {
 export const SERVICES: ServicePage[] = [
   {
     slug: 'same-day-delivery',
-    title: { en: 'Same-Day Delivery & Courier Service in Canada', fr: 'Livraison le jour même et service de messagerie au Canada' },
+    title: { en: 'Same-Day Delivery & Courier Service in Alberta', fr: 'Livraison le jour même et service de messagerie en Alberta' },
     desc: {
       en: 'Same-day delivery across town with verified local drivers: parcels, boxes, furniture and store pickups. Post your order, a driver confirms, track it to the door.',
       fr: 'Livraison le jour même en ville avec des chauffeurs locaux vérifiés : colis, boîtes, meubles et retraits en magasin. Publiez votre commande, un chauffeur confirme, suivez-la jusqu’à la porte.',
@@ -284,7 +286,7 @@ export interface RoutePage {
   note: L;
 }
 
-export const ROUTES: RoutePage[] = [
+const ALL_ROUTES: RoutePage[] = [
   { slug: 'edmonton-calgary', a: 'edmonton', b: 'calgary', roads: ['Hwy 2 (Queen Elizabeth II Highway)'], via: ['Leduc', 'Red Deer', 'Innisfail', 'Airdrie'],
     note: { en: 'The busiest road in Alberta. Drivers commute it for work, family and business every day in both directions, so a spare truck bed is easy to find.', fr: 'La route la plus fréquentée de l’Alberta. Des chauffeurs la font chaque jour dans les deux sens pour le travail, la famille ou les affaires : une caisse de pick-up libre se trouve facilement.' } },
   { slug: 'calgary-vancouver', a: 'calgary', b: 'vancouver', roads: ['Trans-Canada Hwy 1', 'Coquihalla Hwy 5'], via: ['Canmore', 'Golden', 'Revelstoke', 'Kamloops', 'Chilliwack', 'Abbotsford'],
@@ -310,5 +312,8 @@ export const ROUTES: RoutePage[] = [
   { slug: 'montreal-quebec-city', a: 'montreal', b: 'quebec-city', roads: ['A-40', 'A-20'], via: ['Trois-Rivières', 'Drummondville', 'Lévis'],
     note: { en: 'Two routes along the St. Lawrence — the A-40 on the north shore or the A-20 on the south — and drivers on both every day.', fr: 'Deux routes le long du Saint-Laurent — l’A-40 sur la rive nord ou l’A-20 sur la rive sud — avec des chauffeurs sur les deux chaque jour.' } },
 ];
+
+/** Only routes inside the service area (both ends on a city page). */
+export const ROUTES: RoutePage[] = ALL_ROUTES.filter((r) => PLACES.some((p) => p.slug === r.a) && PLACES.some((p) => p.slug === r.b));
 
 export const routeBySlug = (slug: string) => ROUTES.find((r) => r.slug === slug);

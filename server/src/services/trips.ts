@@ -1,5 +1,6 @@
 // "I'm driving": drivers publish routes; customers see which ones pass their
 // pickup and dropoff, when the driver will be there, and the on-the-way price.
+import { assertServiceArea } from '../lib/area.js';
 import { DRIVER_AGREEMENT_VERSION } from '../legal.js';
 import { z } from 'zod';
 import type { Ctx } from '../ctx.js';
@@ -54,6 +55,7 @@ export async function createTrip(ctx: Ctx, userId: string, p: z.infer<typeof tri
     if (!c) throw bad('unknown_city', `Unknown city: ${s.city}`);
     return c;
   });
+  assertServiceArea(ctx.cfg.rules.serviceProvinces, ...stops);
   // the same city twice in a row is allowed: a trip around town (Edmonton → Edmonton) carries local loads
   const vehicles = await ctx.db.query<{ id: string; max_size: Size }>('SELECT id, max_size FROM vehicles WHERE driver_id = $1 AND active', [userId]);
   const vehicle = p.vehicleId ? vehicles.find((v) => v.id === p.vehicleId) : vehicles[0];
@@ -153,4 +155,5 @@ export async function tripsMap(ctx: Ctx, province?: string) {
     .map((t) => ({ id: t.id, stops: t.stops.map((s) => ({ city: s.city, province: s.province, lat: s.lat, lng: s.lng })), departAt: t.depart_at }));
 }
 
-export const cityList = () => CITIES;
+/** Cities offered in pickers: only those in the service area. */
+export const cityList = (provinces: string[]) => CITIES.filter((c) => provinces.includes(c.province));

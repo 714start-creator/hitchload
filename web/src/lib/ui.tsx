@@ -168,7 +168,8 @@ async function googleAutocomplete(key: string, input: string, session: string, l
   const res = await fetch('https://places.googleapis.com/v1/places:autocomplete', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': key },
-    body: JSON.stringify({ input, sessionToken: session, includedRegionCodes: ['ca'], languageCode: lang }),
+    // Alberta for now (the service area); the server checks the province again
+    body: JSON.stringify({ input, sessionToken: session, includedRegionCodes: ['ca'], languageCode: lang, locationRestriction: { rectangle: { low: { latitude: 48.99, longitude: -120.0 }, high: { latitude: 60.0, longitude: -110.0 } } } }),
   });
   if (!res.ok) return [];
   const json = (await res.json()) as { suggestions?: { placePrediction?: { placeId: string; structuredFormat?: { mainText?: { text: string }; secondaryText?: { text: string } } } }[] };
@@ -183,7 +184,7 @@ async function googleDetails(key: string, placeId: string, session: string, lang
 const newSession = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
 
 /**
- * Address input. With a Google key: live suggestions limited to Canada (exact coordinates).
+ * Address input. With a Google key: live suggestions limited to the service area, Alberta for now (exact coordinates).
  * Without one: street address + city from the list (city-centre coordinates).
  */
 export function PlaceInput({ label, value, onChange, idPrefix, defaultCity = '', error, name }: { label: string; value: PlaceValue | null; onChange: (p: PlaceValue | null) => void; idPrefix: string; defaultCity?: string; error?: string | null; name?: string }) {
@@ -192,6 +193,7 @@ export function PlaceInput({ label, value, onChange, idPrefix, defaultCity = '',
   const [street, setStreet] = useState(value?.address ?? '');
   const [cityText, setCityText] = useState(value ? cityLabel(value) : defaultCity);
   const [items, setItems] = useState<Suggestion[]>([]);
+  const [outside, setOutside] = useState(false);
   const session = useRef(newSession());
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -229,7 +231,11 @@ export function PlaceInput({ label, value, onChange, idPrefix, defaultCity = '',
                 const p = await googleDetails(key, s.placeId, session.current, lang);
                 session.current = newSession();
                 setItems([]);
-                if (p) {
+                if (p && cities.length && !cities.some((c) => c.province === p.province)) {
+                  setStreet('');
+                  setOutside(true);
+                } else if (p) {
+                  setOutside(false);
                   setStreet(`${p.address}, ${p.city}`);
                   onChange(p);
                 }
@@ -240,6 +246,7 @@ export function PlaceInput({ label, value, onChange, idPrefix, defaultCity = '',
           ))}
         </ul>
       ) : null}
+      {outside ? <span className="small err field-error" id={`${idPrefix}-outside`}>{t('outsideArea')}</span> : null}
       {error ? <span className="small err field-error">{error}</span> : null}
     </div>
   );

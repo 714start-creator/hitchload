@@ -378,8 +378,14 @@ test('a Pro driver takes any order, whatever the item is worth (above his cargo 
 
 test('far-away orders: any driver may see and take them, but only nearby drivers are notified; strangers cannot read them', async () => {
   app.pushes.length = 0;
-  const o = await anna.api.post('/v1/orders', { pickup: places.saskatoon, dropoff: { ...places.saskatoon, address: '100 3rd Ave S', lat: 52.124, lng: -106.664 }, size: 'S', declaredValueCents: 0, insured: false, windowStart: hours(2), windowEnd: hours(4) });
-  assert.ok(!app.pushes.some((p) => p.to === 'ExponentPushToken[pro]' && p.data?.orderId === o.id), 'an Edmonton driver is not notified about Saskatoon');
+  // outside Alberta: no orders for now
+  await expectError(anna.api.post('/v1/orders', { pickup: places.saskatoon, dropoff: { ...places.saskatoon, address: '100 3rd Ave S', lat: 52.124, lng: -106.664 }, size: 'S', declaredValueCents: 0, insured: false, windowStart: hours(2), windowEnd: hours(4) }), 400, 'outside_service_area');
+  await expectError(anna.api.post('/v1/quotes', { pickup: places.ikeaEdmonton, dropoff: places.saskatoon, size: 'S', declaredValueCents: 0, insured: false }), 400, 'outside_service_area');
+  // a place that claims Alberta but lies elsewhere is refused too
+  await expectError(anna.api.post('/v1/orders', { pickup: { ...places.saskatoon, province: 'AB' }, dropoff: places.secord, size: 'S', declaredValueCents: 0, insured: false, windowStart: hours(2), windowEnd: hours(4) }), 400, 'outside_service_area');
+  assert.ok((await anna.api.get('/v1/cities')).every((c: { province: string }) => c.province === 'AB'), 'city pickers offer Alberta only');
+  const o = await anna.api.post('/v1/orders', { pickup: places.lethbridge, dropoff: { ...places.lethbridge, address: '400 4 Ave S', lat: 49.6935, lng: -112.8395 }, size: 'S', declaredValueCents: 0, insured: false, windowStart: hours(2), windowEnd: hours(4) });
+  assert.ok(!app.pushes.some((p) => p.to === 'ExponentPushToken[pro]' && p.data?.orderId === o.id), 'an Edmonton driver is not notified about Lethbridge');
   const feed = await pro.api.get('/v1/driver/feed');
   const item = feed.items.find((i: { id: string }) => i.id === o.id);
   assert.ok(item, 'listed under all loads');

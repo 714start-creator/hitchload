@@ -39,7 +39,7 @@ const en = {
 
   // home
   heroTitle: 'Same-day and intercity delivery with a driver already going your way',
-  heroText: 'Furniture, appliances, Marketplace and Kijiji buys, parcels and boxes — across town today or to another province. Verified drivers with a truck bed, a van or a trunk to spare take your item on a trip they are making anyway, so you pay less.',
+  heroText: 'Furniture, appliances, Marketplace and Kijiji buys, parcels and boxes — across town today or to another city in Alberta. Verified drivers with a truck bed, a van or a trunk to spare take your item on a trip they are making anyway, so you pay less.',
   heroSend: 'I want to send',
   heroDrive: 'I am driving',
   searchFrom: 'From',
@@ -137,6 +137,7 @@ const en = {
   acceptTerms: 'I agree to the {terms} and the {privacy}',
   termsUpdated: "We have updated our Terms of Service and Privacy Policy. Please read them and accept to keep using Hitchload.",
   acceptContinue: "Accept and continue",
+  outsideArea: "Hitchload works in Alberta only for now. Choose an address in Alberta.",
   itemsOk: "My item is not on the {list}: no dangerous goods, weapons, illegal items, cash or animals. The description and value are accurate.",
   prohibitedLink: "Prohibited items",
   itemsOkShort: "Item check",
@@ -555,7 +556,7 @@ const ru: Dict = {
   langSwitch: 'EN',
 
   heroTitle: 'Отправьте что угодно с водителем, который уже едет в ту сторону',
-  heroText: 'Посылки по городу, мебель из магазина, коробки в другую провинцию. Проверенные водители со свободным местом везут ваш груз в поездке, которую делают в любом случае, поэтому дешевле.',
+  heroText: 'Посылки по городу, мебель из магазина, коробки в другой город Альберты. Проверенные водители со свободным местом везут ваш груз в поездке, которую делают в любом случае, поэтому дешевле.',
   heroSend: 'Хочу отправить',
   heroDrive: 'Я еду',
   searchFrom: 'Откуда',
@@ -650,6 +651,7 @@ const ru: Dict = {
   acceptTerms: 'Я согласен с {terms} и {privacy}',
   termsUpdated: "Мы обновили Условия использования и Политику конфиденциальности. Прочитайте их и примите, чтобы продолжить пользоваться Hitchload.",
   acceptContinue: "Принять и продолжить",
+  outsideArea: "Пока Hitchload работает только в Альберте. Выберите адрес в Альберте.",
   itemsOk: "Моего груза нет в {list}: нет опасных грузов, оружия, запрещённых предметов, денег и животных. Описание и стоимость указаны верно.",
   prohibitedLink: "списке запрещённых грузов",
   itemsOkShort: "Проверка груза",
@@ -1076,6 +1078,7 @@ const ERR: Record<string, { en: string; ru: string }> = {
   pin_locked: { en: 'Too many wrong PINs. Contact support from the order chat.', ru: 'Слишком много неверных PIN. Напишите в поддержку из чата заказа.' },
   delivery_photo_required: { en: "Send the delivery photo to the customer first, then enter the PIN.", ru: "Сначала отправьте отправителю фото доставки, потом введите PIN." },
   validation_failed: { en: 'Check the highlighted fields.', ru: 'Проверьте заполненные поля.' },
+  outside_service_area: { en: 'Hitchload works in Alberta only for now: both addresses must be in Alberta.', ru: 'Пока Hitchload работает только в Альберте: оба адреса должны быть в Альберте.' },
   agreement_update: { en: 'Accept the updated Driver Agreement in your driver setup first.', ru: 'Сначала примите обновлённый договор водителя в настройках водителя.' },
   agreement_required: { en: 'Tick the box accepting the Driver Agreement.', ru: 'Отметьте согласие с договором водителя.' },
   quiz_failed: { en: 'Some answers are wrong. Read the rules and try again.', ru: 'Есть неверные ответы. Прочитайте правила и попробуйте снова.' },

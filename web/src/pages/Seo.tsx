@@ -28,8 +28,8 @@ const T = {
     onTheWay: 'Towns on the way', both: 'Both directions',
     bothText: (a: string, b: string) => `Drivers post trips from ${a} to ${b} and back. Search either direction; if nobody is going on your dates, post the order and turn on route alerts.`,
     whatRoute: 'What people send on this route',
-    citiesH1: 'Delivery across Canada, city by city',
-    citiesLead: 'Local same-day delivery and intercity trips with verified drivers in Western Canada, Ontario, Quebec and the North. Choose your city.',
+    citiesH1: 'Delivery across Alberta, city by city',
+    citiesLead: 'Local same-day delivery and trips between Alberta cities with verified drivers: Edmonton, Calgary, Red Deer, Lethbridge, Grande Prairie and more. Choose your city.',
     noPrice: 'You agree on the price with the driver for each order.',
   },
   fr: {
@@ -48,8 +48,8 @@ const T = {
     onTheWay: 'Villes sur le trajet', both: 'Dans les deux sens',
     bothText: (a: string, b: string) => `Les chauffeurs publient des trajets de ${a} à ${b} et retour. Cherchez dans un sens ou dans l’autre ; si personne ne part à vos dates, publiez la commande et activez les alertes de trajet.`,
     whatRoute: 'Ce qu’on envoie sur ce trajet',
-    citiesH1: 'Livraison partout au Canada, ville par ville',
-    citiesLead: 'Livraison locale le jour même et trajets entre villes avec des chauffeurs vérifiés dans l’Ouest canadien, en Ontario, au Québec et dans le Nord. Choisissez votre ville.',
+    citiesH1: 'Livraison partout en Alberta, ville par ville',
+    citiesLead: 'Livraison locale le jour même et trajets entre les villes de l’Alberta avec des chauffeurs vérifiés : Edmonton, Calgary, Red Deer, Lethbridge, Grande Prairie et plus. Choisissez votre ville.',
     noPrice: 'Vous convenez du prix avec le chauffeur pour chaque commande.',
   },
 };
@@ -66,7 +66,7 @@ export const SERVICE_LABEL: Record<string, Record<'en' | 'fr' | 'ru', string>> =
 };
 
 /** The biggest cities, linked from the home page, service pages and the footer. */
-export const TOP_CITIES = ['toronto', 'montreal', 'vancouver', 'calgary', 'edmonton', 'ottawa', 'winnipeg', 'quebec-city', 'mississauga', 'brampton', 'hamilton', 'surrey', 'laval', 'kitchener', 'saskatoon', 'regina'];
+export const TOP_CITIES = ['edmonton', 'calgary', 'red-deer', 'lethbridge', 'st-albert', 'airdrie', 'medicine-hat', 'grande-prairie', 'fort-mcmurray', 'lloydminster'].filter((s) => placeBySlug(s));
 
 const searchValue = (p: Place) => `${p.city}, ${p.province}`;
 
@@ -155,7 +155,7 @@ export function CitiesIndex() {
       <Crumbs items={[[t.cities, '/cities']]} />
       <h1>{t.citiesH1}</h1>
       <p className="lead">{t.citiesLead}</p>
-      {PROVINCES.map((pv) => (
+      {PROVINCES.filter((pv) => PLACES.some((p) => p.province === pv.code)).map((pv) => (
         <section key={pv.code}>
           <h2>{pv[l]}</h2>
           <CityLinks slugs={PLACES.filter((p) => p.province === pv.code).map((p) => p.slug)} />

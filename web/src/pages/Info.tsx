@@ -138,7 +138,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <h3>What if nobody takes my order?</h3><p>If no driver confirms before the loading window ends, the order closes and nothing is charged.</p>
       <h3>Can I talk to the driver by phone?</h3><p>Use the chat on the order page. Contacts are hidden to keep payment protection and insurance in place.</p>
       <h3>Is my item insured?</h3><p>The driver’s policy covers it up to its limits. Enter the item’s real value when you order: a Basic driver can only take a load within their coverage limit.</p>
-      <h3>Which cities do you cover?</h3><p>All of Canada: local deliveries in cities and intercity and interprovincial trips. Availability depends on drivers on your route; route alerts tell you when one appears. See <Link to="/cities">cities</Link>.</p>
+      <h3>Which cities do you cover?</h3><p>Alberta for now: local deliveries in Alberta cities and trips between them (for example Edmonton–Calgary). Other provinces will follow. Availability depends on drivers on your route; route alerts tell you when one appears. See <Link to="/cities">cities</Link>.</p>
       <h3>I am a driver. Do I need a commercial licence?</h3><p>For most cars, SUVs, pickups and vans a regular licence is enough. Heavier vehicles and interprovincial commercial trips may need a carrier safety certificate; check your province’s rules.</p>
       <h3>Why do you ask drivers for a SIN or BN?</h3><p>Canadian law requires platforms to report sellers’ earnings to CRA every year. Without it we must hold payouts.</p>
     </>
@@ -246,7 +246,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <h3>Что если заказ никто не возьмёт?</h3><p>Если водитель не подтвердит заказ до конца окна погрузки, заказ закроется и ничего не спишется.</p>
       <h3>Можно поговорить с водителем по телефону?</h3><p>Используйте чат на странице заказа. Контакты скрываются, чтобы работали защита оплаты и страховка.</p>
       <h3>Застрахован ли мой груз?</h3><p>Его покрывает полис водителя в пределах лимитов. Указывайте реальную стоимость груза: водитель Basic может взять только груз в пределах своего лимита.</p>
-      <h3>В каких городах вы работаете?</h3><p>По всей Канаде: доставка по городу, межгород и между провинциями. Наличие водителей зависит от маршрута; оповещения сообщат, когда водитель появится.</p>
+      <h3>В каких городах вы работаете?</h3><p>Пока только Альберта: доставка по городу и между городами Альберты (например, Эдмонтон–Калгари). Другие провинции добавим позже. Наличие водителей зависит от маршрута; оповещения сообщат, когда водитель появится.</p>
       <h3>Я водитель. Нужны ли коммерческие права?</h3><p>Для большинства легковых, внедорожников, пикапов и фургонов достаточно обычных прав. Для тяжёлых машин и коммерческих поездок между провинциями может понадобиться сертификат безопасности перевозчика; проверьте правила своей провинции.</p>
       <h3>Зачем водителям указывать SIN или BN?</h3><p>Закон Канады обязывает платформы ежегодно сообщать в CRA о доходах продавцов. Без этого мы обязаны задерживать выплаты.</p>
     </>
@@ -364,7 +364,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       <h3>Et si personne ne prend ma commande ?</h3><p>Si aucun chauffeur ne confirme avant la fin de la plage de chargement, la commande se ferme et rien n’est débité.</p>
       <h3>Puis-je parler au chauffeur par téléphone ?</h3><p>Utilisez le clavardage de la commande. Les coordonnées sont masquées pour garder la protection des paiements et l’assurance.</p>
       <h3>Mon article est-il assuré ?</h3><p>L’assurance du chauffeur le couvre jusqu’à ses limites. Indiquez la valeur réelle de l’article : un chauffeur Basic ne peut prendre qu’un chargement dans sa limite de couverture.</p>
-      <h3>Quelles villes desservez-vous ?</h3><p>Tout le Canada : livraisons locales en ville et trajets entre villes et entre provinces. La disponibilité dépend des chauffeurs sur votre trajet ; les alertes vous préviennent quand un chauffeur apparaît. Voir les <Link to="/cities">villes</Link>.</p>
+      <h3>Quelles villes desservez-vous ?</h3><p>L’Alberta pour l’instant : livraisons locales dans les villes de l’Alberta et trajets entre elles (par exemple Edmonton–Calgary). Les autres provinces suivront. La disponibilité dépend des chauffeurs sur votre trajet ; les alertes vous préviennent quand un chauffeur apparaît. Voir les <Link to="/cities">villes</Link>.</p>
       <h3>Je suis chauffeur. Ai-je besoin d’un permis commercial ?</h3><p>Pour la plupart des voitures, VUS, pick-up et fourgonnettes, un permis ordinaire suffit. Les véhicules plus lourds et les trajets commerciaux entre provinces peuvent exiger un certificat de sécurité de transporteur ; vérifiez les règles de votre province.</p>
       <h3>Pourquoi demandez-vous un NAS ou un NE aux chauffeurs ?</h3><p>La loi canadienne oblige les plateformes à déclarer chaque année les revenus des vendeurs à l’ARC. Sans ce numéro, nous devons retenir les paiements.</p>
     </>

@@ -32,7 +32,7 @@ export const PROVINCES: { code: Prov; en: string; fr: string }[] = [
 export const provName = (p: Prov, lang: 'en' | 'fr') => PROVINCES.find((x) => x.code === p)![lang];
 export const placeName = (p: Place, lang: 'en' | 'fr') => (lang === 'en' && p.en ? p.en : p.city);
 
-export const PLACES: Place[] = [
+const ALL_PLACES: Place[] = [
   // ---------------------------------------------------------------- Alberta
   { slug: 'edmonton', city: 'Edmonton', province: 'AB', lat: 53.5461, lng: -113.4938, near: ['St. Albert', 'Sherwood Park', 'Spruce Grove', 'Leduc', 'Fort Saskatchewan'], roads: ['Anthony Henday Drive', 'Hwy 2 (QEII)', 'Yellowhead Hwy 16'],
     note: { en: 'Alberta’s capital, split by the North Saskatchewan River and ringed by Anthony Henday Drive, so a driver crosses from Mill Woods to St. Albert in well under an hour.', fr: 'La capitale de l’Alberta, traversée par la rivière Saskatchewan Nord et entourée par l’Anthony Henday Drive : de Mill Woods à St. Albert, il faut bien moins d’une heure.' } },
@@ -199,6 +199,10 @@ export const PLACES: Place[] = [
   { slug: 'rimouski', city: 'Rimouski', province: 'QC', lat: 48.4489, lng: -68.523, near: ['Mont-Joli', 'Sainte-Luce', 'Le Bic', 'Trois-Pistoles'], roads: ['A-20', 'Route 132'],
     note: { en: 'The Bas-Saint-Laurent’s main city on the St. Lawrence estuary, about three hours from Quebec City.', fr: 'La ville principale du Bas-Saint-Laurent, sur l’estuaire du Saint-Laurent, à environ trois heures de Québec.' } },
 ];
+
+/** Provinces Hitchload serves (must match SERVICE_PROVINCES on the server). Alberta first; the other places stay here for later. */
+export const SERVICE_PROVINCES: Prov[] = ['AB'];
+export const PLACES: Place[] = ALL_PLACES.filter((p) => SERVICE_PROVINCES.includes(p.province));
 
 export const placeBySlug = (slug: string) => PLACES.find((p) => p.slug === slug);
 

@@ -102,6 +102,8 @@ export function loadConfig() {
       clientFeeMinCents: num('CLIENT_FEE_MIN_CENTS', 300),
       // criminal record check in driver setup and approval; off until there is a provider and a lawyer-approved consent
       backgroundCheck: str('BACKGROUND_CHECK', 'off') === 'on',
+      // provinces where orders, trips and drivers are accepted (start in Alberta, widen later: SERVICE_PROVINCES=AB,BC,SK)
+      serviceProvinces: str('SERVICE_PROVINCES', 'AB').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean),
       driverFeeRate: num('DRIVER_FEE_RATE', 0.05),
       // Cargo insurance sold to clients. Hidden until CARGO_INSURANCE=on.
       cargoInsurance: str('CARGO_INSURANCE', 'off') === 'on',

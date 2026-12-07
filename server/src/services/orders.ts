@@ -1,5 +1,6 @@
 // Orders: quote, create, price negotiation, confirmation (card charged),
 // pickup → transit → delivery by PIN, cancellations and driver drop-outs.
+import { assertServiceArea } from '../lib/area.js';
 import { DRIVER_AGREEMENT_VERSION, TERMS_VERSION } from '../legal.js';
 import { z } from 'zod';
 import type { Ctx } from '../ctx.js';
@@ -58,6 +59,7 @@ function geometry(ctx: Ctx, p: z.infer<typeof quoteSchema>) {
 }
 
 export async function quote(ctx: Ctx, p: z.infer<typeof quoteSchema>, userId?: string) {
+  assertServiceArea(ctx.cfg.rules.serviceProvinces, p.pickup, p.dropoff);
   p = { ...p, insured: p.insured && ctx.cfg.rules.cargoInsurance };
   const { km, intercity } = geometry(ctx, p);
   const suggested = suggestPriceCents(p.size, km, intercity);
@@ -110,6 +112,7 @@ const windowText = (o: OrderRow) => windowInZone(o.window_start, o.window_end, p
 // ---------------------------------------------------------------- create
 
 export async function createOrder(ctx: Ctx, clientId: string, p: z.infer<typeof createOrderSchema>) {
+  assertServiceArea(ctx.cfg.rules.serviceProvinces, p.pickup, p.dropoff);
   p = { ...p, insured: p.insured && ctx.cfg.rules.cargoInsurance };
   const u = await one<UserRow>(ctx.db, 'SELECT * FROM users WHERE id = $1', [clientId]);
   if (!u.name || !u.email || u.terms_version !== TERMS_VERSION) throw bad('profile_incomplete', 'Add your name and email and accept the terms first');

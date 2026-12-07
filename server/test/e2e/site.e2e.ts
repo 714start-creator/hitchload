@@ -231,7 +231,7 @@ test('driver: a trip around one city, loads split into "On your way" and "All lo
   await driverPage.click('#publish-trip');
   await driverPage.getByText(/Trip posted\./).waitFor();
   const far = await customer(app, '7805550888', 'Sam Far');
-  const o = await far.api.post('/v1/orders', { pickup: places.saskatoon, dropoff: { ...places.saskatoon, address: '100 3rd Ave S', lat: 52.124, lng: -106.664 }, size: 'S', declaredValueCents: 0, insured: false, windowStart: hours(1), windowEnd: hours(8), priceCents: 2500 });
+  const o = await far.api.post('/v1/orders', { pickup: places.lethbridge, dropoff: { ...places.lethbridge, address: '400 4 Ave S', lat: 49.6935, lng: -112.8395 }, size: 'S', declaredValueCents: 0, insured: false, windowStart: hours(1), windowEnd: hours(8), priceCents: 2500 });
   const local = await far.api.post('/v1/orders', { pickup: places.ikeaEdmonton, dropoff: places.secord, size: 'S', declaredValueCents: 0, insured: false, windowStart: hours(1), windowEnd: hours(8), priceCents: 3000 });
   app.advance(5 * 60_000); // past the Pro window for city orders
   await driverPage.goto(app.url + '/driver');
@@ -420,11 +420,13 @@ test('search engines: pre-rendered pages, French URLs, real 404, compression', a
   assert.match(html, /<link rel="canonical" href="https:\/\/hitchload\.ca\/cities\/edmonton">/);
   assert.match(html, /hreflang="fr-CA" href="https:\/\/hitchload\.ca\/fr\/cities\/edmonton"/);
   assert.match(html, /"@type":"FAQPage"/);
-  res = await get('/fr/cities/montreal');
+  res = await get('/fr/cities/calgary');
   html = await res.text();
   assert.equal(res.status, 200);
   assert.match(html, /<html lang="fr">/);
-  assert.match(html, /<h1>Livraison et messagerie à Montréal \(Québec\)<\/h1>/);
+  assert.match(html, /<h1>Livraison et messagerie à Calgary \(Alberta\)<\/h1>/);
+  // Alberta only for now: no pages for other provinces' cities or routes
+  for (const path of ['/cities/vancouver', '/fr/cities/montreal', '/routes/calgary-vancouver']) assert.equal((await get(path)).status, 404, path);
   for (const path of ['/', '/fr', '/drive', '/fr/drive', '/furniture-delivery', '/fr/junk-removal', '/routes/edmonton-calgary', '/cities', '/send', '/loads', '/terms']) {
     res = await get(path);
     assert.equal(res.status, 200, path);
@@ -446,7 +448,8 @@ test('search engines: pre-rendered pages, French URLs, real 404, compression', a
   res = await get('/cities/edmonton', { headers: { 'Accept-Encoding': 'br, gzip' } });
   assert.equal(res.headers.get('content-encoding'), 'br');
   const sitemap = await (await get('/sitemap.xml')).text();
-  assert.match(sitemap, /<loc>https:\/\/hitchload\.ca\/fr\/cities\/quebec-city<\/loc>/);
+  assert.match(sitemap, /<loc>https:\/\/hitchload\.ca\/fr\/cities\/red-deer<\/loc>/);
+  assert.doesNotMatch(sitemap, /quebec-city|vancouver|toronto/, "Alberta only for now");
 
   // in the browser: React takes over the HTML without re-rendering it, and the language menu moves to the French URL
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-CA' });

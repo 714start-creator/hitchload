@@ -32,7 +32,7 @@ const ORG = {
   url: SITE_URL,
   logo: `${SITE_URL}/icon-512.png`,
   email: 'support@hitchload.ca',
-  areaServed: { '@type': 'Country', name: 'Canada' },
+  areaServed: { '@type': 'AdministrativeArea', name: 'Alberta, Canada' },
 };
 
 const crumbs = (lang: SeoLang, items: [string, string][]) => ({
@@ -49,10 +49,10 @@ const faqLd = (faq: { q: string; a: string }[]) => ({
 
 const STATIC: Record<string, Def> = {
   '/': {
-    title: { en: 'Same-Day & Intercity Delivery Across Canada | Hitchload', fr: 'Livraison le jour même et entre villes au Canada | Hitchload' },
+    title: { en: 'Same-Day & Intercity Delivery in Alberta | Hitchload', fr: 'Livraison le jour même et entre villes en Alberta | Hitchload' },
     desc: {
-      en: 'Send parcels, furniture, appliances and Marketplace buys with verified drivers already going your way. Same-day delivery in town and intercity trips across Canada.',
-      fr: 'Envoyez colis, meubles, électroménagers et achats Marketplace avec des chauffeurs vérifiés qui vont déjà dans votre direction. Livraison en ville et entre villes au Canada.',
+      en: 'Send parcels, furniture, appliances and Marketplace buys with verified drivers already going your way. Same-day delivery in town and trips between Alberta cities: Edmonton, Calgary, Red Deer and more.',
+      fr: 'Envoyez colis, meubles, électroménagers et achats Marketplace avec des chauffeurs vérifiés qui vont déjà dans votre direction. Livraison en ville et entre les villes de l’Alberta : Edmonton, Calgary, Red Deer et plus.',
     },
     fr: true,
     jsonld: (lang) => [ORG, { '@type': 'WebSite', '@id': `${SITE_URL}/#site`, name: BRAND, url: SITE_URL + langPath('/', lang), inLanguage: lang === 'fr' ? 'fr-CA' : 'en-CA', publisher: { '@id': `${SITE_URL}/#org` } }],
@@ -64,7 +64,7 @@ const STATIC: Record<string, Def> = {
   },
   '/loads': {
     title: { en: 'Delivery Loads for Pickup Trucks, Vans & Hotshots | Hitchload', fr: 'Chargements à livrer pour pick-up et fourgonnettes | Hitchload' },
-    desc: { en: 'Open delivery loads posted by customers across Canada: furniture, appliances, parcels and backhaul loads for drivers with a car, pickup truck, van or trailer.', fr: 'Chargements publiés par des clients partout au Canada : meubles, électroménagers, colis et chargements de retour pour chauffeurs avec voiture, pick-up, fourgonnette ou remorque.' },
+    desc: { en: 'Open delivery loads posted by customers across Alberta: furniture, appliances, parcels and backhaul loads for drivers with a car, pickup truck, van or trailer.', fr: 'Chargements publiés par des clients partout en Alberta : meubles, électroménagers, colis et chargements de retour pour chauffeurs avec voiture, pick-up, fourgonnette ou remorque.' },
     fr: true,
   },
   '/drive': {
@@ -175,7 +175,7 @@ function serviceDef(slug: string): Def | null {
     desc: s.desc,
     fr: true,
     jsonld: (lang) => [
-      { '@type': 'Service', name: s.h1[lang], serviceType: s.h1[lang], provider: { '@id': `${SITE_URL}/#org` }, areaServed: { '@type': 'Country', name: 'Canada' }, url: SITE_URL + langPath(`/${s.slug}`, lang) },
+      { '@type': 'Service', name: s.h1[lang], serviceType: s.h1[lang], provider: { '@id': `${SITE_URL}/#org` }, areaServed: { '@type': 'AdministrativeArea', name: 'Alberta, Canada' }, url: SITE_URL + langPath(`/${s.slug}`, lang) },
       crumbs(lang, [[s.h1[lang], `/${s.slug}`]]),
       faqLd(s.faq.map((f) => ({ q: f.q[lang], a: f.a[lang] }))),
     ],

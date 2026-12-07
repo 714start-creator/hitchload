@@ -149,6 +149,7 @@ export const places = {
   redDeer: { address: '4922 Ross St', city: 'Red Deer', province: 'AB', lat: 52.2681, lng: -113.8112 },
   kensington: { address: '1121 Kensington Rd NW', city: 'Calgary', province: 'AB', lat: 51.0526, lng: -114.0869 },
   saskatoon: { address: '201 21st St E', city: 'Saskatoon', province: 'SK', lat: 52.1279, lng: -106.6603 },
+  lethbridge: { address: '910 4 Ave S', city: 'Lethbridge', province: 'AB', lat: 49.6942, lng: -112.8328 },
 };
 
 

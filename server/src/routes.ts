@@ -38,6 +38,7 @@ export function buildRouter(ctx: Ctx): Router {
       clientFeeRate: ctx.cfg.rules.clientFeeRate,
       clientFeeMinCents: ctx.cfg.rules.clientFeeMinCents,
       backgroundCheck: ctx.cfg.rules.backgroundCheck,
+      serviceProvinces: ctx.cfg.rules.serviceProvinces,
       driverFeeRate: ctx.cfg.rules.driverFeeRate,
       cargoInsurance: ctx.cfg.rules.cargoInsurance,
       insuranceRate: ctx.cfg.rules.insuranceRate,
@@ -50,7 +51,7 @@ export function buildRouter(ctx: Ctx): Router {
     },
   }), { access: 'public' });
 
-  r.get('/v1/cities', async () => trips.cityList(), { access: 'public' });
+  r.get('/v1/cities', async () => trips.cityList(ctx.cfg.rules.serviceProvinces), { access: 'public' });
 
   r.post('/v1/auth/otp/start', async (req) => {
     const p = parse(z.object({ phone: z.string().max(30) }), req.body);
