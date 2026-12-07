@@ -28,6 +28,11 @@ export function insuranceCents(declaredValueCents: number, rules: Config['rules'
   return Math.max(rules.insuranceMinCents, Math.round(declaredValueCents * rules.insuranceRate));
 }
 
+/** Service fee charged to the client: a percentage of the driver price, with a minimum. */
+export function clientFeeFor(driverPriceCents: number, rules: Pick<Config['rules'], 'clientFeeRate' | 'clientFeeMinCents'>): number {
+  return Math.max(rules.clientFeeMinCents, Math.round(driverPriceCents * rules.clientFeeRate));
+}
+
 export interface Breakdown {
   driverPriceCents: number;
   clientFeeCents: number;
@@ -38,7 +43,7 @@ export interface Breakdown {
 }
 
 export function breakdown(driverPriceCents: number, insured: boolean, declaredValueCents: number, rules: Config['rules']): Breakdown {
-  const clientFeeCents = Math.round(driverPriceCents * rules.clientFeeRate);
+  const clientFeeCents = clientFeeFor(driverPriceCents, rules);
   const driverFeeCents = Math.round(driverPriceCents * rules.driverFeeRate);
   const ins = insured ? insuranceCents(declaredValueCents, rules) : 0;
   return {

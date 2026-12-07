@@ -96,6 +96,8 @@ export function loadConfig() {
     // Business rules. Percentages are fractions.
     rules: {
       clientFeeRate: num('CLIENT_FEE_RATE', 0.05),
+      // the service fee is never below this (covers Stripe's fixed 30¢ + payout costs on small orders)
+      clientFeeMinCents: num('CLIENT_FEE_MIN_CENTS', 300),
       driverFeeRate: num('DRIVER_FEE_RATE', 0.05),
       // Cargo insurance sold to clients. Hidden until CARGO_INSURANCE=on.
       cargoInsurance: str('CARGO_INSURANCE', 'off') === 'on',

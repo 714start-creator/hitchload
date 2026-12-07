@@ -15,16 +15,17 @@ export function Info({ page }: { page: Page }) {
   const brand = site?.brand ?? 'Hitchload';
   const email = site?.supportEmail ?? 'support@hitchload.ca';
   const fee = rules ? Math.round(rules.clientFeeRate * 100) : 5;
+  const feeMin = rules?.clientFeeMinCents != null ? money(rules.clientFeeMinCents) : '$3.00';
   const dfee = rules ? Math.round(rules.driverFeeRate * 100) : 5;
   const ins = rules ? (rules.insuranceRate * 100).toFixed(1).replace(/\.0$/, '') : '1.5';
   const insMin = rules ? money(rules.insuranceMinCents) : '$3.00';
   const late = rules?.cancelLateHours ?? 24;
-  const v = { brand, email, fee, dfee, ins, insMin, late, driveTo: me?.driver ? '/driver/setup' : '/driver/setup' };
+  const v = { brand, email, fee, feeMin, dfee, ins, insMin, late, driveTo: me?.driver ? '/driver/setup' : '/driver/setup' };
   const content = (lang === 'ru' ? RU : lang === 'fr' ? FR : EN)[page](v);
   return <article className="page prose">{content}</article>;
 }
 
-interface V { brand: string; email: string; fee: number; dfee: number; ins: string; insMin: string; late: number; driveTo: string }
+interface V { brand: string; email: string; fee: number; feeMin: string; dfee: number; ins: string; insMin: string; late: number; driveTo: string }
 
 const Draft = ({ ru }: { ru?: boolean }) => <Notice>{ru ? 'Черновик для юриста. Не действует, пока юрист не утвердит текст.' : 'Draft for legal review. Not in force until approved by a lawyer.'}</Notice>;
 
@@ -43,7 +44,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <h2>Side hustle or full days</h2>
       <p>Drive when it suits you: an evening run across town, the trip to another city you already planned, or a backhaul instead of coming home empty. There are no shifts and no minimums.</p>
       <h2>What you earn</h2>
-      <p>You keep {100 - v.dfee}% of the agreed price. The platform fee is {v.dfee}%. Payouts go to your bank account through Stripe after each delivery.</p>
+      <p>You keep {100 - v.dfee}% of the agreed price. The platform fee is {v.dfee}%. After delivery your earnings go to your Stripe balance; Stripe pays them out to your bank once a week, on Fridays.</p>
       <h2>Two levels</h2>
       <ul>
         <li><b>Basic</b>: with your acceptance of full liability for the goods, loads worth up to $3,000 with a personal auto policy and up to $50,000 with a commercial auto policy; with a cargo insurance policy, up to $100,000.</li>
@@ -93,7 +94,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <h2>For customers</h2>
       <ul>
         <li><b>The price to the driver</b> is what you agree on. We suggest one based on size and distance; on-the-way trips are usually cheaper.</li>
-        <li><b>Service fee: {v.fee}%</b> of the driver price, charged with the order.</li>
+        <li><b>Service fee: {v.fee}%</b> of the driver price, at least {v.feeMin}, charged with the order.</li>
       </ul>
       <h2>For drivers</h2>
       <p>Platform fee <b>{v.dfee}%</b> of the agreed price. You receive the rest after delivery.</p>
@@ -106,7 +107,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
           <tr><td>Driver arrived and there was no item</td><td>40% to the driver, 10% to the platform</td></tr>
         </tbody>
       </table>
-      <p>After confirmation the {v.fee}% service fee is not refunded. Everything else comes back to your card.</p>
+      <p>After confirmation the service fee is not refunded. Everything else comes back to your card.</p>
       <h2>If the driver cancels</h2>
       <p>You get a full refund and the order goes back to other drivers.</p>
     </>
@@ -155,7 +156,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <h2>2. Accounts</h2>
       <p>You must be at least 18 and give accurate information. You are responsible for activity on your account. One person, one account.</p>
       <h2>3. Orders, prices and payment</h2>
-      <p>Customers set or accept a price. A Driver may accept it or make one counter-offer, and the Customer may make one counter-offer. When a Driver confirms an order, the Customer’s card is charged the agreed price and the {v.fee}% service fee. Payments are processed by Stripe. Drivers receive the agreed price minus the {v.dfee}% platform fee after delivery.</p>
+      <p>Customers set or accept a price. A Driver may accept it or make one counter-offer, and the Customer may make one counter-offer. When a Driver confirms an order, the Customer’s card is charged the agreed price and the service fee ({v.fee}% of the price, at least {v.feeMin}). Payments are processed by Stripe. Drivers receive the agreed price minus the {v.dfee}% platform fee after delivery; Stripe pays it out to their bank weekly.</p>
       <h2>4. Cancellation</h2>
       <p>Customer cancellations are free before a Driver confirms. After confirmation: more than {v.late} hours before loading, 5% of the price goes to the Driver and 5% to {v.brand}; less than {v.late} hours before loading or after the Driver has set off, 30% to the Driver and 10% to {v.brand}; if the Driver arrives and the item is not available, 40% to the Driver and 10% to {v.brand}. The service fee is not refunded after confirmation. If a Driver cancels, the Customer is refunded in full.</p>
       <h2>5. Drivers</h2>
@@ -210,7 +211,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <p className="lead">Укажите маршрут, по которому едете. Мы покажем грузы по пути и сообщим тем, кому нужно что-то отправить по этому направлению, что вы едете. Когда ехать — решаете вы, груз находим мы.</p>
       <div className="row"><Link to={v.driveTo} className="btn primary">Подать анкету</Link><Link to="/loads" className="btn">Открытые грузы</Link></div>
       <h2>Сколько вы получаете</h2>
-      <p>Вам остаётся {100 - v.dfee}% согласованной цены. Комиссия платформы — {v.dfee}%. Выплаты приходят на банковский счёт через Stripe после каждой доставки.</p>
+      <p>Вам остаётся {100 - v.dfee}% согласованной цены. Комиссия платформы — {v.dfee}%. После доставки заработок поступает на ваш баланс в Stripe, а на банковский счёт Stripe выплачивает его раз в неделю, по пятницам.</p>
       <h2>Два уровня</h2>
       <ul>
         <li><b>Basic</b>: с согласием нести полную ответственность за груз — с личным автополисом грузы стоимостью до $3 000, с коммерческим — до $50 000; с полисом на груз — до $100 000.</li>
@@ -260,7 +261,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <h2>Для клиентов</h2>
       <ul>
         <li><b>Цена водителю</b> — та, о которой вы договорились. Мы предлагаем цену по размеру и расстоянию; попутные поездки обычно дешевле.</li>
-        <li><b>Сервисный сбор: {v.fee}%</b> от цены водителю, списывается вместе с заказом.</li>
+        <li><b>Сервисный сбор: {v.fee}%</b> от цены водителю, но не меньше {v.feeMin}, списывается вместе с заказом.</li>
       </ul>
       <h2>Для водителей</h2>
       <p>Комиссия платформы <b>{v.dfee}%</b> от согласованной цены. Остальное вы получаете после доставки.</p>
@@ -273,7 +274,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
           <tr><td>Водитель приехал, а груза нет</td><td>40% водителю, 10% платформе</td></tr>
         </tbody>
       </table>
-      <p>После подтверждения сервисный сбор {v.fee}% не возвращается. Всё остальное вернётся на карту.</p>
+      <p>После подтверждения сервисный сбор не возвращается. Всё остальное вернётся на карту.</p>
       <h2>Если отказался водитель</h2>
       <p>Деньги возвращаются полностью, заказ снова видят другие водители.</p>
     </>
@@ -321,7 +322,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <h2>2. Аккаунты</h2>
       <p>Пользователю должно быть не меньше 18 лет, данные должны быть достоверными. Вы отвечаете за действия в своём аккаунте. Один человек — один аккаунт.</p>
       <h2>3. Заказы, цены и оплата</h2>
-      <p>Клиент назначает или принимает цену. Водитель может принять её или сделать одно встречное предложение, Клиент — тоже одно. Когда Водитель подтверждает заказ, с карты Клиента списываются согласованная цена и сервисный сбор {v.fee}%. Платежи обрабатывает Stripe. Водитель получает согласованную цену за вычетом комиссии {v.dfee}% после доставки.</p>
+      <p>Клиент назначает или принимает цену. Водитель может принять её или сделать одно встречное предложение, Клиент — тоже одно. Когда Водитель подтверждает заказ, с карты Клиента списываются согласованная цена и сервисный сбор ({v.fee}% от цены, но не меньше {v.feeMin}). Платежи обрабатывает Stripe. Водитель получает согласованную цену за вычетом комиссии {v.dfee}% после доставки; на банковский счёт Stripe выплачивает раз в неделю.</p>
       <h2>4. Отмена</h2>
       <p>До подтверждения Водителем отмена бесплатна. После подтверждения: больше чем за {v.late} ч до погрузки — 5% цены Водителю и 5% {v.brand}; меньше чем за {v.late} ч или после выезда Водителя — 30% Водителю и 10% {v.brand}; если Водитель приехал, а груза нет — 40% Водителю и 10% {v.brand}. После подтверждения сервисный сбор не возвращается. Если отказывается Водитель, Клиенту возвращаются все деньги.</p>
       <h2>5. Водители</h2>
@@ -385,7 +386,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       <h2>Revenu d’appoint ou journées complètes</h2>
       <p>Conduisez quand ça vous convient : une course en ville le soir, le trajet vers une autre ville que vous aviez déjà prévu, ou un chargement de retour au lieu de rentrer à vide. Pas de quarts de travail, pas de minimum.</p>
       <h2>Ce que vous gagnez</h2>
-      <p>Vous gardez {100 - v.dfee} % du prix convenu. Les frais de la plateforme sont de {v.dfee} %. Les paiements arrivent sur votre compte bancaire par Stripe après chaque livraison.</p>
+      <p>Vous gardez {100 - v.dfee} % du prix convenu. Les frais de la plateforme sont de {v.dfee} %. Après la livraison, vos gains arrivent sur votre solde Stripe ; Stripe les verse sur votre compte bancaire une fois par semaine, le vendredi.</p>
       <h2>Deux niveaux</h2>
       <ul>
         <li><b>Basic</b> : en acceptant l’entière responsabilité de la marchandise, des chargements d’une valeur jusqu’à 3 000 $ avec une assurance auto personnelle et jusqu’à 50 000 $ avec une assurance auto commerciale ; avec une assurance marchandise, jusqu’à 100 000 $.</li>
@@ -435,7 +436,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       <h2>Pour les clients</h2>
       <ul>
         <li><b>Le prix pour le chauffeur</b> est celui que vous convenez ensemble. Nous en suggérons un selon la taille et la distance ; les trajets déjà prévus coûtent généralement moins cher.</li>
-        <li><b>Frais de service : {v.fee} %</b> du prix du chauffeur, débités avec la commande.</li>
+        <li><b>Frais de service : {v.fee} %</b> du prix du chauffeur, au minimum {v.feeMin}, débités avec la commande.</li>
       </ul>
       <h2>Pour les chauffeurs</h2>
       <p>Frais de plateforme : <b>{v.dfee} %</b> du prix convenu. Vous recevez le reste après la livraison.</p>
@@ -448,7 +449,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
           <tr><td>Le chauffeur est arrivé et l’article n’était pas là</td><td>40 % au chauffeur, 10 % à la plateforme</td></tr>
         </tbody>
       </table>
-      <p>Après la confirmation, les frais de service de {v.fee} % ne sont pas remboursés. Tout le reste revient sur votre carte.</p>
+      <p>Après la confirmation, les frais de service ne sont pas remboursés. Tout le reste revient sur votre carte.</p>
       <h2>Si le chauffeur annule</h2>
       <p>Vous êtes remboursé en entier et la commande retourne aux autres chauffeurs.</p>
     </>

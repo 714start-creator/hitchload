@@ -27,6 +27,13 @@ test('suggested prices follow the tariff table', () => {
   assert.equal(tripPriceCents('M', 300, rules), 7500); // 20% off 95 = 76 -> 75
 });
 
+test('client service fee is never below $3', () => {
+  const small = breakdown(500, false, 0, rules); // $5 order: 5% would be 25¢
+  assert.deepEqual([small.clientFeeCents, small.clientTotalCents, small.driverNetCents], [300, 800, 475]);
+  assert.equal(breakdown(6000, false, 0, rules).clientFeeCents, 300); // $60: exactly 5% = $3
+  assert.equal(breakdown(10000, false, 0, rules).clientFeeCents, 500); // $100: 5% wins
+});
+
 test('fees are 5% from each side and insurance is optional but always paid', () => {
   const b = breakdown(9000, false, 80000, rules);
   assert.deepEqual([b.clientFeeCents, b.driverFeeCents, b.insuranceCents, b.clientTotalCents, b.driverNetCents], [450, 450, 0, 9450, 8550]);

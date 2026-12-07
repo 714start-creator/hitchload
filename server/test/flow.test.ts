@@ -269,7 +269,7 @@ test('early cancellation keeps 5% + 5%; the service fee is not refunded', async 
   const o = await anna.api.post('/v1/orders', { pickup: places.ikeaEdmonton, dropoff: places.whyteAve, size: 'M', declaredValueCents: 5000, insured: false, windowStart: hours(72), windowEnd: hours(76), priceCents: 4000 });
   await pro.api.post(`/v1/driver/orders/${o.id}/take`);
   const prev = await anna.api.get(`/v1/orders/${o.id}/cancel`);
-  assert.deepEqual([prev.tier, prev.driverCents, prev.platformCents, prev.keptFeeCents, prev.refundCents], ['early', 200, 200, 200, 3600]);
+  assert.deepEqual([prev.tier, prev.driverCents, prev.platformCents, prev.keptFeeCents, prev.refundCents], ['early', 200, 200, 300, 3600]); // $3 minimum service fee
   // once the driver sets off, it becomes late
   await pro.api.post(`/v1/driver/orders/${o.id}/en-route`);
   const prev2 = await anna.api.get(`/v1/orders/${o.id}/cancel`);
@@ -294,7 +294,7 @@ test('driver drops out: full refund, order reopens; too many drops pause the acc
     assert.equal(after.chargedCents, null);
     const refunds = app.payments.calls.filter((c) => c.op === 'refund');
     assert.equal(refunds.length, before + 1);
-    assert.equal((refunds.at(-1)!.args as { amountCents: number }).amountCents, 2100);
+    assert.equal((refunds.at(-1)!.args as { amountCents: number }).amountCents, 2300); // $20 + $3 minimum fee, all refunded
     await anna.api.post(`/v1/orders/${o.id}/cancel`);
   }
   const me = await basic.api.get('/v1/me');

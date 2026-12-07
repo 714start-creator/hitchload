@@ -74,7 +74,7 @@ export async function quote(ctx: Ctx, p: z.infer<typeof quoteSchema>, userId?: s
     suggestedPriceCents: suggested,
     insuranceCents: ctx.cfg.rules.cargoInsurance ? insuranceCents(p.declaredValueCents, ctx.cfg.rules) : 0,
     breakdown: b,
-    rates: { clientFee: ctx.cfg.rules.clientFeeRate, driverFee: ctx.cfg.rules.driverFeeRate, insurance: ctx.cfg.rules.insuranceRate, insuranceMinCents: ctx.cfg.rules.insuranceMinCents },
+    rates: { clientFee: ctx.cfg.rules.clientFeeRate, clientFeeMinCents: ctx.cfg.rules.clientFeeMinCents, driverFee: ctx.cfg.rules.driverFeeRate, insurance: ctx.cfg.rules.insuranceRate, insuranceMinCents: ctx.cfg.rules.insuranceMinCents },
     trips,
   };
 }

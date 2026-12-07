@@ -65,7 +65,7 @@ const qs = (o: Record<string, string | undefined>) => new URLSearchParams(Object
 export const api = {
   // public
   site: () => get<SiteConfig>('/v1/public/site'),
-  config: () => get<{ rules: { clientFeeRate: number; driverFeeRate: number; cargoInsurance?: boolean; insuranceRate: number; insuranceMinCents: number; basicCargoLimitCents: number; cancelLateHours: number } }>('/v1/config'),
+  config: () => get<{ rules: { clientFeeRate: number; clientFeeMinCents?: number; driverFeeRate: number; cargoInsurance?: boolean; insuranceRate: number; insuranceMinCents: number; basicCargoLimitCents: number; cancelLateHours: number } }>('/v1/config'),
   cities: () => get<City[]>('/v1/cities'),
   stats: () => get<{ drivers: number; trips: number; loads: number; delivered: number }>('/v1/public/stats'),
   searchTrips: (p: { from: string; to: string; size?: Size; date?: string }) => get<{ from: Stop; to: Stop; distanceKm: number; trips: TripOption[] }>(`/v1/public/trips?${qs(p)}`),

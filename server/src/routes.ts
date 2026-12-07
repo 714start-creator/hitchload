@@ -36,6 +36,7 @@ export function buildRouter(ctx: Ctx): Router {
     stripePublishableKey: ctx.cfg.stripe.publishableKey,
     rules: {
       clientFeeRate: ctx.cfg.rules.clientFeeRate,
+      clientFeeMinCents: ctx.cfg.rules.clientFeeMinCents,
       driverFeeRate: ctx.cfg.rules.driverFeeRate,
       cargoInsurance: ctx.cfg.rules.cargoInsurance,
       insuranceRate: ctx.cfg.rules.insuranceRate,

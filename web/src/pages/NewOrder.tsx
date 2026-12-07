@@ -76,7 +76,7 @@ export function NewOrder() {
   };
   useEffect(() => saveDraft(d), [d]);
 
-  const [rules, setRules] = useState<{ cancelLateHours: number; cargoInsurance?: boolean; insuranceRate: number; insuranceMinCents: number; clientFeeRate: number } | null>(null);
+  const [rules, setRules] = useState<{ cancelLateHours: number; cargoInsurance?: boolean; insuranceRate: number; insuranceMinCents: number; clientFeeRate: number; clientFeeMinCents?: number } | null>(null);
   useEffect(() => void api.config().then((c) => setRules(c.rules)).catch(() => undefined), []);
   // Cargo insurance is switched off on the server for now; the box only shows when it is on.
   const canInsure = rules?.cargoInsurance === true;
@@ -105,7 +105,9 @@ export function NewOrder() {
 
   const trip = tripId ? quote?.trips.find((x) => x.tripId === tripId) ?? null : null;
   const priceCents = trip ? trip.priceCents : dollarsToCents(d.price) ?? quote?.suggestedPriceCents ?? 0;
-  const feeCents = Math.round(priceCents * (rules?.clientFeeRate ?? 0.05));
+  const pctFeeCents = Math.round(priceCents * (rules?.clientFeeRate ?? 0.05));
+  const minFeeCents = rules?.clientFeeMinCents ?? 300;
+  const feeCents = priceCents > 0 ? Math.max(minFeeCents, pctFeeCents) : 0;
   const insCents = insured && quote ? quote.insuranceCents : 0;
   const [error, setError] = useState<unknown>(null);
   const [needCard, setNeedCard] = useState(false);
@@ -257,7 +259,7 @@ export function NewOrder() {
             <FeeBox
               rows={[
                 [t('yourPrice').replace(/, \$$/, ''), priceCents],
-                [t('serviceFee', { rate: Math.round((rules?.clientFeeRate ?? 0.05) * 100) }), feeCents, true],
+                [pctFeeCents < minFeeCents ? t('serviceFeeMin', { min: money(minFeeCents) }) : t('serviceFee', { rate: Math.round((rules?.clientFeeRate ?? 0.05) * 100) }), feeCents, true],
                 ...(insCents ? [[t('insuranceLine'), insCents, true] as [string, number, boolean]] : []),
               ]}
               total={[t('youPay'), priceCents + feeCents + insCents]}
