@@ -21,17 +21,18 @@ export async function startOtp(ctx: Ctx, rawPhone: string) {
   return { phone, devCode: ctx.cfg.prod ? undefined : r.devCode };
 }
 
-export async function verifyOtp(ctx: Ctx, rawPhone: string, code: string) {
+export async function verifyOtp(ctx: Ctx, rawPhone: string, code: string, smsOptIn?: boolean) {
   const phone = normalizePhone(rawPhone);
   if (!phone) throw bad('invalid_phone', 'Enter a 10-digit Canadian or US number');
   if (!(await ctx.sms.check(phone, code.trim()))) throw new HttpError(400, 'invalid_code', 'The code is wrong or has expired');
   const isAdmin = ctx.cfg.adminPhones.includes(phone);
   const user = await one<UserRow>(
     ctx.db,
-    `INSERT INTO users(phone, is_admin) VALUES ($1, $2)
-     ON CONFLICT (phone) DO UPDATE SET is_admin = users.is_admin OR EXCLUDED.is_admin
+    // the order-updates box on the sign-in page only ever turns texts on; turning them off is in Account
+    `INSERT INTO users(phone, is_admin, sms_opt_in) VALUES ($1, $2, $3)
+     ON CONFLICT (phone) DO UPDATE SET is_admin = users.is_admin OR EXCLUDED.is_admin, sms_opt_in = users.sms_opt_in OR EXCLUDED.sms_opt_in
      RETURNING *`,
-    [phone, isAdmin],
+    [phone, isAdmin, smsOptIn === true],
   );
   if (user.blocked) throw new HttpError(403, 'account_blocked', 'This account is blocked');
   const driver = await maybeOne<DriverRow>(ctx.db, 'SELECT * FROM drivers WHERE user_id = $1', [user.id]);
@@ -58,6 +59,7 @@ export const profileSchema = z.object({
   lang: z.enum(['en', 'ru', 'uk', 'fr', 'de', 'it', 'he', 'pa']).optional(),
   acceptTerms: z.literal(true).optional(),
   emailAlerts: z.boolean().optional(),
+  smsOptIn: z.boolean().optional(),
 });
 
 export async function updateProfile(ctx: Ctx, userId: string, p: z.infer<typeof profileSchema>) {
@@ -68,9 +70,10 @@ export async function updateProfile(ctx: Ctx, userId: string, p: z.infer<typeof 
     `UPDATE users SET name = coalesce($2, name), email = coalesce($3, email), lang = coalesce($4, lang),
        terms_accepted_at = CASE WHEN $5 THEN coalesce(terms_accepted_at, now()) ELSE terms_accepted_at END,
        email_alerts = coalesce($6, email_alerts),
+       sms_opt_in = coalesce($8, sms_opt_in),
        email_verified_at = CASE WHEN $7 THEN NULL ELSE email_verified_at END
      WHERE id = $1`,
-    [userId, p.name ?? null, email ?? null, p.lang ?? null, p.acceptTerms === true, p.emailAlerts ?? null, emailChanged],
+    [userId, p.name ?? null, email ?? null, p.lang ?? null, p.acceptTerms === true, p.emailAlerts ?? null, emailChanged, p.smsOptIn ?? null],
   );
   if (emailChanged) await sendEmailVerification(ctx, userId).catch((e) => ctx.log('verification email failed', e));
   return getMe(ctx, userId);

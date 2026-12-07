@@ -22,6 +22,7 @@ export interface UserRow {
   email_token_hash: string | null;
   email_token_expires: string | null;
   email_alerts: boolean;
+  sms_opt_in: boolean;
 }
 
 export interface DriverRow {
@@ -139,6 +140,7 @@ export function userDto(u: UserRow, driver?: DriverRow | null) {
     email: u.email,
     emailVerified: Boolean(u.email && u.email_verified_at),
     emailAlerts: u.email_alerts,
+    smsOptIn: u.sms_opt_in,
     lang: u.lang,
     isAdmin: u.is_admin,
     termsAccepted: Boolean(u.terms_accepted_at),

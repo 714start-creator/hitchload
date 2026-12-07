@@ -113,8 +113,8 @@ export interface NotifyOptions {
 }
 
 export async function notify(ctx: Ctx, userId: string, type: string, vars: Vars = {}, o: NotifyOptions = {}): Promise<void> {
-  const rows = await ctx.db.query<{ lang: string; phone: string; email: string | null; email_verified_at: string | null; email_alerts: boolean; quiet_from: string | null; quiet_to: string | null; home_city: string | null }>(
-    `SELECT u.lang, u.phone, u.email, u.email_verified_at, u.email_alerts, d.quiet_from, d.quiet_to, d.home_city FROM users u LEFT JOIN drivers d ON d.user_id = u.id WHERE u.id = $1`,
+  const rows = await ctx.db.query<{ lang: string; phone: string; email: string | null; email_verified_at: string | null; email_alerts: boolean; sms_opt_in: boolean; quiet_from: string | null; quiet_to: string | null; home_city: string | null }>(
+    `SELECT u.lang, u.phone, u.email, u.email_verified_at, u.email_alerts, u.sms_opt_in, d.quiet_from, d.quiet_to, d.home_city FROM users u LEFT JOIN drivers d ON d.user_id = u.id WHERE u.id = $1`,
     [userId],
   );
   const u = rows[0];
@@ -134,8 +134,9 @@ export async function notify(ctx: Ctx, userId: string, type: string, vars: Vars 
   if (u.email && u.email_verified_at && EMAIL_TYPES.has(type) && !(ALERT_TYPES.has(type) && !u.email_alerts)) {
     await sendEmail(ctx, u.email, u.lang, msg, path, o.unsubscribe).catch((e) => ctx.log('email failed', e));
   }
-  if (o.sms ?? SMS_TYPES.has(type)) {
-    await ctx.sms.send(u.phone, `${msg.title}. ${msg.body}`).catch((e) => ctx.log('sms failed', e));
+  // texts only to people who ticked "order updates by text" (sign-in page or Account)
+  if ((o.sms ?? SMS_TYPES.has(type)) && u.sms_opt_in) {
+    await ctx.sms.send(u.phone, smsText(ctx.cfg.brand, `${msg.title}. ${msg.body}`, u.lang)).catch((e) => ctx.log('sms failed', e));
   }
 }
 
@@ -180,7 +181,14 @@ async function sendEmail(ctx: Ctx, to: string, lang: string, msg: { title: strin
 /** Send an SMS to a phone that may not belong to a user (e.g. the recipient). */
 export async function smsTo(ctx: Ctx, phone: string, type: string, lang: string, vars: Vars): Promise<void> {
   const msg = render(type, lang, vars, ctx.cfg.brand);
-  await ctx.sms.send(phone, msg.body).catch((e) => ctx.log('sms failed', e));
+  await ctx.sms.send(phone, smsText(ctx.cfg.brand, msg.body, lang)).catch((e) => ctx.log('sms failed', e));
+}
+
+/** Every text names the sender and says how to stop (carrier rules for toll-free numbers). */
+export function smsText(brand: string, body: string, lang: string): string {
+  const named = body.startsWith(brand) ? body : `${brand}: ${body}`;
+  const stop = lang === 'ru' ? 'Отписаться: STOP' : lang === 'uk' ? 'Відписатися: STOP' : lang === 'fr' ? 'Répondez STOP pour arrêter' : 'Reply STOP to opt out';
+  return `${named.replace(/[.\s]*$/, '')}. ${stop}`;
 }
 
 export async function notifyAdmins(ctx: Ctx, type: string, vars: Vars, orderId?: string): Promise<void> {

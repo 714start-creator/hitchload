@@ -118,6 +118,17 @@ function AccountPage() {
               }} />
               <span>{t('emailAlerts')}</span>
             </label>
+            <label className="check">
+              <input id="acc-sms" type="checkbox" checked={Boolean(m.smsOptIn)} onChange={async (e) => {
+                try {
+                  await api.updateMe({ smsOptIn: e.target.checked });
+                  await refreshMe();
+                } catch (x) {
+                  setError(x);
+                }
+              }} />
+              <span>{t('smsUpdates')}</span>
+            </label>
           </Card>
 
           <Card>

@@ -36,6 +36,7 @@ export interface Me {
   email: string | null;
   emailVerified: boolean;
   emailAlerts: boolean;
+  smsOptIn?: boolean;
   lang: string;
   isAdmin: boolean;
   termsAccepted: boolean;

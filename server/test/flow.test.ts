@@ -475,3 +475,22 @@ test('loading window over several days; optional delivery deadline is checked an
   await anna.api.post(`/v1/orders/${loose.id}/cancel`);
   await pro.api.del(`/v1/driver/trips/${trip.id}`);
 });
+
+test('order-update texts only with the opt-in box ticked; every text names Hitchload and says STOP', async () => {
+  const { notify, smsText } = await import('../src/services/notify.js');
+  const quiet = await signIn(app, '7805550711', false);
+  app.sms.length = 0;
+  await notify(app.ctx, quiet.user.id, 'delivered', { number: 7 });
+  assert.equal(app.sms.filter((m) => m.phone === '+17805550711').length, 0, 'no box ticked: no text');
+  // signing in again with the box ticked turns texts on; Account can turn them off
+  const again = await signIn(app, '7805550711', true);
+  assert.equal(again.user.smsOptIn, true);
+  await notify(app.ctx, quiet.user.id, 'delivered', { number: 7 });
+  const sent = app.sms.filter((m) => m.phone === '+17805550711');
+  assert.equal(sent.length, 1);
+  assert.match(sent[0]!.text, /^Hitchload: .*Reply STOP to opt out$/);
+  assert.equal((await again.api.patch('/v1/me', { smsOptIn: false })).smsOptIn, false);
+  await signIn(app, '7805550711', false);
+  assert.equal((await again.api.get('/v1/me')).smsOptIn, false, 'an unticked box does not turn texts back on');
+  assert.equal(smsText('Hitchload', 'Hitchload: a delivery is on the way.', 'ru'), 'Hitchload: a delivery is on the way. Отписаться: STOP');
+});

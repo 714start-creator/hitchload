@@ -73,10 +73,10 @@ export const api = {
   tripsMap: () => get<{ id: string; stops: Stop[]; departAt: string }[]>('/v1/trips/map'),
   // auth
   startOtp: (phone: string) => post<{ phone: string; devCode?: string }>('/v1/auth/otp/start', { phone }),
-  verifyOtp: (phone: string, code: string) => post<{ token: string; user: Me }>('/v1/auth/otp/verify', { phone, code }),
+  verifyOtp: (phone: string, code: string, smsOptIn = false) => post<{ token: string; user: Me }>('/v1/auth/otp/verify', { phone, code, smsOptIn }),
   // account
   me: () => get<Me>('/v1/me'),
-  updateMe: (p: { name?: string; email?: string; lang?: Lang; acceptTerms?: true; emailAlerts?: boolean }) => call<Me>('PATCH', '/v1/me', p),
+  updateMe: (p: { name?: string; email?: string; lang?: Lang; acceptTerms?: true; emailAlerts?: boolean; smsOptIn?: boolean }) => call<Me>('PATCH', '/v1/me', p),
   resendEmail: () => post<{ sent: boolean }>('/v1/me/email/verify'),
   savePush: (sub: PushSubscriptionJSON) => post('/v1/me/push-tokens', { token: JSON.stringify(sub), platform: 'web' }),
   removePush: (sub: PushSubscriptionJSON) => call('DELETE', '/v1/me/push-tokens', { token: JSON.stringify(sub) }),

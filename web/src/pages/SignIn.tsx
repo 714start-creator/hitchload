@@ -17,6 +17,8 @@ export function SignIn() {
   const [phone, setPhone] = useState('');
   const [sent, setSent] = useState<{ phone: string; devCode?: string } | null>(null);
   const [code, setCode] = useState('');
+  // order-update texts: separate consent, never ticked in advance
+  const [smsOptIn, setSmsOptIn] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const f = useFormErrors();
 
@@ -47,6 +49,7 @@ export function SignIn() {
             <Field name="phone" error={f.errors.phone} label={t('phone')}>
               <input id="phone" inputMode="tel" autoComplete="tel-national" placeholder="(780) 555-0123" value={phone} onChange={(e) => { setPhone(maskPhone(e.target.value)); f.clear('phone'); }} autoFocus />
             </Field>
+            <Check id="sms-optin" checked={smsOptIn} onChange={setSmsOptIn}><span className="small">{t('smsOptIn')}</span></Check>
             <Button kind="primary" type="submit">{t('getCode')}</Button>
             <p id="sms-consent" className="small muted">
               {t('smsConsent', { btn: t('getCode'), terms: '\u0000', privacy: '\u0001' }).split(/(\u0000|\u0001)/).map((part, i) =>
@@ -59,7 +62,7 @@ export function SignIn() {
             setError(null);
             if (!f.check({ code: code.length < 4 ? t('errCode') : '' })) return;
             try {
-              const r = await api.verifyOtp(sent.phone, code);
+              const r = await api.verifyOtp(sent.phone, code, smsOptIn);
               signedIn(r.token, r.user);
               if (!needsProfile(r.user)) navigate(next, true);
             } catch (x) {

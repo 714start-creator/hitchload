@@ -132,10 +132,10 @@ export async function expectError(p: Promise<unknown>, status: number, code?: st
 }
 
 /** Sign in by phone with the dev SMS code. */
-export async function signIn(app: TestApp, phone: string) {
+export async function signIn(app: TestApp, phone: string, smsOptIn = true) {
   const anon = client(app.url);
   const start = await anon.post('/v1/auth/otp/start', { phone });
-  const r = await anon.post('/v1/auth/otp/verify', { phone, code: start.devCode });
+  const r = await anon.post('/v1/auth/otp/verify', { phone, code: start.devCode, smsOptIn });
   return { token: r.token as string, user: r.user, api: client(app.url, r.token) };
 }
 

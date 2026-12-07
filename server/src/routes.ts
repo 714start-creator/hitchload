@@ -58,9 +58,9 @@ export function buildRouter(ctx: Ctx): Router {
   }, { access: 'public' });
 
   r.post('/v1/auth/otp/verify', async (req) => {
-    const p = parse(z.object({ phone: z.string().max(30), code: z.string().min(4).max(8) }), req.body);
+    const p = parse(z.object({ phone: z.string().max(30), code: z.string().min(4).max(8), smsOptIn: z.boolean().optional() }), req.body);
     if (!otpIpLimit.check('v:' + req.ip)) throw new HttpError(429, 'too_many_requests', 'Too many attempts. Try again later');
-    return users.verifyOtp(ctx, p.phone, p.code);
+    return users.verifyOtp(ctx, p.phone, p.code, p.smsOptIn);
   }, { access: 'public' });
 
   r.post('/v1/quotes', async (req) => orders.quote(ctx, parse(orders.quoteSchema, req.body), req.user?.id), { access: 'public' });

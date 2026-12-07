@@ -52,6 +52,9 @@ async function signInUi(p: Page, phone: string, profile?: { name: string; email:
   const consent = await p.locator('#sms-consent').textContent();
   assert.match(consent ?? '', /STOP/);
   assert.equal(await p.locator('#sms-consent a[href$="/privacy"]').count(), 1);
+  // order-update texts need their own box, never ticked in advance
+  assert.equal(await p.locator('#sms-optin').isChecked(), false);
+  await p.check('#sms-optin');
   await p.click('button[type=submit]');
   const hint = await p.locator('.notice', { hasText: /code/i }).textContent();
   await p.fill('#code', /\d{6}/.exec(hint!)![0]);
