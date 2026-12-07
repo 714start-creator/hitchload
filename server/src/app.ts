@@ -213,7 +213,7 @@ async function serveSite(req: IncomingMessage, res: ServerResponse) {
   } catch {
     path = '/';
   }
-  const headers = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Content-Security-Policy': SITE_CSP, 'X-Frame-Options': 'DENY' };
+  const headers = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin', 'Content-Security-Policy': SITE_CSP, 'X-Frame-Options': 'DENY', 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' };
   const html = { ...headers, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' };
   // one URL per page: drop a trailing slash
   if (path.length > 1 && path.endsWith('/')) {

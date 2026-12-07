@@ -1,5 +1,6 @@
 // "I'm driving": drivers publish routes; customers see which ones pass their
 // pickup and dropoff, when the driver will be there, and the on-the-way price.
+import { DRIVER_AGREEMENT_VERSION } from '../legal.js';
 import { z } from 'zod';
 import type { Ctx } from '../ctx.js';
 import { one } from '../db/db.js';
@@ -42,6 +43,7 @@ export const tripSchema = z.object({
 export async function createTrip(ctx: Ctx, userId: string, p: z.infer<typeof tripSchema>) {
   const d = await getDriver(ctx.db, userId);
   if (d.status !== 'approved') throw conflict('not_approved', 'Only approved drivers can publish trips');
+  if (d.agreement_version !== DRIVER_AGREEMENT_VERSION) throw conflict('agreement_update', 'Accept the updated Driver Agreement in your driver setup first');
   const depart = new Date(p.departAt);
   const now = ctx.now();
   if (depart.getTime() < now.getTime() - 15 * 60_000) throw bad('in_the_past', 'Departure time is in the past');

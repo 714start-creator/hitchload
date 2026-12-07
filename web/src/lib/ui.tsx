@@ -289,9 +289,12 @@ export function PhotoUpload({ purpose, keys, onChange, max = 6, label, accept = 
   );
 }
 
-/** Phone photos are 3–8 MB; resize to 1600 px JPEG before upload. PDFs pass through. */
+/**
+ * Phone photos are 3–8 MB; resize to 1600 px JPEG before upload. Every photo is re-drawn, which also drops
+ * its EXIF data (GPS location of the phone, device). PDFs pass through.
+ */
 async function shrinkImage(f: File): Promise<Blob> {
-  if (!f.type.startsWith('image/') || f.type === 'image/heic' || f.size < 900_000) return f;
+  if (!f.type.startsWith('image/') || f.type === 'image/heic' || f.type === 'image/gif') return f;
   try {
     const bmp = await createImageBitmap(f);
     const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));

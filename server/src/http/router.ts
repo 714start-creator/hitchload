@@ -124,6 +124,7 @@ export class Router {
     const method = (req.method ?? 'GET').toUpperCase();
     this.cors(req, res);
     res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
     if (method === 'OPTIONS') {
       res.writeHead(204).end();
       return;

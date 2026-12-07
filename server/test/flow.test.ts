@@ -42,8 +42,9 @@ async function onboard(phone: string, o: { name: string; tier: 'basic' | 'pro'; 
   await s.api.post('/v1/driver/payouts');
   const quiz = await s.api.get('/v1/driver/quiz');
   assert.equal(quiz.length, 5);
-  await expectError(s.api.post('/v1/driver/agreement', { answers: { pin: 1 } }), 400, 'quiz_failed');
-  await s.api.post('/v1/driver/agreement', { answers: Object.fromEntries(quiz.map((q: { id: string }) => [q.id, 0])) });
+  await expectError(s.api.post('/v1/driver/agreement', { answers: Object.fromEntries(quiz.map((q: { id: string }) => [q.id, 0])) }), 400, 'agreement_required');
+  await expectError(s.api.post('/v1/driver/agreement', { answers: { pin: 1 }, acceptAgreement: true }), 400, 'quiz_failed');
+  await s.api.post('/v1/driver/agreement', { answers: Object.fromEntries(quiz.map((q: { id: string }) => [q.id, 0])), acceptAgreement: true });
   const submitted = await s.api.post('/v1/driver/submit');
   assert.equal(submitted.driver.status, 'pending');
   // Stripe tells us the ID check passed and payouts are on
@@ -151,6 +152,12 @@ test('chat stays in the app: contacts are hidden', async () => {
   const list = await anna.api.get(`/v1/orders/${cityOrderId}/messages`);
   assert.deepEqual(list.filter((x: { from: string }) => x.from !== 'system').map((x: { from: string }) => x.from), ['me', 'them']);
   await expectError(pro.api.get(`/v1/orders/${cityOrderId}/messages`), 404);
+  // a number sent in pieces is hidden once the pieces add up to a phone number
+  assert.equal((await anna.api.post(`/v1/orders/${cityOrderId}/messages`, { body: '780' })).contactHidden, false);
+  assert.equal((await anna.api.post(`/v1/orders/${cityOrderId}/messages`, { body: 'five five five' })).contactHidden, false);
+  const last = await anna.api.post(`/v1/orders/${cityOrderId}/messages`, { body: '01 99' });
+  assert.equal(last.contactHidden, true);
+  assert.equal(last.body, '[contact hidden]');
 });
 
 test('pickup with photos, transit, delivery by PIN; payout waits for tax number', async () => {

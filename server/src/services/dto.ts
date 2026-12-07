@@ -1,5 +1,6 @@
 // Row types and the shapes the API returns. Viewer-specific fields (PIN,
 // phone numbers) are only included for the side that is allowed to see them.
+import { DRIVER_AGREEMENT_VERSION, TERMS_VERSION } from '../legal.js';
 import type { Place } from '../lib/geo.js';
 
 export interface UserRow {
@@ -10,6 +11,7 @@ export interface UserRow {
   lang: string;
   is_admin: boolean;
   terms_accepted_at: string | null;
+  terms_version: string | null;
   stripe_customer_id: string | null;
   payment_method_id: string | null;
   card_brand: string | null;
@@ -49,6 +51,7 @@ export interface DriverRow {
   identity_session_id: string | null;
   background_status: string;
   agreement_accepted_at: string | null;
+  agreement_version: string | null;
   quiz_passed_at: string | null;
   cargo_limit_cents: number;
   completed_jobs: number;
@@ -143,7 +146,9 @@ export function userDto(u: UserRow, driver?: DriverRow | null) {
     smsOptIn: u.sms_opt_in,
     lang: u.lang,
     isAdmin: u.is_admin,
-    termsAccepted: Boolean(u.terms_accepted_at),
+    // accepted the current version of the Terms; an older acceptance asks again
+    termsAccepted: u.terms_version === TERMS_VERSION,
+    termsVersion: u.terms_version,
     card: u.payment_method_id ? { brand: u.card_brand, last4: u.card_last4 } : null,
     rating: rating(u.rating_sum, u.rating_count),
     ratingCount: u.rating_count,
@@ -169,7 +174,8 @@ export function driverSelfDto(d: DriverRow) {
     payoutsStarted: Boolean(d.stripe_account_id),
     identityStatus: d.identity_status,
     backgroundStatus: d.background_status,
-    agreementAccepted: Boolean(d.agreement_accepted_at),
+    agreementAccepted: d.agreement_version === DRIVER_AGREEMENT_VERSION,
+    agreementVersion: d.agreement_version,
     quizPassed: Boolean(d.quiz_passed_at),
     cargoLimitCents: d.cargo_limit_cents,
     completedJobs: d.completed_jobs,

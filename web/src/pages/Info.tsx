@@ -1,11 +1,10 @@
-// Static pages: for drivers, how it works, prices, safety, FAQ, terms and privacy (drafts for legal review).
+// Static pages: for drivers, how it works, prices, safety and FAQ. Legal texts are in Legal.tsx.
 import { useEffect, useState, type ReactNode } from 'react';
 import { api } from '../lib/api';
 import { Link, useApp } from '../lib/app';
 import { money } from '../lib/format';
-import { Notice } from '../lib/ui';
 
-type Page = 'drive' | 'how' | 'pricing' | 'safety' | 'faq' | 'terms' | 'privacy';
+type Page = 'drive' | 'how' | 'pricing' | 'safety' | 'faq';
 type Rules = Awaited<ReturnType<typeof api.config>>['rules'];
 
 export function Info({ page }: { page: Page }) {
@@ -27,7 +26,6 @@ export function Info({ page }: { page: Page }) {
 
 interface V { brand: string; email: string; fee: number; feeMin: string; dfee: number; ins: string; insMin: string; late: number; driveTo: string }
 
-const Draft = ({ ru }: { ru?: boolean }) => <Notice>{ru ? 'Черновик для юриста. Не действует, пока юрист не утвердит текст.' : 'Draft for legal review. Not in force until approved by a lawyer.'}</Notice>;
 
 const EN: Record<Page, (v: V) => ReactNode> = {
   drive: (v) => (
@@ -54,7 +52,6 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <ul>
         <li>A valid driver’s licence and your vehicle registration</li>
         <li>Auto insurance: a personal or commercial policy (a cargo policy raises your limit)</li>
-        <li>A criminal record check</li>
         <li>Photo ID and a selfie (checked by Stripe), and a bank account for payouts</li>
         <li>Your SIN or business number before the first payout: every platform must report drivers’ earnings to CRA each year</li>
       </ul>
@@ -80,7 +77,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       </ol>
       <h2>For drivers</h2>
       <ol>
-        <li>Apply and get verified (licence, registration, insurance, ID check, criminal record check).</li>
+        <li>Apply and get verified (licence, registration, insurance, ID check).</li>
         <li>Post a trip: start, stops on the way, destination and departure time.</li>
         <li>We match loads along your trip and tell shippers on that route. New loads posted later are sent to you as notifications.</li>
       </ol>
@@ -116,7 +113,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
     <>
       <h1>Safety and insurance</h1>
       <h2>Who drives</h2>
-      <p>Every driver passes a photo ID and selfie check (Stripe Identity), uploads a licence, vehicle registration and insurance policy, and a criminal record check. Our team reviews each document before the first job. Expired insurance pauses the account automatically.</p>
+      <p>Every driver passes a photo ID and selfie check (Stripe Identity), uploads a licence, vehicle registration and insurance policy. Our team reviews each document before the first job. Expired insurance pauses the account automatically.</p>
       <h2>Protection during the job</h2>
       <ul>
         <li>Photos of the item at pickup and delivery are stored with the order.</li>
@@ -127,7 +124,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <h2>Insurance</h2>
       <p>Drivers carry their own insurance: Basic drivers a policy that covers deliveries, Pro drivers commercial auto and cargo policies. {v.brand} is a marketplace and does not transport goods itself.</p>
       <h2>What cannot be sent</h2>
-      <p>Dangerous goods (explosives, flammable liquids, gas cylinders, corrosives), weapons and ammunition, illegal items, cannabis and alcohol, prescription drugs, cash, live animals, human remains, and anything a driver is not allowed to carry by law.</p>
+      <p>Dangerous goods (explosives, flammable liquids, gas cylinders, corrosives), weapons and ammunition, illegal items, cannabis and alcohol, prescription drugs, cash, live animals, human remains, and anything a driver is not allowed to carry by law. Full list: <Link to="/prohibited-items">Prohibited Items Policy</Link>.</p>
       <h2>Problems</h2>
       <p>Use “Report a problem” on the order page or write to <a href={`mailto:${v.email}`}>{v.email}</a>. Payments for disputed orders can be held while we review them.</p>
     </>
@@ -144,62 +141,6 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <h3>Which cities do you cover?</h3><p>All of Canada: local deliveries in cities and intercity and interprovincial trips. Availability depends on drivers on your route; route alerts tell you when one appears. See <Link to="/cities">cities</Link>.</p>
       <h3>I am a driver. Do I need a commercial licence?</h3><p>For most cars, SUVs, pickups and vans a regular licence is enough. Heavier vehicles and interprovincial commercial trips may need a carrier safety certificate; check your province’s rules.</p>
       <h3>Why do you ask drivers for a SIN or BN?</h3><p>Canadian law requires platforms to report sellers’ earnings to CRA every year. Without it we must hold payouts.</p>
-    </>
-  ),
-  terms: (v) => (
-    <>
-      <h1>Terms of Service</h1>
-      <Draft />
-      <h2>1. What {v.brand} is</h2>
-      <p>{v.brand} is an online marketplace that connects people who want items moved (“Customers”) with independent drivers (“Drivers”). {v.brand} does not transport goods, is not a carrier, freight forwarder or insurer, and is not a party to the transport agreement between a Customer and a Driver.</p>
-      <p>{v.brand} is operated by Hitchload Services, a sole proprietorship of Artur Udovichenko registered in Alberta, Canada (Edmonton). Contact: <a href={`mailto:${v.email}`}>{v.email}</a>.</p>
-      <h2>2. Accounts</h2>
-      <p>You must be at least 18 and give accurate information. You are responsible for activity on your account. One person, one account.</p>
-      <h2>3. Orders, prices and payment</h2>
-      <p>Customers set or accept a price. A Driver may accept it or make one counter-offer, and the Customer may make one counter-offer. When a Driver confirms an order, the Customer’s card is charged the agreed price and the service fee ({v.fee}% of the price, at least {v.feeMin}). Payments are processed by Stripe. Drivers receive the agreed price minus the {v.dfee}% platform fee after delivery; Stripe pays it out to their bank weekly.</p>
-      <h2>4. Cancellation</h2>
-      <p>Customer cancellations are free before a Driver confirms. After confirmation: more than {v.late} hours before loading, 5% of the price goes to the Driver and 5% to {v.brand}; less than {v.late} hours before loading or after the Driver has set off, 30% to the Driver and 10% to {v.brand}; if the Driver arrives and the item is not available, 40% to the Driver and 10% to {v.brand}. The service fee is not refunded after confirmation. If a Driver cancels, the Customer is refunded in full.</p>
-      <h2>5. Drivers</h2>
-      <p>Drivers are independent contractors, not employees or agents of {v.brand}. Drivers are responsible for their vehicle, licences, permits, insurance, taxes and for the safe handling of items in their care. Drivers must keep valid insurance that covers paid deliveries and must stop taking jobs when it lapses.</p>
-      <h2>6. Items</h2>
-      <p>Customers must describe items accurately, declare their value honestly, package them adequately and not send prohibited items (see Safety). Drivers may refuse items that do not match the description or are unsafe.</p>
-      <h2>7. Communication and off-platform dealings</h2>
-      <p>Users must communicate and pay through {v.brand}. Arranging jobs off the platform with users met on {v.brand} is not allowed and removes payment protection.</p>
-      <h2>8. Liability</h2>
-      <p>To the extent permitted by law, {v.brand} is not liable for loss of or damage to items, delays, or the acts of users. Claims for loss or damage are made against the Driver’s insurance. {v.brand} may help resolve disputes and may hold or reverse payments for disputed orders.</p>
-      <h2>9. Suspension</h2>
-      <p>We may suspend accounts for fraud, safety concerns, repeated cancellations, expired insurance or breach of these terms.</p>
-      <h2>10. Law</h2>
-      <p>These terms are governed by the laws of the Province of Alberta and the federal laws of Canada that apply there.</p>
-      <h2>11. Text messages (SMS)</h2>
-      <p>By entering your phone number and requesting a code you agree to receive a one-time sign-in code by text from {v.brand}. Texts about your orders and account (for example a delivery photo is ready, a payment failed, a driver request, a cancellation, a document is about to expire) are sent only if you tick “Text me order updates” on the sign-in page or turn on order updates by text in your account; this box is never ticked in advance and is not required to use the service. You can turn these texts off in your account at any time. If a Customer enters you as the recipient of an order, you get a text when the item is on its way. We do not send marketing texts. Message frequency varies with your activity. Message and data rates may apply. Reply STOP to stop texts and START to resume; reply HELP for help or write to <a href={`mailto:${v.email}`}>{v.email}</a>. If you stop texts, you cannot receive sign-in codes. Carriers are not liable for delayed or undelivered messages.</p>
-      <h2>12. Contact</h2>
-      <p><a href={`mailto:${v.email}`}>{v.email}</a></p>
-    </>
-  ),
-  privacy: (v) => (
-    <>
-      <h1>Privacy Policy</h1>
-      <Draft />
-      <p>{v.brand} handles personal information in line with Canada’s Personal Information Protection and Electronic Documents Act (PIPEDA) and applicable provincial law.</p>
-      <h2>What we collect</h2>
-      <ul>
-        <li>All users: phone number, name, email, language, ratings, messages in order chats, notification settings.</li>
-        <li>Customers: pickup and drop-off addresses, item descriptions and photos, recipient name and phone. Card details are collected and stored by Stripe; we keep only the card brand and last four digits.</li>
-        <li>Drivers: legal name, date of birth, address, vehicle details, licence, registration, insurance documents, criminal record check, ID and selfie check results (performed by Stripe), payout account (held by Stripe), location while a job is active, and SIN or business number for tax reporting (encrypted).</li>
-      </ul>
-      <h2>Why</h2>
-      <p>To run the marketplace: verify drivers, match orders and trips, process payments and payouts, send confirmations and alerts, prevent fraud, resolve disputes, and meet legal duties such as reporting drivers’ earnings to the Canada Revenue Agency.</p>
-      <h2>Who we share it with</h2>
-      <p>The other party to an order (only what is needed for the job, for example addresses after confirmation), and service providers acting for us: Stripe (payments, payouts, identity checks), Twilio and VoIP.ms (SMS), our email provider, cloud hosting and storage in Canada where available, and the Canada Revenue Agency as required by law. We do not sell personal information.</p>
-      <h2>Text messages (SMS)</h2>
-      <p>We use your phone number to send sign-in codes and, if you opt in, messages about your orders and account, through Twilio and VoIP.ms. We do not send marketing texts. We do not sell phone numbers or SMS consent, and we do not share them with third parties for their marketing. A Customer who enters a recipient’s phone number confirms that the recipient agrees to get texts about that delivery; the number is used only for that delivery. Reply STOP to opt out, START to opt back in, HELP for help.</p>
-      <h2>How long we keep it</h2>
-      <p>For as long as the account is active and afterwards as long as needed for legal, tax and dispute purposes (generally up to 7 years for payment and tax records).</p>
-      <h2>Your choices</h2>
-      <p>You can access and correct your information, switch off route-alert emails and browser notifications in your account, and ask us to delete your account. Write to <a href={`mailto:${v.email}`}>{v.email}</a>.</p>
-      <h2>Cookies and storage</h2>
-      <p>We store your sign-in token and language in your browser. We do not use advertising trackers.</p>
     </>
   ),
 };
@@ -221,7 +162,6 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <ul>
         <li>Действующие права и регистрация машины</li>
         <li>Автостраховка: личный или коммерческий полис (полис на груз повышает лимит)</li>
-        <li>Справка о несудимости</li>
         <li>Документ с фото и селфи (проверяет Stripe) и банковский счёт для выплат</li>
         <li>SIN или номер бизнеса до первой выплаты: каждая платформа обязана ежегодно сообщать в CRA о доходах водителей</li>
       </ul>
@@ -247,7 +187,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       </ol>
       <h2>Для водителей</h2>
       <ol>
-        <li>Подайте анкету и пройдите проверку (права, регистрация, страховка, проверка документа, справка о несудимости).</li>
+        <li>Подайте анкету и пройдите проверку (права, регистрация, страховка, проверка документа).</li>
         <li>Опубликуйте поездку: откуда, города по пути, куда и время выезда.</li>
         <li>Мы подберём грузы по пути и сообщим отправителям на этом маршруте. О новых грузах вы узнаете из уведомлений.</li>
       </ol>
@@ -283,7 +223,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
     <>
       <h1>Безопасность и страховка</h1>
       <h2>Кто везёт</h2>
-      <p>Каждый водитель проходит проверку документа с фото и селфи (Stripe Identity), загружает права, регистрацию машины, страховой полис и справку о несудимости. Наша команда проверяет каждый документ до первого заказа. Истёкшая страховка автоматически ставит аккаунт на паузу.</p>
+      <p>Каждый водитель проходит проверку документа с фото и селфи (Stripe Identity), загружает права, регистрацию машины и страховой полис. Наша команда проверяет каждый документ до первого заказа. Истёкшая страховка автоматически ставит аккаунт на паузу.</p>
       <h2>Защита во время заказа</h2>
       <ul>
         <li>Фото груза при погрузке и доставке сохраняются в заказе.</li>
@@ -294,7 +234,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <h2>Страховка</h2>
       <p>Водители страхуются сами: Basic — полисом, покрывающим доставки, Pro — коммерческим автополисом и полисом на груз. {v.brand} — площадка и сама грузы не перевозит.</p>
       <h2>Что нельзя отправлять</h2>
-      <p>Опасные грузы (взрывчатые вещества, легковоспламеняющиеся жидкости, газовые баллоны, едкие вещества), оружие и боеприпасы, незаконные предметы, каннабис и алкоголь, рецептурные лекарства, наличные, живых животных, останки и всё, что водителю запрещено перевозить по закону.</p>
+      <p>Опасные грузы (взрывчатые вещества, легковоспламеняющиеся жидкости, газовые баллоны, едкие вещества), оружие и боеприпасы, незаконные предметы, каннабис и алкоголь, рецептурные лекарства, наличные, живых животных, останки и всё, что водителю запрещено перевозить по закону. Полный список: <Link to="/prohibited-items">Prohibited Items Policy</Link> (на английском).</p>
       <h2>Проблемы</h2>
       <p>Нажмите «Сообщить о проблеме» на странице заказа или напишите на <a href={`mailto:${v.email}`}>{v.email}</a>. На время разбора оплата по спорному заказу может быть задержана.</p>
     </>
@@ -309,64 +249,6 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <h3>В каких городах вы работаете?</h3><p>По всей Канаде: доставка по городу, межгород и между провинциями. Наличие водителей зависит от маршрута; оповещения сообщат, когда водитель появится.</p>
       <h3>Я водитель. Нужны ли коммерческие права?</h3><p>Для большинства легковых, внедорожников, пикапов и фургонов достаточно обычных прав. Для тяжёлых машин и коммерческих поездок между провинциями может понадобиться сертификат безопасности перевозчика; проверьте правила своей провинции.</p>
       <h3>Зачем водителям указывать SIN или BN?</h3><p>Закон Канады обязывает платформы ежегодно сообщать в CRA о доходах продавцов. Без этого мы обязаны задерживать выплаты.</p>
-    </>
-  ),
-  terms: (v) => (
-    <>
-      <h1>Условия использования</h1>
-      <Draft ru />
-      <p className="small muted">Юридически действующей будет английская версия; это перевод для удобства.</p>
-      <h2>1. Что такое {v.brand}</h2>
-      <p>{v.brand} — онлайн-площадка, которая соединяет тех, кому нужно перевезти вещи («Клиенты»), с независимыми водителями («Водители»). {v.brand} не перевозит грузы, не является перевозчиком, экспедитором или страховщиком и не является стороной договора перевозки между Клиентом и Водителем.</p>
-      <p>{v.brand} управляет Hitchload Services — индивидуальный предприниматель Artur Udovichenko, зарегистрирован в Альберте, Канада (Эдмонтон). Связь: <a href={`mailto:${v.email}`}>{v.email}</a>.</p>
-      <h2>2. Аккаунты</h2>
-      <p>Пользователю должно быть не меньше 18 лет, данные должны быть достоверными. Вы отвечаете за действия в своём аккаунте. Один человек — один аккаунт.</p>
-      <h2>3. Заказы, цены и оплата</h2>
-      <p>Клиент назначает или принимает цену. Водитель может принять её или сделать одно встречное предложение, Клиент — тоже одно. Когда Водитель подтверждает заказ, с карты Клиента списываются согласованная цена и сервисный сбор ({v.fee}% от цены, но не меньше {v.feeMin}). Платежи обрабатывает Stripe. Водитель получает согласованную цену за вычетом комиссии {v.dfee}% после доставки; на банковский счёт Stripe выплачивает раз в неделю.</p>
-      <h2>4. Отмена</h2>
-      <p>До подтверждения Водителем отмена бесплатна. После подтверждения: больше чем за {v.late} ч до погрузки — 5% цены Водителю и 5% {v.brand}; меньше чем за {v.late} ч или после выезда Водителя — 30% Водителю и 10% {v.brand}; если Водитель приехал, а груза нет — 40% Водителю и 10% {v.brand}. После подтверждения сервисный сбор не возвращается. Если отказывается Водитель, Клиенту возвращаются все деньги.</p>
-      <h2>5. Водители</h2>
-      <p>Водители — независимые подрядчики, а не сотрудники или агенты {v.brand}. Водители отвечают за свою машину, права, разрешения, страховку, налоги и сохранность груза. Водитель обязан иметь действующую страховку, покрывающую платные доставки, и прекратить брать заказы, когда она истекла.</p>
-      <h2>6. Грузы</h2>
-      <p>Клиент обязан точно описать груз, честно указать его стоимость, надёжно упаковать и не отправлять запрещённые предметы. Водитель может отказаться от груза, который не совпадает с описанием или небезопасен.</p>
-      <h2>7. Общение вне площадки</h2>
-      <p>Пользователи общаются и платят только через {v.brand}. Договариваться о заказах вне площадки с пользователями, найденными на {v.brand}, запрещено; такие сделки лишаются защиты оплаты.</p>
-      <h2>8. Ответственность</h2>
-      <p>В пределах, допустимых законом, {v.brand} не отвечает за утрату или повреждение груза, задержки и действия пользователей. Претензии об утрате или повреждении предъявляются к страховке Водителя. {v.brand} может помогать в разборе споров и задерживать или возвращать платежи по спорным заказам.</p>
-      <h2>9. Блокировка</h2>
-      <p>Мы можем приостановить аккаунт за мошенничество, угрозу безопасности, частые отмены, истёкшую страховку или нарушение этих условий.</p>
-      <h2>10. Право</h2>
-      <p>Условия регулируются законами провинции Альберта и применимыми федеральными законами Канады.</p>
-      <h2>11. SMS-сообщения</h2>
-      <p>Указывая номер телефона и запрашивая код, вы соглашаетесь получить SMS с одноразовым кодом входа от {v.brand}. SMS о ваших заказах и аккаунте (например, готово фото доставки, не прошёл платёж, запрос водителю, отмена, истекает документ) мы отправляем, только если вы отметили «Присылать SMS о заказах» на странице входа или включили SMS о заказах в аккаунте; эта галочка никогда не стоит заранее и не обязательна для пользования сервисом. Отключить такие SMS можно в аккаунте в любой момент. Если Клиент указал вас получателем заказа, вы получите SMS, когда груз будет в пути. Рекламных SMS мы не отправляем. Частота зависит от вашей активности. Оператор может взимать плату за сообщения и трафик. Ответьте STOP, чтобы отключить SMS, и START, чтобы включить снова; HELP — помощь, или пишите на <a href={`mailto:${v.email}`}>{v.email}</a>. Если отключить SMS, коды входа приходить не будут. Операторы связи не отвечают за задержку или недоставку сообщений.</p>
-      <h2>12. Контакты</h2>
-      <p><a href={`mailto:${v.email}`}>{v.email}</a></p>
-    </>
-  ),
-  privacy: (v) => (
-    <>
-      <h1>Политика конфиденциальности</h1>
-      <Draft ru />
-      <p className="small muted">Юридически действующей будет английская версия; это перевод для удобства.</p>
-      <p>{v.brand} обрабатывает персональные данные по канадскому закону PIPEDA и применимым законам провинций.</p>
-      <h2>Что мы собираем</h2>
-      <ul>
-        <li>Все пользователи: телефон, имя, email, язык, оценки, сообщения в чатах заказов, настройки уведомлений.</li>
-        <li>Клиенты: адреса погрузки и доставки, описание и фото груза, имя и телефон получателя. Данные карты собирает и хранит Stripe; у нас — только тип карты и последние 4 цифры.</li>
-        <li>Водители: полное имя, дата рождения, адрес, данные машины, права, регистрация, страховые документы, справка о несудимости, результат проверки документа и селфи (проводит Stripe), счёт для выплат (хранится в Stripe), местоположение во время активного заказа, SIN или номер бизнеса для налоговой отчётности (в зашифрованном виде).</li>
-      </ul>
-      <h2>Зачем</h2>
-      <p>Чтобы работала площадка: проверять водителей, подбирать заказы и поездки, проводить платежи и выплаты, отправлять подтверждения и оповещения, предотвращать мошенничество, разбирать споры и выполнять требования закона, например отчитываться в CRA о доходах водителей.</p>
-      <h2>Кому передаём</h2>
-      <p>Другой стороне заказа (только то, что нужно для работы, например адреса после подтверждения) и подрядчикам, работающим от нашего имени: Stripe (платежи, выплаты, проверка личности), Twilio и VoIP.ms (SMS), почтовому сервису, облачному хостингу и хранилищу (в Канаде, где это возможно), а также CRA по требованию закона. Мы не продаём персональные данные.</p>
-      <h2>SMS-сообщения</h2>
-      <p>Номер телефона мы используем, чтобы через Twilio и VoIP.ms отправлять коды входа и, если вы согласились, сообщения о ваших заказах и аккаунте. Рекламных SMS мы не отправляем. Мы не продаём номера телефонов и согласие на SMS и не передаём их третьим лицам для их рекламы. Клиент, указавший телефон получателя, подтверждает, что получатель согласен получать SMS об этой доставке; номер используется только для неё. Ответьте STOP, чтобы отписаться, START — чтобы подписаться снова, HELP — для помощи.</p>
-      <h2>Сколько храним</h2>
-      <p>Пока аккаунт активен, а затем столько, сколько нужно для юридических, налоговых целей и разбора споров (обычно до 7 лет для платёжных и налоговых записей).</p>
-      <h2>Ваши права</h2>
-      <p>Вы можете получить и исправить свои данные, отключить письма-оповещения и уведомления в браузере в профиле, попросить удалить аккаунт. Пишите на <a href={`mailto:${v.email}`}>{v.email}</a>.</p>
-      <h2>Cookies и хранилище</h2>
-      <p>В браузере хранятся токен входа и язык. Рекламных трекеров нет.</p>
     </>
   ),
 };
@@ -396,7 +278,6 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       <ul>
         <li>Un permis de conduire valide et l’immatriculation de votre véhicule</li>
         <li>Une assurance auto personnelle ou commerciale (une assurance marchandise augmente votre limite)</li>
-        <li>Une vérification du casier judiciaire</li>
         <li>Une pièce d’identité avec photo et un selfie (vérifiés par Stripe), et un compte bancaire pour les paiements</li>
         <li>Votre NAS ou numéro d’entreprise avant le premier paiement : chaque plateforme doit déclarer les revenus des chauffeurs à l’ARC chaque année</li>
       </ul>
@@ -422,7 +303,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       </ol>
       <h2>Pour les chauffeurs</h2>
       <ol>
-        <li>Inscrivez-vous et faites-vous vérifier (permis, immatriculation, assurance, identité, casier judiciaire).</li>
+        <li>Inscrivez-vous et faites-vous vérifier (permis, immatriculation, assurance, identité).</li>
         <li>Publiez un trajet : départ, arrêts en chemin, destination et heure de départ.</li>
         <li>Nous trouvons les chargements sur votre trajet et prévenons les clients. Les nouveaux chargements vous sont envoyés en notification.</li>
       </ol>
@@ -458,7 +339,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
     <>
       <h1>Sécurité et assurance</h1>
       <h2>Qui conduit</h2>
-      <p>Chaque chauffeur passe une vérification d’identité avec photo et selfie (Stripe Identity), fournit son permis, l’immatriculation du véhicule, sa police d’assurance et une vérification du casier judiciaire. Notre équipe examine chaque document avant la première course. Une assurance expirée suspend automatiquement le compte.</p>
+      <p>Chaque chauffeur passe une vérification d’identité avec photo et selfie (Stripe Identity), fournit son permis, l’immatriculation du véhicule et sa police d’assurance. Notre équipe examine chaque document avant la première course. Une assurance expirée suspend automatiquement le compte.</p>
       <h2>Protection pendant la course</h2>
       <ul>
         <li>Les photos de l’article au ramassage et à la livraison sont conservées avec la commande.</li>
@@ -469,7 +350,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       <h2>Assurance</h2>
       <p>Les chauffeurs ont leur propre assurance : une police qui couvre les livraisons pour le niveau Basic, des assurances auto commerciale et marchandise pour le niveau Pro. {v.brand} est une plateforme et ne transporte pas de marchandises elle-même.</p>
       <h2>Ce qu’on ne peut pas envoyer</h2>
-      <p>Matières dangereuses (explosifs, liquides inflammables, bonbonnes de gaz, corrosifs), armes et munitions, objets illégaux, cannabis et alcool, médicaments sur ordonnance, argent comptant, animaux vivants, restes humains, et tout ce qu’un chauffeur n’a pas le droit de transporter.</p>
+      <p>Matières dangereuses (explosifs, liquides inflammables, bonbonnes de gaz, corrosifs), armes et munitions, objets illégaux, cannabis et alcool, médicaments sur ordonnance, argent comptant, animaux vivants, restes humains, et tout ce qu’un chauffeur n’a pas le droit de transporter. Liste complète : <Link to="/prohibited-items">Politique sur les articles interdits</Link>.</p>
       <h2>Problèmes</h2>
       <p>Utilisez « Signaler un problème » sur la page de la commande ou écrivez à <a href={`mailto:${v.email}`}>{v.email}</a>. Les paiements des commandes en litige peuvent être retenus pendant l’examen.</p>
     </>
@@ -488,6 +369,4 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       <h3>Pourquoi demandez-vous un NAS ou un NE aux chauffeurs ?</h3><p>La loi canadienne oblige les plateformes à déclarer chaque année les revenus des vendeurs à l’ARC. Sans ce numéro, nous devons retenir les paiements.</p>
     </>
   ),
-  terms: (v) => EN.terms(v),
-  privacy: (v) => EN.privacy(v),
 };

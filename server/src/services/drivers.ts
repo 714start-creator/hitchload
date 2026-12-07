@@ -1,4 +1,5 @@
 // Driver onboarding, documents, vehicles, payouts setup and admin review.
+import { DRIVER_AGREEMENT_VERSION } from '../legal.js';
 import { z } from 'zod';
 import type { Ctx } from '../ctx.js';
 import { maybeOne, one, type Queryable } from '../db/db.js';
@@ -268,11 +269,12 @@ export function quizFor(lang: string) {
   return QUIZ.map((q) => ({ id: q.id, question: q[l], options: q.options[l] }));
 }
 
-export async function submitAgreement(ctx: Ctx, userId: string, answers: Record<string, number>) {
+export async function submitAgreement(ctx: Ctx, userId: string, answers: Record<string, number>, accept?: boolean) {
+  if (accept !== true) throw bad('agreement_required', 'Accept the Driver Agreement');
   await getDriver(ctx.db, userId);
   const wrong = QUIZ.filter((q) => answers[q.id] !== q.answer).map((q) => q.id);
   if (wrong.length) throw bad('quiz_failed', 'Some answers are wrong', { wrong });
-  await ctx.db.query('UPDATE drivers SET agreement_accepted_at = coalesce(agreement_accepted_at, now()), quiz_passed_at = now() WHERE user_id = $1', [userId]);
+  await ctx.db.query('UPDATE drivers SET agreement_accepted_at = now(), agreement_version = $2, quiz_passed_at = now() WHERE user_id = $1', [userId, DRIVER_AGREEMENT_VERSION]);
   return driverOverview(ctx, userId);
 }
 
@@ -351,7 +353,7 @@ export interface Check {
   requiredToApprove: boolean;
 }
 
-export function checklist(d: DriverRow, vehicles: VehicleRow[], docs: DocRow[], today: string): Check[] {
+export function checklist(d: DriverRow, vehicles: VehicleRow[], docs: DocRow[], today: string, backgroundCheck = false): Check[] {
   const has = (kinds: DocKind[], needApproved = false) =>
     docs.some((x) => kinds.includes(x.kind) && x.status !== 'rejected' && (!needApproved || x.status === 'approved') && (!x.expires_on || x.expires_on >= today));
   const c = (key: string, done: boolean, requiredToSubmit = true, requiredToApprove = true): Check => ({ key, done, requiredToSubmit, requiredToApprove });
@@ -372,10 +374,11 @@ export function checklist(d: DriverRow, vehicles: VehicleRow[], docs: DocRow[], 
     c('delivery_insurance', docs.some((x) => AUTO_POLICY.includes(x.kind) && x.risk_ack_at && x.status !== 'rejected' && (!x.expires_on || x.expires_on >= today))),
     c('identity', d.identity_status === 'verified' || d.identity_status === 'pending', true, false),
     c('identity_verified', d.identity_status === 'verified', false, true),
-    c('background_check', has(['background_check']) || d.background_status !== 'none', true, false),
+    // criminal record check: only when BACKGROUND_CHECK=on (off for now)
+    ...(backgroundCheck ? [c('background_check', has(['background_check']) || d.background_status !== 'none', true, false)] : []),
     // the criminal record check is "clear" when its document is accepted (or a screening service reported clear)
-    c('background_clear', d.background_status === 'clear' || newest.get('background_check')?.status === 'approved', false, true),
-    c('agreement', Boolean(d.agreement_accepted_at && d.quiz_passed_at)),
+    ...(backgroundCheck ? [c('background_clear', d.background_status === 'clear' || newest.get('background_check')?.status === 'approved', false, true)] : []),
+    c('agreement', Boolean(d.agreement_version === DRIVER_AGREEMENT_VERSION && d.quiz_passed_at)),
     c('payouts', Boolean(d.stripe_account_id)),
     c('documents_approved', current.filter((x) => x.status !== 'rejected').length > 0 && current.every((x) => x.status !== 'pending'), false, true),
   ];
@@ -391,7 +394,7 @@ export async function driverOverview(ctx: Ctx, userId: string) {
     vehicles: vehicles.map(vehicleDto),
     // the driver sees a preview of what they uploaded (short-lived private link)
     documents: docs.map((x) => docDto(x, ctx.storage.url(x.file_key))),
-    checklist: checklist(d, vehicles, docs, today),
+    checklist: checklist(d, vehicles, docs, today, ctx.cfg.rules.backgroundCheck),
   };
 }
 

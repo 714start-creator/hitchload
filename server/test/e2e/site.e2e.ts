@@ -128,6 +128,7 @@ test('books the trip: order form, test card, request to the driver', async () =>
   await shipper.fill('#value', '200');
   await shipper.getByText(/Booking on Mike/).waitFor();
   await shot(shipper, 'site-3-order-form');
+  await shipper.check('#items-ok');
   await shipper.click('#submit-order');
   await shipper.getByRole('button', { name: /save a test card/ }).click();
   await shipper.getByRole('button', { name: /Send request to Mike/ }).click();
@@ -429,8 +430,12 @@ test('search engines: pre-rendered pages, French URLs, real 404, compression', a
     assert.equal(res.status, 200, path);
     assert.match(await res.text(), /<h1/, path);
   }
+  // the legal texts exist in English and French
+  for (const path of ['/terms', '/fr/terms', '/driver-agreement', '/fr/driver-agreement', '/prohibited-items', '/fr/privacy']) assert.equal((await get(path)).status, 200, path);
+  assert.match(await (await get('/fr/driver-agreement')).text(), /Entente avec les chauffeurs/);
+  assert.match(await (await get('/terms')).text(), /circumvention fee/);
   // unknown pages and French versions that do not exist are real 404s; app pages are not indexed
-  for (const path of ['/nope', '/fr/terms', '/cities/atlantis', '/fr/account', '/_pages/index.html', '/app.html']) assert.equal((await get(path)).status, 404, path);
+  for (const path of ['/nope', '/fr/sign-in', '/cities/atlantis', '/fr/account', '/_pages/index.html', '/app.html']) assert.equal((await get(path)).status, 404, path);
   res = await get('/account');
   assert.equal(res.status, 200);
   assert.equal(res.headers.get('x-robots-tag'), 'noindex');
@@ -482,7 +487,9 @@ test('forms say what is missing: sign-in and the order form', async () => {
   await p.click('#submit-order');
   const summary = p.locator('.error-summary');
   await summary.waitFor();
-  for (const label of ['Pickup', 'Drop-off', 'What are we moving']) assert.match((await summary.textContent())!, new RegExp(label));
+  for (const label of ['Pickup', 'Drop-off', 'What are we moving', 'Item check']) assert.match((await summary.textContent())!, new RegExp(label));
+  await p.locator('[data-field=items].invalid', { hasText: 'Confirm that the item is allowed' }).waitFor();
+  await p.check('#items-ok');
   await p.locator('[data-field=pickup].invalid', { hasText: 'choose a city from the list' }).waitFor();
   await p.locator('[data-field=description].invalid', { hasText: 'Say what you are sending' }).waitFor();
   // typing into a field clears its mark
@@ -493,6 +500,7 @@ test('forms say what is missing: sign-in and the order form', async () => {
   await p.fill('#load-from-date', day(3));
   await p.fill('#load-to-date', day(4));
   await p.fill('#deliver-by-date', day(1));
+  await p.check('#items-ok');
   await p.click('#submit-order');
   await p.locator('[data-field=deliverBy].invalid', { hasText: 'The deadline must be after loading starts' }).waitFor();
   await shot(p, 'site-12-order-validation');
@@ -547,4 +555,23 @@ test('signed-in pages fit a phone screen (no sideways scroll)', async () => {
 
 test('no script errors on any page', () => {
   assert.deepEqual(errors, []);
+});
+
+test('updated Terms: a signed-in user sees the notice and accepts the new version', async () => {
+  const vera = await signIn(app, '7805550466');
+  await vera.api.patch('/v1/me', { name: 'Vera Update', email: 'vera.u@example.com', acceptTerms: true, lang: 'en' });
+  await app.ctx.db.query(`UPDATE users SET terms_version = '2025-01-01' WHERE id = $1`, [vera.user.id]);
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await ctx.route(/unpkg\.com|fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await ctx.addInitScript((t: string) => { try { localStorage.setItem('hl.token', t); localStorage.setItem('hl.lang', 'en'); } catch { /* */ } }, vera.token);
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errors.push(String(e)));
+  await p.goto(`${app.url}/account`);
+  await p.locator('#terms-update').getByText('We have updated our Terms of Service').waitFor();
+  assert.equal(await p.locator('#terms-update-accept').isDisabled(), true, 'needs the box ticked');
+  await p.check('#terms-update-check');
+  await p.click('#terms-update-accept');
+  await p.locator('#terms-update').waitFor({ state: 'detached' });
+  assert.equal((await vera.api.get('/v1/me')).termsAccepted, true);
+  await ctx.close();
 });

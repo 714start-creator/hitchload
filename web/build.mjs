@@ -21,6 +21,7 @@ await mkdir('dist', { recursive: true });
 // ---------------------------------------------------------------- browser JS
 const r = await build({
   entryPoints: { app: 'src/main.tsx' },
+  loader: { '.md': 'text' },
   bundle: true,
   minify: true,
   splitting: true,
@@ -76,6 +77,7 @@ await cp('src/public', 'dist', { recursive: true });
 // ---------------------------------------------------------------- pre-rendered pages
 await build({
   entryPoints: ['src/ssr.tsx'],
+  loader: { '.md': 'text' },
   bundle: true,
   platform: 'node',
   format: 'esm',

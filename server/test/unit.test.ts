@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { test } from 'node:test';
 import { loadConfig } from '../src/config.js';
-import { filterContacts } from '../src/lib/contactFilter.js';
+import { filterContacts, numberFragment } from '../src/lib/contactFilter.js';
 import { decrypt, encrypt, signToken, verifyToken } from '../src/lib/crypto.js';
 import { haversineKm, matchRoute, roadKm, sameCity } from '../src/lib/geo.js';
 import { inQuietHours, normalizePhone } from '../src/lib/phone.js';
@@ -10,7 +10,7 @@ import { breakdown, cancelSplit, cargoLimitCents, insuranceCents, suggestPriceCe
 import { inlineParams } from '../src/db/psql.js';
 import { createStripePayments, stripeForm, verifyStripeSignature } from '../src/providers/payments.js';
 import { presignGet } from '../src/providers/storage.js';
-import { maxSizeFor, validSin } from '../src/services/drivers.js';
+import { checklist, maxSizeFor, validSin } from '../src/services/drivers.js';
 import { sizeFits } from '../src/services/trips.js';
 import { CITIES, findCity } from '../src/data/cities.js';
 
@@ -76,11 +76,43 @@ test('chat filter hides phones, emails, links and messengers but keeps normal te
     assert.ok(r.hidden, s);
     assert.match(r.text, /\[contact hidden\]/, s);
   }
-  for (const s of ['Буду в 14:30, третий подъезд', 'The sofa is 2.1 m long, 45 kg', 'Order #1024 is ready', 'Код от домофона 245']) {
+  // however the number is typed: words, mixed, letter O, keycaps, full-width, odd separators
+  for (const s of [
+    'call me seven eight zero five five five one two three four',
+    'мой номер семь восемь ноль пять пять пять один два три четыре',
+    'mon numéro sept huit zéro cinq cinq cinq un deux trois quatre',
+    'номер сім вісім нуль пʼять пʼять пʼять один два три чотири',
+    '780 five five five 12 34',
+    '78O-555-I234'.replace('I', '1'),
+    '7️⃣8️⃣0️⃣5️⃣5️⃣5️⃣1️⃣2️⃣3️⃣4️⃣',
+    '７８０５５５１２３４',
+    '7_8_0_5_5_5_1_2_3_4',
+    '780/555/1234',
+    'write me john.smith gmail',
+    'есть в signal?',
+  ]) {
+    const r = filterContacts(s);
+    assert.ok(r.hidden, s);
+  }
+  for (const s of ['Буду в 14:30, третий подъезд', 'The sofa is 2.1 m long, 45 kg', 'Order #1024 is ready', 'Код от домофона 245', 'Pickup 2026-12-08 between 10:00-12:00', 'One or two boxes, maybe three', 'Une table et deux chaises']) {
     const r = filterContacts(s);
     assert.equal(r.hidden, false, s);
     assert.equal(r.text, s);
   }
+});
+
+test('a number split into short messages is recognised piece by piece', () => {
+  assert.equal(numberFragment('780'), '780');
+  assert.equal(numberFragment('five five five'), '555');
+  assert.equal(numberFragment('12-34'), '1234');
+  assert.equal(numberFragment('see you at 5'), null);
+  assert.equal(numberFragment('Unit 305'), null);
+});
+
+test('the criminal record check is left out of the driver checklist unless BACKGROUND_CHECK=on', () => {
+  const d = { legal_name: null, background_status: 'none', identity_status: 'none' } as never;
+  assert.equal(checklist(d, [], [], '2026-12-07').some((c) => c.key.startsWith('background')), false);
+  assert.deepEqual(checklist(d, [], [], '2026-12-07', true).filter((c) => c.key.startsWith('background')).map((c) => c.key), ['background_check', 'background_clear']);
 });
 
 test('JWT and AES-GCM', () => {

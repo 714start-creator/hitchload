@@ -2,9 +2,11 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link, match, navigate, useApp, useLocation } from './lib/app';
 import { LangSelect } from './lib/ui';
+import { api } from './lib/api';
 import { registerSW, resyncPush } from './lib/push';
 import { Home, } from './pages/Home';
 import { Info } from './pages/Info';
+import { Legal } from './pages/Legal';
 import { Loads } from './pages/Loads';
 import { Send } from './pages/Send';
 import { Contact, CONTACT_LABEL } from './pages/Contact';
@@ -45,8 +47,10 @@ const ROUTES: Route[] = [
   ['/pricing', () => <Info page="pricing" />],
   ['/safety', () => <Info page="safety" />],
   ['/faq', () => <Info page="faq" />],
-  ['/terms', () => <Info page="terms" />],
-  ['/privacy', () => <Info page="privacy" />],
+  ['/terms', () => <Legal doc="terms" />],
+  ['/privacy', () => <Legal doc="privacy" />],
+  ['/driver-agreement', () => <Legal doc="driver-agreement" />],
+  ['/prohibited-items', () => <Legal doc="prohibited-items" />],
   ['/sign-in', () => <SignIn />],
   ['/account', () => <Account />],
   ['/notifications', () => <Notifications />],
@@ -133,11 +137,42 @@ function Footer() {
           <Link to="/drive">{t('navDrive')}</Link>
           <Link to="/terms">{t('termsPage')}</Link>
           <Link to="/privacy">{t('privacyPage')}</Link>
+          <Link to="/driver-agreement">{lang === 'fr' ? 'Entente avec les chauffeurs' : 'Driver Agreement'}</Link>
+          <Link to="/prohibited-items">{lang === 'fr' ? 'Articles interdits' : 'Prohibited items'}</Link>
           {site?.supportEmail ? <a href={`mailto:${site.supportEmail}`}>{t('contact')}: {site.supportEmail}</a> : null}
         </nav>
       </div>
       <p className="small muted copy" id="operator">© {new Date().getFullYear()} {brand} · operated by Hitchload Services (Artur Udovichenko, sole proprietor), Edmonton, Alberta, Canada</p>
     </footer>
+  );
+}
+
+/** Signed-in users who accepted an older version of the Terms accept the current one before going on. */
+function TermsUpdate({ path }: { path: string }) {
+  const { t, me, refreshMe } = useApp();
+  const [ok, setOk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  if (!me || !me.name || !me.email || me.termsAccepted || ['/terms', '/privacy', '/sign-in', '/driver-agreement', '/prohibited-items'].includes(path)) return null;
+  return (
+    <div className="page narrow-page" id="terms-update">
+      <div className="card hl stack">
+        <p>{t('termsUpdated')}</p>
+        <label className="check">
+          <input id="terms-update-check" type="checkbox" checked={ok} onChange={(e) => setOk(e.target.checked)} />
+          <span>{t('acceptTerms', { terms: '\u0000', privacy: '\u0001' }).split(/(\u0000|\u0001)/).map((part, i) =>
+            part === '\u0000' ? <Link key={i} to="/terms">{t('termsLink')}</Link> : part === '\u0001' ? <Link key={i} to="/privacy">{t('privacyLink')}</Link> : <span key={i}>{part}</span>)}</span>
+        </label>
+        <div><button className="btn primary" id="terms-update-accept" disabled={!ok || busy} onClick={async () => {
+          setBusy(true);
+          try {
+            await api.updateMe({ acceptTerms: true });
+            await refreshMe();
+          } finally {
+            setBusy(false);
+          }
+        }}>{t('acceptContinue')}</button></div>
+      </div>
+    </div>
   );
 }
 
@@ -177,6 +212,7 @@ export function App() {
   return (
     <>
       <Header />
+      <TermsUpdate path={path} />
       <main className={path === '/' ? 'main home' : 'main'}><Suspense fallback={<div className="center-page" />}>{page ?? <NotFound />}</Suspense></main>
       <Footer />
     </>

@@ -1,6 +1,7 @@
 // Demo data for a development database: an admin, two approved drivers and
 // published trips around Alberta, so the app has something to show.
 // Run: npm run seed   (never against production)
+import { DRIVER_AGREEMENT_VERSION, TERMS_VERSION } from '../legal.js';
 import { loadConfig } from '../config.js';
 import { encrypt } from '../lib/crypto.js';
 import { findCity } from '../data/cities.js';
@@ -13,7 +14,7 @@ const db = await createDb(cfg.databaseUrl);
 await migrate(db);
 
 const admin = cfg.adminPhones[0] ?? '+17800000001';
-await db.query(`INSERT INTO users(phone, name, email, is_admin, terms_accepted_at) VALUES ($1, 'Admin', 'admin@example.com', true, now()) ON CONFLICT (phone) DO UPDATE SET is_admin = true`, [admin]);
+await db.query(`INSERT INTO users(phone, name, email, is_admin, terms_accepted_at, terms_version) VALUES ($1, 'Admin', 'admin@example.com', true, now(), '${TERMS_VERSION}') ON CONFLICT (phone) DO UPDATE SET is_admin = true`, [admin]);
 
 const drivers = [
   { phone: '+17805550200', name: 'Mike Romanenko', tier: 'pro', vehicle: ['pickup', 'Ram', '1500', true], limit: 2_500_000 },
@@ -22,16 +23,16 @@ const drivers = [
 
 for (const d of drivers) {
   const [u] = await db.query<{ id: string }>(
-    `INSERT INTO users(phone, name, email, terms_accepted_at, rating_sum, rating_count) VALUES ($1, $2, $3, now(), 49, 10)
+    `INSERT INTO users(phone, name, email, terms_accepted_at, terms_version, rating_sum, rating_count) VALUES ($1, $2, $3, now(), '${TERMS_VERSION}', 49, 10)
      ON CONFLICT (phone) DO UPDATE SET name = EXCLUDED.name RETURNING id`,
     [d.phone, d.name, d.name.split(' ')[0]!.toLowerCase() + '@example.com'],
   );
   const id = u!.id;
   await db.query(
     `INSERT INTO drivers(user_id, status, tier, legal_name, address, date_of_birth, home_city, home_lat, home_lng, radius_km, tax_id_type, tax_id_enc, tax_id_last3,
-       payouts_enabled, stripe_account_id, identity_status, background_status, agreement_accepted_at, quiz_passed_at, cargo_limit_cents, approved_at, submitted_at)
+       payouts_enabled, stripe_account_id, identity_status, background_status, agreement_accepted_at, agreement_version, quiz_passed_at, cargo_limit_cents, approved_at, submitted_at)
      VALUES ($1, 'approved', $2, $3, '10220 104 Ave NW, Edmonton AB', '1988-04-12', 'Edmonton', 53.5461, -113.4938, 60, 'sin', $4, '286',
-       true, $5, 'verified', 'clear', now(), now(), $6, now(), now())
+       true, $5, 'verified', 'clear', now(), '${DRIVER_AGREEMENT_VERSION}', now(), $6, now(), now())
      ON CONFLICT (user_id) DO NOTHING`,
     [id, d.tier, d.name, encrypt('046454286', cfg.dataKey), `acct_demo_${id.slice(0, 8)}`, d.limit],
   );

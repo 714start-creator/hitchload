@@ -1,5 +1,6 @@
 // Orders: quote, create, price negotiation, confirmation (card charged),
 // pickup → transit → delivery by PIN, cancellations and driver drop-outs.
+import { DRIVER_AGREEMENT_VERSION, TERMS_VERSION } from '../legal.js';
 import { z } from 'zod';
 import type { Ctx } from '../ctx.js';
 import { isPgCode, maybeOne, one, PgCode, type Queryable } from '../db/db.js';
@@ -111,7 +112,7 @@ const windowText = (o: OrderRow) => windowInZone(o.window_start, o.window_end, p
 export async function createOrder(ctx: Ctx, clientId: string, p: z.infer<typeof createOrderSchema>) {
   p = { ...p, insured: p.insured && ctx.cfg.rules.cargoInsurance };
   const u = await one<UserRow>(ctx.db, 'SELECT * FROM users WHERE id = $1', [clientId]);
-  if (!u.name || !u.email || !u.terms_accepted_at) throw bad('profile_incomplete', 'Add your name and email and accept the terms first');
+  if (!u.name || !u.email || u.terms_version !== TERMS_VERSION) throw bad('profile_incomplete', 'Add your name and email and accept the terms first');
   if (!u.payment_method_id || !u.stripe_customer_id) throw paymentRequired('card_required', 'Add a card first');
   const now = ctx.now();
   const ws = new Date(p.windowStart);
@@ -256,6 +257,7 @@ async function requireEligible(ctx: Ctx, q: Queryable, o: OrderRow, driverId: st
   const dc = await loadDriverContext(q, driverId);
   if (!dc) throw forbidden('Register as a driver first');
   if (dc.driver.status !== 'approved') throw forbidden('Your driver account is not active');
+  if (dc.driver.agreement_version !== DRIVER_AGREEMENT_VERSION) throw conflict('agreement_update', 'Accept the updated Driver Agreement in your driver setup first');
   const e = evaluate(ctx, o, dc);
   if (!e.visible) throw notFound('Order not found');
   if (!e.canTake) {

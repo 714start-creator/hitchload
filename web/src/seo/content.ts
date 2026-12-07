@@ -18,8 +18,8 @@ export interface ServicePage {
 
 // facts shared by several pages (true for every order on the platform)
 const VERIFIED: L = {
-  en: 'Every driver passes an ID and selfie check, uploads a licence, registration and insurance, and a criminal record check before the first job.',
-  fr: 'Chaque chauffeur passe une vérification d’identité avec selfie, fournit permis, immatriculation et assurance, ainsi qu’une vérification du casier judiciaire avant sa première course.',
+  en: 'Every driver passes an ID and selfie check, uploads a licence, registration and insurance before the first job.',
+  fr: 'Chaque chauffeur passe une vérification d’identité avec selfie, fournit permis, immatriculation et assurance avant sa première course.',
 };
 const PIN: L = {
   en: 'The driver photographs the item at pickup and again at the drop-off. You check the delivery photo, and only then give the driver the PIN that closes the order.',

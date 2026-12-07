@@ -70,7 +70,8 @@ function SetupPage() {
   }
   if (!data) return loading ? <Loading /> : <ErrorBox error={error} onRetry={reload} />;
 
-  const ck = (k: string) => data.checklist.some((c) => c.key === k && c.done);
+  // a step the server does not list (e.g. the criminal record check while it is off) counts as done
+  const ck = (k: string) => data.checklist.some((c) => c.key === k && c.done) || !data.checklist.some((c) => c.key === k);
   const d = data.driver;
   const editable = d.status === 'draft' || d.status === 'rejected';
   const required = data.checklist.filter((c) => c.requiredToSubmit);
@@ -282,12 +283,14 @@ function VehicleForm({ data, act }: { data: DriverOverview; act: Act }) {
 function Documents({ data, act, flagged }: { data: DriverOverview; act: Act; flagged: (k: string) => boolean }) {
   const { t } = useApp();
   const has = (k: string) => data.documents.some((d) => d.kind === k && d.status !== 'rejected');
+  // the criminal record check shows only when the server asks for it
+  const bgOn = data.checklist.some((c) => c.key === 'background_check');
   const simple: { kind: string; label: string; ck: string }[] = [
     { kind: 'license_front', label: t('dk_license_front'), ck: 'license' },
     { kind: 'license_back', label: t('dk_license_back'), ck: 'license' },
     { kind: 'registration', label: t('dk_registration'), ck: 'registration' },
     { kind: 'background_check', label: t('dk_background_check'), ck: 'background_check' },
-  ];
+  ].filter((x) => x.kind !== 'background_check' || bgOn);
   const photos: { kind: 'vehicle_side' | 'vehicle_rear'; label: string; how: string }[] = [
     { kind: 'vehicle_side', label: t('dk_vehicle_side'), how: t('vehicleSideHow') },
     { kind: 'vehicle_rear', label: t('dk_vehicle_rear'), how: t('vehicleRearHow') },
@@ -496,7 +499,9 @@ function Quiz({ act }: { act: Act }) {
           {f.errors[`q_${q.id}`] ? <span className="small err field-error">{f.errors[`q_${q.id}`]}</span> : null}
         </fieldset>
       ))}
-      <Check id="agree-rules" name="agree" error={f.errors.agree} checked={agree} onChange={(v) => { setAgree(v); f.clear('agree'); }}>{t('agreeRules')}</Check>
+      <Check id="agree-rules" name="agree" error={f.errors.agree} checked={agree} onChange={(v) => { setAgree(v); f.clear('agree'); }}>
+        {t('agreeDriver', { agreement: '\u0000' }).split('\u0000').map((part, i) => <span key={i}>{i ? <a href="/driver-agreement" target="_blank" rel="noopener">{t('driverAgreementLink')}</a> : null}{part}</span>)}
+      </Check>
       <ErrorSummary errors={f.errors} labels={labels} />
       <Button kind="primary" id="submit-quiz" onClick={() => {
         const errs: Errors = { agree: !agree ? t('errAgree') : '' };

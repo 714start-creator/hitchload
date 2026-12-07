@@ -47,7 +47,7 @@ test('a driver applies (API)', async () => {
   await s.api.post('/v1/driver/identity');
   await s.api.post('/v1/driver/payouts');
   const quiz = await s.api.get('/v1/driver/quiz');
-  await s.api.post('/v1/driver/agreement', { answers: Object.fromEntries(quiz.map((q: { id: string }) => [q.id, 0])) });
+  await s.api.post('/v1/driver/agreement', { answers: Object.fromEntries(quiz.map((q: { id: string }) => [q.id, 0])), acceptAgreement: true });
   await s.api.post('/v1/driver/submit');
   const me = await s.api.get('/v1/me');
   driverId = me.id;

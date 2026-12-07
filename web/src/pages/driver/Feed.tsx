@@ -20,7 +20,14 @@ function Home() {
       </div>
     );
   }
-  return <Feed />;
+  return (
+    <>
+      {!me.driver.agreementAccepted ? (
+        <div className="page narrow-page" id="agreement-update"><Notice tone="bad">{t('agreementUpdated')} <Link to="/driver/setup#sec-agreement">{t('reviewAgreement')}</Link></Notice></div>
+      ) : null}
+      <Feed />
+    </>
+  );
 }
 
 function DriverNav() {

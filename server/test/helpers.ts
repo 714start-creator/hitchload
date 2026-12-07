@@ -47,6 +47,7 @@ export async function startTestApp(name: string, opts: { realtime?: boolean } = 
   process.env.NODE_ENV = 'test';
   process.env.ADMIN_PHONES = ADMIN_PHONE;
   process.env.CARGO_INSURANCE ??= 'on';
+  process.env.BACKGROUND_CHECK ??= 'on'; // the record-check flow keeps its tests; production has it off
   const cfg = loadConfig();
   const conn = createPsqlDb(dbUrl);
   await migrate(conn, () => undefined);
@@ -172,7 +173,7 @@ export async function onboardDriver(app: TestApp, phone: string, o: { name: stri
   await s.api.post('/v1/driver/identity');
   await s.api.post('/v1/driver/payouts');
   const quiz = await s.api.get('/v1/driver/quiz');
-  await s.api.post('/v1/driver/agreement', { answers: Object.fromEntries(quiz.map((q: { id: string }) => [q.id, 0])) });
+  await s.api.post('/v1/driver/agreement', { answers: Object.fromEntries(quiz.map((q: { id: string }) => [q.id, 0])), acceptAgreement: true });
   await s.api.post('/v1/driver/submit');
   const me = await s.api.get('/v1/me');
   const sessionId = [...app.payments.identity.entries()].find(([, u]) => u === me.id)![0];

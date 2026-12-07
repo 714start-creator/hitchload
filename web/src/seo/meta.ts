@@ -84,7 +84,7 @@ const STATIC: Record<string, Def> = {
   },
   '/safety': {
     title: { en: 'Safety, Insurance and Driver Checks | Hitchload', fr: 'Sécurité, assurance et vérification des chauffeurs | Hitchload' },
-    desc: { en: 'ID and criminal record checks for every driver, photos at pickup and delivery, PIN handover and driver insurance. What cannot be sent.', fr: 'Vérification d’identité et du casier judiciaire pour chaque chauffeur, photos au ramassage et à la livraison, remise avec NIP et assurance des chauffeurs.' },
+    desc: { en: 'ID checks for every driver, photos at pickup and delivery, PIN handover and driver insurance. What cannot be sent.', fr: 'Vérification d’identité de chaque chauffeur, photos au ramassage et à la livraison, remise avec NIP et assurance des chauffeurs.' },
     fr: true,
   },
   '/faq': {
@@ -99,13 +99,23 @@ const STATIC: Record<string, Def> = {
   },
   '/terms': {
     title: { en: 'Terms of Service | Hitchload', fr: 'Conditions d’utilisation | Hitchload' },
-    desc: { en: 'The terms for using the Hitchload delivery marketplace.', fr: 'Les conditions d’utilisation de la plateforme Hitchload.' },
-    fr: false,
+    desc: { en: 'The terms for using the Hitchload delivery marketplace: orders, fees, cancellations, items, disputes and liability.', fr: 'Les conditions d’utilisation de Hitchload : commandes, frais, annulations, articles, différends et responsabilité.' },
+    fr: true,
   },
   '/privacy': {
     title: { en: 'Privacy Policy | Hitchload', fr: 'Politique de confidentialité | Hitchload' },
-    desc: { en: 'What personal information Hitchload collects, why, and your choices.', fr: 'Quels renseignements personnels Hitchload recueille, pourquoi, et vos choix.' },
-    fr: false,
+    desc: { en: 'What personal information Hitchload collects, why, who it is shared with, how long it is kept and your rights.', fr: 'Quels renseignements personnels Hitchload recueille, pourquoi, avec qui ils sont communiqués, combien de temps ils sont conservés et vos droits.' },
+    fr: true,
+  },
+  '/driver-agreement': {
+    title: { en: 'Driver Agreement | Hitchload', fr: 'Entente avec les chauffeurs | Hitchload' },
+    desc: { en: 'The agreement between Hitchload and independent drivers: requirements, insurance, payment, taxes and conduct.', fr: 'L’entente entre Hitchload et les chauffeurs indépendants : exigences, assurance, paiement, impôts et conduite.' },
+    fr: true,
+  },
+  '/prohibited-items': {
+    title: { en: 'Prohibited Items | Hitchload', fr: 'Articles interdits | Hitchload' },
+    desc: { en: 'Items that cannot be sent or carried through Hitchload: dangerous goods, weapons, illegal goods, valuables, animals and more.', fr: 'Articles qui ne peuvent pas être expédiés ni transportés par Hitchload : marchandises dangereuses, armes, biens illégaux, objets de valeur, animaux et plus.' },
+    fr: true,
   },
   '/cities': {
     title: { en: 'Delivery by City: Alberta, BC, Ontario, Quebec & More | Hitchload', fr: 'Livraison par ville : Alberta, C.-B., Ontario, Québec | Hitchload' },

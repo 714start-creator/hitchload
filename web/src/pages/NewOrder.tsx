@@ -6,7 +6,7 @@ import { CardForm } from '../lib/card';
 import { ErrorSummary, isPhone, useFormErrors, type Errors } from '../lib/form';
 import { dollarsToCents, locale, maskPhone, money, type PlaceValue } from '../lib/format';
 import type { Quote, Size } from '../lib/types';
-import { Button, Card, DateTimeInput, ErrorBox, FeeBox, Field, Notice, PageHead, PhotoUpload, PlaceInput, SizePicker, TripCard, isoDay, localToIso } from '../lib/ui';
+import { Button, Card, Check, DateTimeInput, ErrorBox, FeeBox, Field, Notice, PageHead, PhotoUpload, PlaceInput, SizePicker, TripCard, isoDay, localToIso } from '../lib/ui';
 
 interface Draft {
   pickup: PlaceValue | null;
@@ -114,7 +114,10 @@ export function NewOrder() {
 
   const fromCity = query.get('from') ?? '';
   const toCity = query.get('to') ?? '';
+  // the sender confirms the item is not on the Prohibited Items list (not remembered between orders)
+  const [itemsOk, setItemsOk] = useState(false);
   const labels: Record<string, string> = {
+    items: t('itemsOkShort'),
     pickup: t('pickup'), dropoff: t('dropoff'), description: t('what'), value: t('value'), loadFrom: t('loadStart'), loadTo: t('loadEnd'), deliverFrom: t('deliverFrom'), deliverBy: t('deliverBy'),
     recipientPhone: t('recipientPhone'), price: t('yourPrice').replace(/, \$$/, ''),
   };
@@ -132,6 +135,7 @@ export function NewOrder() {
       deliverBy: d.deliverFrom && !deliveryEnd ? t('errDeliverByNeeded') : '',
       recipientPhone: d.recipientPhone && !isPhone(d.recipientPhone) ? t('errPhone') : '',
       price: !trip && priceCents < 500 ? t('errPrice') : '',
+      items: !itemsOk ? t('errItemsOk') : '',
     };
     if (windowStart && windowEnd) {
       const s = new Date(windowStart).getTime();
@@ -275,6 +279,9 @@ export function NewOrder() {
               </div>
             ) : (
               <>
+                <Check id="items-ok" name="items" error={f.errors.items} checked={itemsOk} onChange={(v) => { setItemsOk(v); f.clear('items'); }}>
+                  {t('itemsOk', { list: '\u0000' }).split('\u0000').map((part, i) => <span key={i}>{i ? <a href="/prohibited-items" target="_blank" rel="noopener">{t('prohibitedLink')}</a> : null}{part}</span>)}
+                </Check>
                 <ErrorSummary errors={f.errors} labels={labels} />
                 <Button kind="primary" id="submit-order" onClick={submit}>
                   {trip ? t('submitTripOrder', { driver: trip.driver.name ?? '' }) : me ? t('submitOrder') : `${t('signIn')} · ${t('submitOrder')}`}

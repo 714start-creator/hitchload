@@ -1,3 +1,4 @@
+import { TERMS_VERSION } from '../legal.js';
 import { createHmac, randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import type { Ctx } from '../ctx.js';
@@ -68,12 +69,13 @@ export async function updateProfile(ctx: Ctx, userId: string, p: z.infer<typeof 
   const emailChanged = email !== undefined && email !== before.email;
   await ctx.db.query(
     `UPDATE users SET name = coalesce($2, name), email = coalesce($3, email), lang = coalesce($4, lang),
-       terms_accepted_at = CASE WHEN $5 THEN coalesce(terms_accepted_at, now()) ELSE terms_accepted_at END,
+       terms_accepted_at = CASE WHEN $5 THEN now() ELSE terms_accepted_at END,
+       terms_version = CASE WHEN $5 THEN $9 ELSE terms_version END,
        email_alerts = coalesce($6, email_alerts),
        sms_opt_in = coalesce($8, sms_opt_in),
        email_verified_at = CASE WHEN $7 THEN NULL ELSE email_verified_at END
      WHERE id = $1`,
-    [userId, p.name ?? null, email ?? null, p.lang ?? null, p.acceptTerms === true, p.emailAlerts ?? null, emailChanged, p.smsOptIn ?? null],
+    [userId, p.name ?? null, email ?? null, p.lang ?? null, p.acceptTerms === true, p.emailAlerts ?? null, emailChanged, p.smsOptIn ?? null, TERMS_VERSION],
   );
   if (emailChanged) await sendEmailVerification(ctx, userId).catch((e) => ctx.log('verification email failed', e));
   return getMe(ctx, userId);

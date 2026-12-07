@@ -37,6 +37,7 @@ export function buildRouter(ctx: Ctx): Router {
     rules: {
       clientFeeRate: ctx.cfg.rules.clientFeeRate,
       clientFeeMinCents: ctx.cfg.rules.clientFeeMinCents,
+      backgroundCheck: ctx.cfg.rules.backgroundCheck,
       driverFeeRate: ctx.cfg.rules.driverFeeRate,
       cargoInsurance: ctx.cfg.rules.cargoInsurance,
       insuranceRate: ctx.cfg.rules.insuranceRate,
@@ -200,7 +201,10 @@ export function buildRouter(ctx: Ctx): Router {
   r.post('/v1/driver/documents', async (req) => drivers.addDocument(ctx, uid(req), parse(drivers.documentSchema, req.body)));
   r.post('/v1/driver/tax', async (req) => drivers.saveTaxInfo(ctx, uid(req), parse(drivers.taxSchema, req.body)));
   r.get('/v1/driver/quiz', async (req) => drivers.quizFor(req.user!.lang));
-  r.post('/v1/driver/agreement', async (req) => drivers.submitAgreement(ctx, uid(req), parse(z.object({ answers: z.record(z.string(), z.number().int()) }), req.body).answers));
+  r.post('/v1/driver/agreement', async (req) => {
+    const p = parse(z.object({ answers: z.record(z.string(), z.number().int()), acceptAgreement: z.boolean().optional() }), req.body);
+    return drivers.submitAgreement(ctx, uid(req), p.answers, p.acceptAgreement);
+  });
   // with the payment stand-in (development / demo) the Stripe pages are simulated by /v1/dev/stripe-return
   const devStripe = !ctx.cfg.prod && ctx.payments.kind === 'fake';
   r.post('/v1/driver/identity', async (req) => {

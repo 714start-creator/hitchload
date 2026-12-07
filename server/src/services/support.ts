@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import type { Ctx } from '../ctx.js';
 import { isPgCode, maybeOne, one, PgCode } from '../db/db.js';
-import { filterContacts } from '../lib/contactFilter.js';
+import { filterContacts, numberFragment } from '../lib/contactFilter.js';
 import { bad, conflict, notFound } from '../lib/errors.js';
 import { fmtCad } from '../lib/pricing.js';
 import type { OrderRow } from './dto.js';
@@ -38,7 +38,22 @@ export async function sendMessage(ctx: Ctx, userId: string, orderId: string, bod
   const text = body.trim();
   if (!text) throw bad('empty_message');
   if (text.length > 1000) throw bad('message_too_long', 'Messages can be up to 1000 characters');
-  const f = filterContacts(text);
+  let f = filterContacts(text);
+  // a number sent in pieces ("780" / "555" / "1234"): this sender's recent number-only messages add up to a phone number
+  const piece = numberFragment(text);
+  if (piece && !f.hidden) {
+    const recent = await ctx.db.query<{ body: string }>(
+      `SELECT body FROM messages WHERE order_id = $1 AND sender_id = $2 AND created_at > now() - interval '30 minutes' ORDER BY id DESC LIMIT 4`,
+      [orderId, userId],
+    );
+    let digits = piece;
+    for (const r of recent) {
+      const d = numberFragment(r.body);
+      if (!d) break;
+      digits = d + digits;
+    }
+    if (digits.length >= 7) f = { text: '[contact hidden]', hidden: true };
+  }
   const m = await one<{ id: number; created_at: string }>(ctx.db, 'INSERT INTO messages(order_id, sender_id, body, had_contact) VALUES ($1, $2, $3, $4) RETURNING id, created_at', [orderId, userId, f.text, f.hidden]);
   const other = role === 'client' ? o.driver_id : o.client_id;
   ctx.hub.publish(userId, 'message', { id: m.id, orderId, from: 'me', body: f.text, contactHidden: f.hidden, createdAt: m.created_at });
