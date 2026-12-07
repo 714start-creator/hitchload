@@ -264,6 +264,17 @@ test('email confirmation link from the account page', async () => {
   await shot(shipper, 'site-8-account');
 });
 
+test('email link opened in a browser without a session: the sign-in page says the email is confirmed', async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 800 } });
+  await ctx.route(/unpkg\.com|fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errors.push(String(e)));
+  await p.goto(app.url + '/account?email=verified');
+  await p.waitForURL(/\/sign-in/);
+  await p.locator('.notice', { hasText: 'Email confirmed' }).waitFor();
+  await ctx.close();
+});
+
 test('a new driver completes the application on the website', async () => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await ctx.route(/unpkg\.com|fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());

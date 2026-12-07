@@ -4,7 +4,7 @@ import { Link, navigate, useApp, useLocation } from '../lib/app';
 import { maskPhone } from '../lib/format';
 import type { Me } from '../lib/types';
 import { ErrorSummary, isEmail, isPhone, useFormErrors } from '../lib/form';
-import { Button, Card, Check, ErrorBox, Field } from '../lib/ui';
+import { Button, Card, Check, ErrorBox, Field, Notice } from '../lib/ui';
 
 const safeNext = (n: string | null) => (n && n.startsWith('/') && !n.startsWith('//') ? n : '/send');
 
@@ -12,6 +12,8 @@ export function SignIn() {
   const { t, me, signedIn, ready } = useApp();
   const { query } = useLocation();
   const next = safeNext(query.get('next'));
+  // the email link verifies on the server, then lands here when this browser has no session (e.g. Gmail's in-app browser)
+  const emailFlag = new URLSearchParams(next.split('?')[1] ?? '').get('email');
   const [phone, setPhone] = useState('');
   const [sent, setSent] = useState<{ phone: string; devCode?: string } | null>(null);
   const [code, setCode] = useState('');
@@ -29,6 +31,7 @@ export function SignIn() {
     <div className="narrow">
       <Card>
         <h1 className="h2">{t('signInTitle')}</h1>
+        {emailFlag === 'verified' ? <Notice tone="go">{t('emailVerifiedOk')}</Notice> : emailFlag === 'expired' || emailFlag === 'invalid' ? <Notice tone="bad">{t('emailLinkExpired')}</Notice> : null}
         <p className="muted">{t('signInText')}</p>
         {!sent ? (
           <form className="stack" noValidate onSubmit={async (e) => {
