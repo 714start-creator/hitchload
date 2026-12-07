@@ -1,6 +1,6 @@
 # Conditions d'utilisation
 
-**Version 2026-12-07 · En vigueur le 7 décembre 2026**
+**Version 2026-12-07.2 · En vigueur le 7 décembre 2026**
 
 Les présentes conditions d'utilisation (les « Conditions ») constituent une entente contraignante entre vous et Artur Udovichenko, entrepreneur individuel exerçant ses activités en Alberta (Canada) sous le nom Hitchload Services (« Hitchload », « nous »). Elles régissent votre utilisation du site hitchload.ca, de nos applications et des services connexes (ensemble, la « Plateforme »). En créant un compte, en cochant la case d'acceptation des présentes Conditions ou en utilisant la Plateforme, vous acceptez les présentes Conditions, la [Politique de confidentialité](/privacy) et la [Politique sur les articles interdits](/prohibited-items). Si vous ne les acceptez pas, n'utilisez pas la Plateforme.
 
@@ -76,7 +76,7 @@ Les Chauffeurs sont également liés par l'[Entente avec les chauffeurs](/driver
 
 6.1 Le Client doit :
 
-- décrire l'article avec exactitude, y compris son poids, sa taille et toute caractéristique fragile, dangereuse ou exigeant une manutention particulière;
+- décrire l'article avec exactitude, y compris son poids, sa taille et toute caractéristique fragile, dangereuse ou exigeant une manutention particulière, ainsi que les conditions d'accès au ramassage et à la livraison (escaliers, ascenseur, stationnement, longue distance de transport à pied);
 - déclarer honnêtement la valeur de l'article;
 - emballer et préparer l'article de façon à ce qu'il puisse être transporté en toute sécurité;
 - avoir le droit d'expédier l'article et de le remettre au Chauffeur;
@@ -114,6 +114,10 @@ Les livraisons convenues hors Plateforme ne sont pas visées par les présentes 
 8.2 Vous demeurez propriétaire des photos et des textes que vous téléversez. Vous accordez à Hitchload une licence non exclusive et libre de redevances pour les utiliser afin d'exploiter la Plateforme, de régler les différends, de prévenir la fraude et de respecter la loi.
 
 8.3 Il vous est interdit : d'enfreindre la loi; de harceler, menacer ou discriminer quiconque; de fournir de faux renseignements; de nuire à la sécurité ou au fonctionnement de la Plateforme; de l'extraire, de la copier ou d'y accéder par des moyens automatisés; de l'utiliser pour envoyer des pourriels; ou d'aider quiconque à faire ces choses.
+
+8.4 **Notre propriété intellectuelle.** La Plateforme, son logiciel, sa conception, ses textes, ses logos et le nom Hitchload appartiennent à Hitchload ou à ses concédants de licence. Vous ne pouvez utiliser la Plateforme que dans la mesure permise par les présentes Conditions et ne pouvez en copier, modifier, désassembler ni réutiliser aucune partie.
+
+8.5 **Services de tiers.** La Plateforme utilise les services d'autres entreprises, notamment Stripe (paiements et vérifications d'identité), Twilio et VoIP.ms (messages texte) et des fournisseurs de cartes. Leurs propres conditions s'appliquent à votre utilisation de ces services, et Hitchload n'est pas responsable de leur disponibilité ni de leurs pratiques.
 
 ## 9. Problèmes, dommages et différends
 

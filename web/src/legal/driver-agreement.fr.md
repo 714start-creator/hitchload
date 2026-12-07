@@ -1,6 +1,6 @@
 # Entente avec les chauffeurs
 
-**Version 2026-12-07 · En vigueur le 7 décembre 2026**
+**Version 2026-12-07.2 · En vigueur le 7 décembre 2026**
 
 La présente entente avec les chauffeurs (l'« Entente ») est conclue entre vous, chauffeur indépendant (« vous », le « Chauffeur »), et Artur Udovichenko, entrepreneur individuel exerçant ses activités en Alberta (Canada) sous le nom Hitchload Services (« Hitchload », « nous »). Elle s'applique lorsque vous présentez une demande pour conduire ou effectuez une livraison par l'intermédiaire de hitchload.ca ou de nos applications (la « Plateforme »). Les [Conditions d'utilisation](/terms), la [Politique de confidentialité](/privacy) et la [Politique sur les articles interdits](/prohibited-items) s'appliquent également à vous. En cas de conflit entre la présente Entente et les Conditions d'utilisation sur une question concernant les Chauffeurs, la présente Entente l'emporte.
 
@@ -53,7 +53,16 @@ En cochant la case d'acceptation de la présente Entente, vous y consentez.
 
 3.5 **Aides.** Si vous faites appel à un aide, à un manutentionnaire ou à un chauffeur remplaçant, vous êtes seul responsable de sa conduite, de sa rémunération, de son droit de travailler, de son assurance et de toute protection contre les accidents du travail exigée par la loi (par exemple la WCB de l'Alberta ou la CNESST). Ces personnes ne sont pas des utilisateurs de la Plateforme et Hitchload n'a aucune relation avec elles. Un chauffeur remplaçant ne peut effectuer une livraison qu'avec l'accord du Client dans le clavardage de la commande.
 
-3.6 **Annulation.** Si vous ne pouvez pas exécuter une commande confirmée, annulez-la dans l'application le plus tôt possible en indiquant le motif. Le Client est remboursé intégralement. Plus de 3 annulations par le chauffeur en 30 jours peuvent suspendre automatiquement votre compte.
+3.6 **Refus et annulation.** Vous pouvez refuser ou ignorer toute commande ou demande de trajet avant de la confirmer, sans frais ni conséquence. Dès que vous confirmez une commande, vous vous engagez envers le Client à effectuer le ramassage et la livraison dans les plages convenues. Si vous ne pouvez plus l'exécuter, annulez-la dans l'application le plus tôt possible en indiquant le motif.
+
+3.7 **Lorsque vous annulez une commande confirmée :**
+
+- le Client est remboursé intégralement et vous ne recevez aucun paiement pour cette commande;
+- si vous annulez moins de 24 heures avant le début de la plage de chargement, ou après être parti pour le ramassage, Hitchload peut vous facturer des frais de fiabilité de 15 % du prix convenu ou de 25 $ CA, selon le montant le plus élevé, déduits de vos versements conformément à l'article 6.6. Hitchload renonce à ces frais si vous démontrez que l'annulation est due à une panne du véhicule, à une fermeture de route ou à des conditions météorologiques extrêmes, à une urgence médicale ou à un autre événement indépendant de votre volonté raisonnable.
+
+3.8 **Livraisons abandonnées.** Si vous prenez un article et ne terminez pas la livraison sans l'accord du Client et sans urgence du type décrit à l'article 3.7, vous ne recevez aucun paiement pour cette commande et vous êtes responsable des frais directs raisonnables de récupération, d'entreposage, de retour ou de nouvelle livraison de l'article, que Hitchload peut déduire de vos versements conformément à l'article 6.6. Dans tous les cas, vous devez aviser immédiatement le Client et Hitchload de l'endroit où se trouve l'article et le garder en sécurité jusqu'à ce qu'il soit récupéré.
+
+3.9 **Annulations répétées.** Plus de 3 annulations de commandes confirmées en 30 jours peuvent suspendre automatiquement votre compte. Des annulations répétées ou toute livraison abandonnée peuvent aussi entraîner un classement inférieur dans les listes de commandes, une suspension temporaire ou une désactivation conformément à l'article 9.
 
 ## 4. Responsabilité à l'égard des articles
 
@@ -87,7 +96,7 @@ En cochant la case d'acceptation de la présente Entente, vous y consentez.
 
 6.5 **Retenues.** Hitchload peut retenir un versement : tant que vous n'avez pas fourni un NAS ou un numéro d'entreprise valide; tant que votre compte de versement n'est pas activé; tant qu'un différend concernant la commande est ouvert; ou lorsque nous soupçonnons raisonnablement une fraude ou un manquement à la présente Entente. Les versements retenus sont libérés une fois le motif réglé.
 
-6.6 **Compensation et recouvrement.** Si, à la suite d'une décision sur un différend, un Client est remboursé en raison de votre défaut de livrer, d'un retard, d'un dommage, d'une perte ou d'un manquement, ou si vous êtes payé par erreur, vous autorisez Hitchload à recouvrer ce montant en le déduisant de vos versements futurs, en annulant le transfert Stripe correspondant ou en vous facturant. Hitchload vous indiquera le montant et le motif.
+6.6 **Compensation et recouvrement.** Si, à la suite d'une décision sur un différend, un Client est remboursé en raison de votre défaut de livrer, d'un retard, d'un dommage, d'une perte ou d'un manquement, si des frais ou des coûts vous incombent en vertu des articles 3.7, 3.8, 7.2 ou 8.3, ou si vous êtes payé par erreur, vous autorisez Hitchload à recouvrer ce montant en le déduisant de vos versements futurs, en annulant le transfert Stripe correspondant ou en vous facturant. Hitchload vous indiquera le montant et le motif.
 
 6.7 **Dépenses.** Vous payez tous les frais d'exécution des livraisons, y compris le carburant, l'entretien, l'assurance, le téléphone et les données, les péages et les aides.
 
@@ -159,7 +168,7 @@ Hitchload peut modifier la présente Entente moyennant un préavis d'au moins 30
 
 15.3 Vous ne pouvez pas céder la présente Entente. Hitchload peut la céder à un successeur de son entreprise, y compris une société qui reprend la Plateforme, en vous en avisant.
 
-15.4 Les articles 3.5, 4, 6.6, 7, 8, 10.3, 11, 12 et 14 survivent à la fin de la présente Entente.
+15.4 Les articles 3.5, 3.7, 3.8, 4, 6.6, 7, 8, 10.3, 11, 12 et 14 survivent à la fin de la présente Entente.
 
 15.5 **Langue.** La présente Entente est offerte en anglais et en français, et la version française est proposée à tous les Chauffeurs. Pour les Chauffeurs qui résident au Québec, la version française fait foi. Pour tous les autres Chauffeurs, en cas de divergence entre les versions, la version anglaise l'emporte.
 

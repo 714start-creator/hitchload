@@ -1,6 +1,6 @@
 # Politique sur les articles interdits
 
-**Version 2026-12-07 · En vigueur le 7 décembre 2026**
+**Version 2026-12-07.2 · En vigueur le 7 décembre 2026**
 
 La présente politique fait partie des [Conditions d'utilisation](/terms) et de l'[Entente avec les chauffeurs](/driver-agreement). Les Clients ne doivent pas expédier, et les Chauffeurs ne doivent pas accepter, les articles suivants par l'intermédiaire de Hitchload. Un Chauffeur peut refuser tout article qui semble interdit; le refus est traité comme une absence du Client.
 

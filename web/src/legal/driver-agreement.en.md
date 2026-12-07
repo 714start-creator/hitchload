@@ -1,6 +1,6 @@
 # Driver Agreement
 
-**Version 2026-12-07 · Effective December 7, 2026**
+**Version 2026-12-07.2 · Effective December 7, 2026**
 
 This Driver Agreement (the "Agreement") is between you, an independent driver ("you", the "Driver"), and Artur Udovichenko, a sole proprietor carrying on business in Alberta, Canada, under the name Hitchload Services ("Hitchload", "we", "us"). It applies when you apply to drive or take any delivery through hitchload.ca or our apps (the "Platform"). The [Terms of Service](/terms), the [Privacy Policy](/privacy) and the [Prohibited Items Policy](/prohibited-items) also apply to you. If this Agreement and the Terms of Service conflict on a matter concerning Drivers, this Agreement prevails.
 
@@ -53,7 +53,16 @@ By ticking the box to accept this Agreement, you agree to it.
 
 3.5 **Helpers.** If you use a helper, loader or substitute driver, you are solely responsible for their conduct, pay, eligibility to work, insurance and any workers' compensation coverage required by law (for example WCB Alberta). They are not users of the Platform and Hitchload has no relationship with them. A substitute driver may perform a delivery only with the Customer's agreement in the order chat.
 
-3.6 **Cancelling.** If you cannot perform a confirmed order, cancel it in the app as early as possible with a reason. The Customer is refunded in full. More than 3 driver cancellations in 30 days may pause your account automatically.
+3.6 **Declining and cancelling.** You may decline or ignore any order or trip request before you confirm it, without any fee or consequence. Once you confirm an order, you are committed to the Customer to perform the pickup and delivery within the agreed windows. If you then cannot perform it, cancel in the app as early as possible and give the reason.
+
+3.7 **When you cancel a confirmed order:**
+
+- the Customer is refunded in full and you receive no payment for that order;
+- if you cancel less than 24 hours before the start of the loading window, or after you have set off for pickup, Hitchload may charge you a reliability fee of 15% of the agreed price or CAD $25, whichever is greater, deducted from your payouts under section 6.6. Hitchload waives the fee where you show that the cancellation was caused by a vehicle breakdown, a road closure or severe weather, a medical emergency, or another event beyond your reasonable control.
+
+3.8 **Abandoned deliveries.** If you take an item and do not complete the delivery without the Customer's agreement and without an emergency of the kind described in section 3.7, you receive no payment for that order and you are liable for the reasonable direct costs of recovering, storing, returning or re-delivering the item, which Hitchload may deduct from your payouts under section 6.6. You must in every case tell the Customer and Hitchload at once where the item is and keep it safe until it is collected.
+
+3.9 **Repeated cancellations.** More than 3 cancellations of confirmed orders in 30 days may pause your account automatically. Repeated cancellations or any abandoned delivery may also lead to lower placement in order lists, a temporary suspension or deactivation under section 9.
 
 ## 4. Liability for items
 
@@ -87,7 +96,7 @@ By ticking the box to accept this Agreement, you agree to it.
 
 6.5 **Holds.** Hitchload may hold a payout: while you have not provided a valid SIN or business number; while your payout account is not enabled; while a dispute about the order is open; or where we reasonably suspect fraud or a breach of this Agreement. Held payouts are released when the reason is resolved.
 
-6.6 **Set-off and recovery.** If, under a dispute decision, a Customer is refunded because of your non-delivery, late delivery, damage, loss or breach, or if you are paid in error, you authorize Hitchload to recover that amount by deducting it from your future payouts, by reversing the related Stripe transfer, or by invoicing you. Hitchload will tell you the amount and the reason.
+6.6 **Set-off and recovery.** If, under a dispute decision, a Customer is refunded because of your non-delivery, late delivery, damage, loss or breach, if a fee or cost is due from you under sections 3.7, 3.8, 7.2 or 8.3, or if you are paid in error, you authorize Hitchload to recover that amount by deducting it from your future payouts, by reversing the related Stripe transfer, or by invoicing you. Hitchload will tell you the amount and the reason.
 
 6.7 **Expenses.** You pay all costs of performing deliveries, including fuel, maintenance, insurance, phone and data, tolls and helpers.
 
@@ -159,7 +168,7 @@ Hitchload may change this Agreement on at least 30 days' notice by email or on t
 
 15.3 You may not assign this Agreement. Hitchload may assign it to a successor of its business, including a corporation that takes over the Platform, with notice to you.
 
-15.4 Sections 3.5, 4, 6.6, 7, 8, 10.3, 11, 12 and 14 survive the end of this Agreement.
+15.4 Sections 3.5, 3.7, 3.8, 4, 6.6, 7, 8, 10.3, 11, 12 and 14 survive the end of this Agreement.
 
 15.5 **Language.** This Agreement is available in English and French, and the French version is offered to every Driver. For Drivers who reside in Quebec, the French version governs. For all other Drivers, if the versions differ, the English version prevails.
 

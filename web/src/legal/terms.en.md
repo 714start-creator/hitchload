@@ -1,6 +1,6 @@
 # Terms of Service
 
-**Version 2026-12-07 · Effective December 7, 2026**
+**Version 2026-12-07.2 · Effective December 7, 2026**
 
 These Terms of Service (the "Terms") are a binding agreement between you and Artur Udovichenko, a sole proprietor carrying on business in Alberta, Canada, under the name Hitchload Services ("Hitchload", "we", "us"). They govern your use of the website hitchload.ca, our apps and related services (together, the "Platform"). By creating an account, ticking the box to accept these Terms, or using the Platform, you agree to these Terms, the [Privacy Policy](/privacy) and the [Prohibited Items Policy](/prohibited-items). If you do not agree, do not use the Platform.
 
@@ -76,7 +76,7 @@ Drivers are also bound by the [Driver Agreement](/driver-agreement). If the Driv
 
 6.1 The Customer must:
 
-- describe the item accurately, including weight, size and any fragile, hazardous or special-handling features;
+- describe the item accurately, including weight, size and any fragile, hazardous or special-handling features, and the access conditions at pickup and drop-off (stairs, elevator, parking, long carries);
 - declare the item's value honestly;
 - package and prepare the item so that it can be carried safely;
 - have the right to send the item and to give it to the Driver;
@@ -114,6 +114,10 @@ Deliveries arranged off the Platform are not covered by these Terms, by payment 
 8.2 You keep ownership of photos and text you upload. You grant Hitchload a non-exclusive, royalty-free licence to use them to operate the Platform, resolve disputes, prevent fraud and comply with law.
 
 8.3 You must not: break the law; harass, threaten or discriminate against anyone; give false information; interfere with the Platform's security or operation; scrape it, copy it or use automated means to access it; use it to send spam; or help anyone else do these things.
+
+8.4 **Our intellectual property.** The Platform, its software, design, text, logos and the Hitchload name belong to Hitchload or its licensors. You may use the Platform only as these Terms allow and may not copy, modify, reverse-engineer or reuse any part of it.
+
+8.5 **Third-party services.** The Platform relies on services of other companies, including Stripe (payments and identity checks), Twilio and VoIP.ms (text messages) and map providers. Their own terms apply to your use of them, and Hitchload is not responsible for their availability or practices.
 
 ## 9. Problems, damage and disputes
 

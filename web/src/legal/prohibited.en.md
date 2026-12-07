@@ -1,6 +1,6 @@
 # Prohibited Items Policy
 
-**Version 2026-12-07 · Effective December 7, 2026**
+**Version 2026-12-07.2 · Effective December 7, 2026**
 
 This policy is part of the [Terms of Service](/terms) and the [Driver Agreement](/driver-agreement). Customers must not send, and Drivers must not accept, any of the following items through Hitchload. A Driver may refuse any item that appears to be prohibited; the refusal is treated as a Customer no-show.
 
