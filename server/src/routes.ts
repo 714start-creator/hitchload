@@ -1,4 +1,5 @@
 // Every HTTP endpoint. All JSON; money in cents (CAD); times ISO-8601.
+import * as charges from './services/charges.js';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Ctx } from './ctx.js';
@@ -234,6 +235,7 @@ export function buildRouter(ctx: Ctx): Router {
     return { ok: true };
   });
   r.get('/v1/driver/earnings', async (req) => driverEarnings(ctx, uid(req)));
+  r.get('/v1/driver/charges', async (req) => charges.listCharges(ctx, uid(req)));
 
   r.get('/v1/driver/trips', async (req) => trips.myTrips(ctx, uid(req)));
   r.post('/v1/driver/trips', async (req) => {
@@ -275,6 +277,10 @@ export function buildRouter(ctx: Ctx): Router {
   r.get('/v1/admin/stats', async () => admin.adminStats(ctx), A);
   r.get('/v1/admin/drivers', async (req) => drivers.adminListDrivers(ctx, req.query.get('status') ?? undefined), A);
   r.get('/v1/admin/drivers/:id', async (req) => drivers.adminDriverDetail(ctx, id(req)), A);
+  // fees and costs a driver owes (deducted from payouts), each one in the audit log
+  r.get('/v1/admin/drivers/:id/charges', async (req) => charges.listCharges(ctx, id(req)), A);
+  r.post('/v1/admin/drivers/:id/charges', async (req) => charges.addCharge(ctx, uid(req), id(req), parse(charges.chargeSchema, req.body)), A);
+  r.post('/v1/admin/charges/:id/cancel', async (req) => charges.cancelCharge(ctx, uid(req), id(req), parse(z.object({ reason: z.string().trim().min(3).max(300) }), req.body).reason), A);
   r.post('/v1/admin/drivers/:id/decision', async (req) => drivers.decideDriver(ctx, uid(req), id(req), parse(drivers.decisionSchema, req.body)), A);
   r.post('/v1/admin/drivers/:id/approve-all', async (req) => drivers.approveAll(ctx, uid(req), id(req), parse(drivers.approveAllSchema, req.body)), A);
   r.post('/v1/admin/drivers/:id/background', async (req) => drivers.setBackgroundStatus(ctx, uid(req), id(req), parse(z.object({ status: z.enum(['none', 'pending', 'clear', 'failed']) }), req.body).status), A);

@@ -386,8 +386,100 @@ function DriverDetail({ id, onChange }: { id: string; onChange: () => void }) {
         <p className="small muted">Basic (the driver accepts full liability for the goods): personal auto policy up to $3,000, commercial auto policy up to $50,000, valid cargo policy up to $100,000. You can set less, not more; these limits are filled in automatically. When the customer buys cargo insurance, Basic drivers can take items up to at least $5,000. Pro: commercial auto + cargo policy, takes any order with no cargo value limit.</p>
         {msg ? <p className={msg.ok ? 'ok' : 'error'} role="status">{msg.text}</p> : null}
       </div>
+      <DriverCharges id={id} />
       {msg ? <div className={`toast-admin ${msg.ok ? 'ok' : 'bad'}`} role="status">{msg.text}</div> : null}
     </section>
+  );
+}
+
+const CHARGE_KIND: Record<string, string> = {
+  reliability_fee: 'Reliability fee (dropped / no-show)', abandonment_cost: 'Cost of an abandoned delivery', circumvention_fee: 'Off-platform deal fee',
+  refund: 'Refund paid to the customer', cra_penalty: 'CRA penalty (missing tax number)', other: 'Other',
+};
+
+/** Fines and costs held from the driver's future payouts. Every add / cancel goes to the audit log on the server. */
+function DriverCharges({ id }: { id: string }) {
+  const { data, reload } = useData(() => api<any[]>('GET', `/v1/admin/drivers/${id}/charges`), [id]);
+  const [kind, setKind] = useState('reliability_fee');
+  const [orderNo, setOrderNo] = useState('');
+  const [amount, setAmount] = useState('');
+  const [reason, setReason] = useState('');
+  const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const owed = (data ?? []).reduce((s, c) => s + c.outstandingCents, 0);
+  const add = async () => {
+    setMsg(null);
+    setBusy(true);
+    try {
+      let orderId: string | undefined;
+      if (orderNo.trim()) {
+        const found = await api<any[]>('GET', `/v1/admin/orders?q=${encodeURIComponent(orderNo.trim().replace(/^#/, ''))}`);
+        const o = found.find((x) => String(x.number) === orderNo.trim().replace(/^#/, ''));
+        if (!o) throw new Error(`Order #${orderNo} not found`);
+        orderId = o.id;
+      }
+      const amountCents = amount.trim() ? Math.round(Number(amount) * 100) : undefined;
+      if (amountCents !== undefined && !(amountCents > 0)) throw new Error('Amount must be a positive number');
+      const c = await api<any>('POST', `/v1/admin/drivers/${id}/charges`, { kind, reason, ...(orderId ? { orderId } : {}), ...(amountCents ? { amountCents } : {}) });
+      setMsg({ text: `Held ${money(c.amountCents)} from future payouts. Driver notified, written to the audit log.`, ok: true });
+      setAmount(''); setReason(''); setOrderNo('');
+    } catch (e) {
+      setMsg({ text: (e as Error).message, ok: false });
+    } finally {
+      setBusy(false);
+      reload();
+    }
+  };
+  const cancel = async (cid: string) => {
+    const why = prompt('Why cancel this charge? (goes to the audit log)');
+    if (!why || why.trim().length < 3) return;
+    setBusy(true);
+    try {
+      await api('POST', `/v1/admin/charges/${cid}/cancel`, { reason: why.trim() });
+      setMsg({ text: 'Charge cancelled', ok: true });
+    } catch (e) {
+      setMsg({ text: (e as Error).message, ok: false });
+    } finally {
+      setBusy(false);
+      reload();
+    }
+  };
+  return (
+    <div className="card" id="charges">
+      <h3>Fines and holds {owed ? <Pill tone="bad">owes {money(owed)}</Pill> : null}</h3>
+      <p className="small muted">The amount is deducted from the driver's next payouts (oldest first). Payouts are released 72 hours after delivery, so there is time to hold a fine before money leaves.</p>
+      <div className="row">
+        <label>Type <select id="charge-kind" value={kind} onChange={(e) => setKind(e.target.value)}>
+          {Object.entries(CHARGE_KIND).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        </select></label>
+        <label>Order # <input id="charge-order" value={orderNo} onChange={(e) => setOrderNo(e.target.value)} size={6} placeholder="optional" /></label>
+        <label>Amount, $ <input id="charge-amount" value={amount} onChange={(e) => setAmount(e.target.value)} size={7} placeholder={kind === 'reliability_fee' ? 'auto' : ''} /></label>
+        <label className="grow">Reason (the driver sees it) <input id="charge-reason" value={reason} onChange={(e) => setReason(e.target.value)} /></label>
+        <button className="danger" id="charge-add" disabled={busy || reason.trim().length < 5} onClick={add}>Hold fine</button>
+      </div>
+      {kind === 'reliability_fee' ? <p className="small muted">Leave the amount empty and give the order #: 15% of the agreed price, at least $25.</p> : null}
+      {msg ? <p className={msg.ok ? 'ok' : 'error'} role="status">{msg.text}</p> : null}
+      {data?.length ? (
+        <div className="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Type</th><th>Order</th><th className="num">Amount</th><th className="num">Deducted</th><th>Reason</th><th></th></tr></thead>
+            <tbody>
+              {data.map((c) => (
+                <tr key={c.id} style={c.cancelledAt ? { opacity: 0.5 } : undefined}>
+                  <td>{dt(c.createdAt)}</td>
+                  <td>{CHARGE_KIND[c.kind] ?? c.kind}</td>
+                  <td>{c.orderNumber ? <a href={`#orders/${c.orderId}`}>#{c.orderNumber}</a> : '—'}</td>
+                  <td className="num">{money(c.amountCents)}</td>
+                  <td className="num">{money(c.settledCents)}</td>
+                  <td>{c.reason}</td>
+                  <td>{c.cancelledAt ? 'cancelled' : c.outstandingCents > 0 ? <button disabled={busy} onClick={() => cancel(c.id)}>Cancel</button> : 'paid'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : <p className="small muted">No fines.</p>}
+    </div>
   );
 }
 
@@ -510,6 +602,7 @@ function DisputeCard({ d, onDone }: { d: any; onDone: () => void }) {
   const [resolution, setResolution] = useState('');
   const [action, setAction] = useState('none');
   const [refund, setRefund] = useState('');
+  const [chargeDriver, setChargeDriver] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   return (
     <div className="card">
@@ -529,6 +622,7 @@ function DisputeCard({ d, onDone }: { d: any; onDone: () => void }) {
               </select>
             </label>
             {action === 'refund' ? <label>Refund, $ <input value={refund} onChange={(e) => setRefund(e.target.value)} size={7} /></label> : null}
+            {action === 'refund' ? <label><input type="checkbox" checked={chargeDriver} onChange={(e) => setChargeDriver(e.target.checked)} /> Driver's fault: hold the refund from the driver's payouts</label> : null}
           </div>
           <button
             className="primary"
@@ -536,7 +630,7 @@ function DisputeCard({ d, onDone }: { d: any; onDone: () => void }) {
             onClick={async () => {
               setErr(null);
               try {
-                await api('POST', `/v1/admin/disputes/${d.id}/resolve`, { resolution, action, ...(action === 'refund' ? { refundCents: Math.round(Number(refund) * 100) } : {}) });
+                await api('POST', `/v1/admin/disputes/${d.id}/resolve`, { resolution, action, ...(action === 'refund' ? { refundCents: Math.round(Number(refund) * 100), chargeDriver } : {}) });
                 onDone();
               } catch (e) {
                 setErr((e as Error).message);

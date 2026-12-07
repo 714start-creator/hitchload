@@ -35,6 +35,7 @@ const T: Record<string, Record<Lang, [string, string]>> = {
   delivered: { ru: ['Доставлено', 'Заказ #{number} доставлен. Оцените водителя'], en: ['Delivered', 'Order #{number} delivered. Rate your driver'] },
   payout_sent: { ru: ['Выплата отправлена', 'Заказ #{number}: {amount} на ваш счёт'], en: ['Payout sent', 'Order #{number}: {amount} to your account'] },
   payout_held: { ru: ['Выплата задержана', 'Заказ #{number}: {reason}'], en: ['Payout on hold', 'Order #{number}: {reason}'] },
+  driver_charge: { ru: ['Удержание из выплат', '{what}: {amount}. Причина: {reason}. Сумма будет вычтена из следующих выплат.'], en: ['Charge on your payouts', '{what}: {amount}. Reason: {reason}. It will be deducted from your next payouts.'] },
   cancelled_by_client: { ru: ['Клиент отменил заказ', 'Заказ #{number}. Компенсация вам: {amount}'], en: ['Customer cancelled', 'Order #{number}. Your compensation: {amount}'] },
   cancelled_refund: { ru: ['Заказ отменён', 'Заказ #{number}. Вернём на карту {amount}'], en: ['Order cancelled', 'Order #{number}. Refund to your card: {amount}'] },
   driver_dropped: { ru: ['Водитель отказался', 'Заказ #{number}: деньги возвращены, ищем другого водителя'], en: ['Driver dropped out', 'Order #{number}: money refunded, finding another driver'] },
@@ -84,7 +85,7 @@ const QUIET_TYPES = new Set(['new_order', 'new_order_pro', 'new_order_on_trip'])
 /** Types that also go out by email (to a confirmed address). */
 const EMAIL_TYPES = new Set([
   'orders_reopened',
-  'order_created', 'order_confirmed', 'job_confirmed', 'payment_failed', 'delivered', 'payout_sent', 'payout_held', 'cancelled_by_client', 'cancelled_refund',
+  'order_created', 'order_confirmed', 'job_confirmed', 'payment_failed', 'delivered', 'payout_sent', 'payout_held', 'driver_charge', 'cancelled_by_client', 'cancelled_refund',
   'driver_dropped', 'order_expired', 'trip_request', 'offer_from_driver', 'counter_from_client', 'driver_approved', 'driver_rejected', 'doc_rejected',
   'doc_expiring_30', 'doc_expiring_7', 'account_paused', 'insurance_lapsed', 'paused_drops', 'dispute_opened', 'dispute_resolved', 'tax_info_needed', 'tier_changed',
   'driver_on_your_order', 'driver_on_alert', 'new_order_on_trip', 'driver_submitted',
@@ -93,6 +94,9 @@ const EMAIL_TYPES = new Set([
 const ALERT_TYPES = new Set(['driver_on_your_order', 'driver_on_alert', 'new_order_on_trip']);
 /** Types that also go out as SMS. */
 const SMS_TYPES = new Set(['payment_failed', 'delivered', 'delivery_photos', 'doc_expiring_7', 'account_paused', 'insurance_lapsed', 'paused_drops', 'trip_request', 'cancelled_by_client', 'driver_dropped']);
+
+/** Customer texts sent for one order when they switched on "Text me about this order" (without the account-wide opt-in). */
+const ORDER_SMS_TYPES = new Set(['order_confirmed', 'picked_up', 'delivered', 'payment_failed', 'driver_dropped', 'order_expired', 'trip_request_expired']);
 
 export function render(type: string, lang: string, vars: Vars, brand = 'Hitchload'): { title: string; body: string } {
   const entry = T[type];
@@ -134,8 +138,14 @@ export async function notify(ctx: Ctx, userId: string, type: string, vars: Vars 
   if (u.email && u.email_verified_at && EMAIL_TYPES.has(type) && !(ALERT_TYPES.has(type) && !u.email_alerts)) {
     await sendEmail(ctx, u.email, u.lang, msg, path, o.unsubscribe).catch((e) => ctx.log('email failed', e));
   }
-  // texts only to people who ticked "order updates by text" (sign-in page or Account)
-  if ((o.sms ?? SMS_TYPES.has(type)) && u.sms_opt_in) {
+  // texts only to people who ticked "order updates by text" (sign-in page or Account),
+  // or, for one order's key updates, to the customer who switched on "Text me about this order"
+  let orderSms = false;
+  if (o.sms !== false && o.orderId && ORDER_SMS_TYPES.has(type)) {
+    const [ord] = await ctx.db.query<{ sms_updates: boolean }>('SELECT sms_updates FROM orders WHERE id = $1 AND client_id = $2', [o.orderId, userId]);
+    orderSms = ord?.sms_updates === true;
+  }
+  if (((o.sms ?? SMS_TYPES.has(type)) && u.sms_opt_in) || orderSms) {
     await ctx.sms.send(u.phone, smsText(ctx.cfg.brand, `${msg.title}. ${msg.body}`, u.lang)).catch((e) => ctx.log('sms failed', e));
   }
 }

@@ -1,5 +1,5 @@
 // HTTP client for the site. Same origin as the API; the session token lives in localStorage.
-import type { CancelPreview, City, DriverOverview, Earnings, Me, Message, Notification, Order, PublicLoad, Quote, RouteAlert, SiteConfig, Size, Stop, Trip, TripLoad, TripOption } from './types';
+import type { CancelPreview, City, DriverCharge, DriverOverview, Earnings, Me, Message, Notification, Order, PublicLoad, Quote, RouteAlert, SiteConfig, Size, Stop, Trip, TripLoad, TripOption } from './types';
 import type { PlaceValue } from './format';
 import type { Lang } from './i18n';
 
@@ -118,6 +118,7 @@ export const api = {
   refreshPayouts: () => post<DriverOverview>('/v1/driver/payouts/refresh'),
   submitDriver: () => post<DriverOverview>('/v1/driver/submit'),
   earnings: () => get<Earnings>('/v1/driver/earnings'),
+  charges: () => get<DriverCharge[]>('/v1/driver/charges'),
   location: (lat: number, lng: number) => post('/v1/driver/location', { lat, lng }),
   trips: () => get<Trip[]>('/v1/driver/trips'),
   createTrip: (p: { stops: { city: string; province: string }[]; departAt: string; space: string; note?: string }) => post<Trip>('/v1/driver/trips', p),

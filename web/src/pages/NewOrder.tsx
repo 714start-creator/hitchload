@@ -116,6 +116,8 @@ export function NewOrder() {
   const toCity = query.get('to') ?? '';
   // the sender confirms the item is not on the Prohibited Items list (not remembered between orders)
   const [itemsOk, setItemsOk] = useState(false);
+  // "Text me about this order": never on in advance
+  const [smsUpdates, setSmsUpdates] = useState(false);
   const labels: Record<string, string> = {
     items: t('itemsOkShort'),
     pickup: t('pickup'), dropoff: t('dropoff'), description: t('what'), value: t('value'), loadFrom: t('loadStart'), loadTo: t('loadEnd'), deliverFrom: t('deliverFrom'), deliverBy: t('deliverBy'),
@@ -169,6 +171,7 @@ export function NewOrder() {
         ...(trip ? { tripId: trip.tripId } : { priceCents }),
         ...(d.recipientName ? { recipientName: d.recipientName } : {}),
         ...(d.recipientPhone ? { recipientPhone: d.recipientPhone } : {}),
+        smsUpdates,
       });
       try {
         sessionStorage.removeItem(DRAFT_KEY);
@@ -279,6 +282,12 @@ export function NewOrder() {
               </div>
             ) : (
               <>
+                {!me?.smsOptIn ? (
+                  <label className="check switch" id="sms-updates-wrap">
+                    <input id="sms-updates" type="checkbox" role="switch" checked={smsUpdates} onChange={(e) => setSmsUpdates(e.target.checked)} />
+                    <span>{t('smsThisOrder')}?<br /><span className="small muted">{t('smsThisOrderHint')}</span></span>
+                  </label>
+                ) : null}
                 <Check id="items-ok" name="items" error={f.errors.items} checked={itemsOk} onChange={(v) => { setItemsOk(v); f.clear('items'); }}>
                   {t('itemsOk', { list: '\u0000' }).split('\u0000').map((part, i) => <span key={i}>{i ? <a href="/prohibited-items" target="_blank" rel="noopener">{t('prohibitedLink')}</a> : null}{part}</span>)}
                 </Check>

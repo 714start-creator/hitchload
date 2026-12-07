@@ -1,4 +1,5 @@
 // Background jobs, run in-process on a timer.
+import { payDuePayouts } from './payouts.js';
 import { POLICY_LIMIT_SQL } from './drivers.js';
 import type { Ctx } from '../ctx.js';
 import { dispatchOrder } from './dispatch.js';
@@ -113,6 +114,7 @@ export function startWorkers(ctx: Ctx): () => void {
       await broadcastAfterProWindow(ctx);
       await expireTripRequests(ctx);
       await expireOpenOrders(ctx);
+      await payDuePayouts(ctx);
     } catch (e) {
       ctx.log('worker error', e);
     } finally {

@@ -103,6 +103,7 @@ export interface Order {
   driverCompCents?: number | null;
   paidOutAt?: string | null;
   payoutHeldReason?: string | null;
+  payoutDueAt?: string | null;
   eligibility?: Eligibility | null;
 }
 
@@ -253,6 +254,22 @@ export interface Earnings {
   weekCents: number;
   yearCents: number;
   heldCents: number;
+  pendingCents: number;
+  owedCents: number;
   feesYearCents: number;
   jobsYear: number;
+}
+
+export interface DriverCharge {
+  id: string;
+  kind: string;
+  label: string;
+  orderId: string | null;
+  orderNumber: number | null;
+  amountCents: number;
+  settledCents: number;
+  outstandingCents: number;
+  reason: string;
+  createdAt: string;
+  cancelledAt: string | null;
 }

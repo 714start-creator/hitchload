@@ -128,6 +128,11 @@ test('books the trip: order form, test card, request to the driver', async () =>
   await shipper.fill('#value', '200');
   await shipper.getByText(/Booking on Mike/).waitFor();
   await shot(shipper, 'site-3-order-form');
+  // "Text me about this order" is asked on the order form and is never on in advance (hidden if texts are on for the whole account)
+  if (await shipper.locator('#sms-updates').count()) {
+    assert.equal(await shipper.isChecked('#sms-updates'), false);
+    await shipper.check('#sms-updates');
+  }
   await shipper.check('#items-ok');
   await shipper.click('#submit-order');
   await shipper.getByRole('button', { name: /save a test card/ }).click();

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Version 2026-12-07.2 · Effective December 7, 2026**
+**Version 2026-12-07.3 · Effective December 7, 2026**
 
 This policy explains how Artur Udovichenko, a sole proprietor carrying on business in Alberta, Canada, under the name Hitchload Services ("Hitchload", "we", "us"), collects, uses, discloses and protects personal information when you use hitchload.ca and our apps (the "Platform"). We follow the Personal Information Protection Act (Alberta), the Personal Information Protection and Electronic Documents Act (Canada) and, for residents of Quebec, the Act respecting the protection of personal information in the private sector (Quebec).
 

@@ -69,7 +69,7 @@ const STATIC: Record<string, Def> = {
   },
   '/drive': {
     title: { en: 'Make Money with Your Pickup Truck or Van | Hitchload', fr: 'Gagnez de l’argent avec votre pick-up ou fourgonnette | Hitchload' },
-    desc: { en: 'Drive with Hitchload: carry deliveries on trips you already make, take local jobs or hotshot and backhaul loads. Set your own schedule, get paid weekly.', fr: 'Conduisez avec Hitchload : transportez des livraisons pendant vos trajets, prenez des courses en ville ou des chargements de retour. Votre horaire, payé chaque semaine.' },
+    desc: { en: 'Drive with Hitchload: carry deliveries on trips you already make, take local jobs or hotshot and backhaul loads. Set your own schedule, get paid 72 hours after delivery.', fr: 'Conduisez avec Hitchload : transportez des livraisons pendant vos trajets, prenez des courses en ville ou des chargements de retour. Votre horaire, payé 72 h après la livraison.' },
     fr: true,
   },
   '/how-it-works': {

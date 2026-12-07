@@ -49,6 +49,8 @@ export const createOrderSchema = quoteSchema.extend({
   recipientName: z.string().trim().max(80).optional(),
   recipientPhone: z.string().trim().max(20).optional(),
   tripId: z.string().uuid().optional(),
+  /** "Text me about this order": off unless the customer switches it on */
+  smsUpdates: z.boolean().optional(),
 });
 
 function geometry(ctx: Ctx, p: z.infer<typeof quoteSchema>) {
@@ -155,11 +157,11 @@ export async function createOrder(ctx: Ctx, clientId: string, p: z.infer<typeof 
   const o = await one<OrderRow>(
     ctx.db,
     `INSERT INTO orders(client_id, trip_id, requested_driver_id, request_expires_at, pickup, dropoff, intercity, distance_km, size, description, photo_keys,
-       declared_value_cents, insured, insurance_cents, window_start, window_end, recipient_name, recipient_phone, price_cents, pro_until, pin, delivery_start, delivery_end)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23) RETURNING *`,
+       declared_value_cents, insured, insurance_cents, window_start, window_end, recipient_name, recipient_phone, price_cents, pro_until, pin, delivery_start, delivery_end, sms_updates)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24) RETURNING *`,
     [clientId, p.tripId ?? null, requestedDriver, requestExpires?.toISOString() ?? null, p.pickup, p.dropoff, intercity, km, p.size, p.description, p.photoKeys,
       p.declaredValueCents, p.insured, p.insured ? insuranceCents(p.declaredValueCents, r) : 0, ws.toISOString(), we.toISOString(),
-      p.recipientName ?? null, recipientPhone, price, proUntil.toISOString(), digits(4), ds?.toISOString() ?? null, de?.toISOString() ?? null],
+      p.recipientName ?? null, recipientPhone, price, proUntil.toISOString(), digits(4), ds?.toISOString() ?? null, de?.toISOString() ?? null, p.smsUpdates === true],
   );
   await event(ctx.db, o.id, clientId, 'created', { priceCents: price, tripId: p.tripId ?? null });
   await notify(ctx, clientId, 'order_created', { number: o.number, route: `${o.pickup.city} → ${o.dropoff.city}`, window: windowText(o) }, { orderId: o.id });
@@ -512,7 +514,8 @@ export async function deliver(ctx: Ctx, driverId: string, orderId: string, p: z.
       await q.query('UPDATE orders SET pin_attempts = pin_attempts + 1 WHERE id = $1', [orderId]);
       return { ok: false as const, left: 9 - cur.pin_attempts };
     }
-    const u = await one<OrderRow>(q, `UPDATE orders SET status = 'delivered', delivered_at = now(), updated_at = now() WHERE id = $1 RETURNING *`, [orderId]);
+    // the driver is paid after the review window (PAYOUT_HOLD_HOURS), unless the customer reports a problem
+    const u = await one<OrderRow>(q, `UPDATE orders SET status = 'delivered', delivered_at = now(), payout_due_at = $2::timestamptz, updated_at = now() WHERE id = $1 RETURNING *`, [orderId, new Date(ctx.now().getTime() + ctx.cfg.rules.payoutHoldHours * 3_600_000).toISOString()]);
     for (const k of p.photoKeys) await q.query('INSERT INTO order_photos(order_id, stage, file_key, lat, lng) VALUES ($1, $2, $3, $4, $5)', [orderId, 'delivery', k, p.lat ?? null, p.lng ?? null]);
     await q.query('UPDATE drivers SET completed_jobs = completed_jobs + 1 WHERE user_id = $1', [driverId]);
     await q.query(`UPDATE trips SET status = 'completed' WHERE id = $1 AND depart_at < now() - interval '12 hours'`, [u.trip_id]);

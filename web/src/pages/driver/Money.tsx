@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../../lib/api';
 import { useApp, useLoad } from '../../lib/app';
-import { money } from '../../lib/format';
+import { dayTime, money } from '../../lib/format';
 import { ErrorSummary, useFormErrors } from '../../lib/form';
 import { Button, Card, ErrorBox, Field, Loading, Notice, PageHead, RequireAuth } from '../../lib/ui';
 import { DriverNav } from './Feed';
@@ -12,8 +12,9 @@ export function Earnings() {
 }
 
 function EarningsPage() {
-  const { t, me } = useApp();
+  const { t, me, lang } = useApp();
   const { data, error, loading, reload } = useLoad(() => api.earnings(), []);
+  const charges = useLoad(() => api.charges(), []);
   return (
     <div className="page">
       <PageHead title={t('earnings')} />
@@ -22,10 +23,23 @@ function EarningsPage() {
       <ErrorBox error={error} onRetry={reload} />
       {data ? (
         <div className="tiles">
-          {([['today', data.todayCents], ['week', data.weekCents], ['yearToDate', data.yearCents], ['held', data.heldCents], ['feesPaid', data.feesYearCents]] as const).map(([k, v]) => (
+          {([['today', data.todayCents], ['week', data.weekCents], ['yearToDate', data.yearCents], ['pendingPayout', data.pendingCents], ['held', data.heldCents], ...(data.owedCents ? [['owed', -data.owedCents] as const] : []), ['feesPaid', data.feesYearCents]] as const).map(([k, v]) => (
             <div key={k} className="card tile"><span className="muted small">{t(k)}</span><b className="money big">{money(v)}</b></div>
           ))}
         </div>
+      ) : null}
+      {charges.data?.length ? (
+        <section className="card">
+          <h2>{t('finesTitle')}</h2>
+          <ul className="plain">
+            {charges.data.map((c) => (
+              <li key={c.id} className="row between" style={c.cancelledAt ? { opacity: 0.55 } : undefined}>
+                <span><span className="muted small">{dayTime(c.createdAt, lang)}</span> {c.label}{c.orderNumber ? ` · #${c.orderNumber}` : ''} — {c.reason}</span>
+                <span className="money">{money(c.amountCents)}{c.cancelledAt ? ` · ${t('fineCancelled')}` : c.settledCents ? ` · ${t('fineDeducted', { amount: money(c.settledCents) })}` : ''}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
       {!me?.driver?.taxInfo ? <Notice>{t('taxText')} <Link to="/driver/tax">{t('taxTitle')}</Link></Notice> : null}
     </div>

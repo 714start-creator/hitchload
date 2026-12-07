@@ -87,6 +87,7 @@ export interface OrderRow {
   delivery_start: string | null;
   delivery_end: string | null;
   recipient_name: string | null;
+  sms_updates?: boolean;
   recipient_phone: string | null;
   price_cents: number;
   agreed_cents: number | null;
@@ -104,6 +105,7 @@ export interface OrderRow {
   transfer_id: string | null;
   paid_out_at: string | null;
   payout_held_reason: string | null;
+  payout_due_at: string | null;
   en_route_at: string | null;
   picked_up_at: string | null;
   pin_attempts: number;
@@ -238,6 +240,7 @@ export function orderDto(o: OrderRow, viewer: Viewer, x: OrderExtras = {}) {
       pin: o.status === 'delivered' || o.status === 'cancelled' || (viewer === 'client' && !(x.photos ?? []).some((f) => f.stage === 'delivery')) ? null : o.pin,
       awaitingPin: (o.status === 'picked_up' || o.status === 'in_transit') && (x.photos ?? []).some((f) => f.stage === 'delivery'),
       recipientName: o.recipient_name,
+      smsUpdates: o.sms_updates === true,
       recipientPhone: o.recipient_phone,
       insuranceCents: o.insurance_cents,
       clientFeeCents: o.client_fee_cents,
@@ -258,6 +261,7 @@ export function orderDto(o: OrderRow, viewer: Viewer, x: OrderExtras = {}) {
     driverCompCents: viewer === 'driver' ? o.driver_comp_cents : null,
     paidOutAt: viewer === 'driver' ? o.paid_out_at : null,
     payoutHeldReason: viewer === 'driver' ? o.payout_held_reason : null,
+    payoutDueAt: viewer === 'driver' ? o.payout_due_at : null,
   };
 }
 

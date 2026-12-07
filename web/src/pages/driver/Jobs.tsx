@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { api, ApiError } from '../../lib/api';
 import { Link, navigate, useApp, useLoad, useNow } from '../../lib/app';
 import { Chat } from '../../lib/chat';
-import { directionsUrl, dollarsToCents, money, windowText } from '../../lib/format';
+import { dayTime, directionsUrl, dollarsToCents, money, windowText } from '../../lib/format';
 import { Button, Card, Countdown, Empty, ErrorBox, Field, Loading, Notice, PageHead, PhotoUpload, RequireAuth, RouteLine, StatusPill, Steps, DeliveryLine } from '../../lib/ui';
 import { RateBox, DisputeBox } from '../Orders';
 import { DriverNav } from './Feed';
@@ -194,6 +194,7 @@ function JobPage({ id }: { id: string }) {
               <div className="row between"><span>{t('youGet')}</span><b className="money big">{money(o.driverNetCents ?? 0)}</b></div>
               {o.driverCompCents ? <div className="row between small"><span className="muted">{t('cancelOrder')}</span><span className="money">{money(o.driverCompCents)}</span></div> : null}
               {o.payoutHeldReason ? <Notice>{t('payoutHeld', { reason: o.payoutHeldReason })}</Notice> : null}
+              {o.status === 'delivered' && o.payoutDueAt && !o.payoutHeldReason && new Date(o.payoutDueAt).getTime() > Date.now() ? <p className="small muted" id="payout-due">{t('payoutDueOn', { date: dayTime(o.payoutDueAt, lang) })}</p> : null}
               {o.payoutHeldReason === 'tax_info_missing' || (o.payoutHeldReason && !me?.driver?.taxInfo) ? <Link to="/driver/tax" className="btn small">{t('taxTitle')}</Link> : null}
             </Card>
           ) : null}

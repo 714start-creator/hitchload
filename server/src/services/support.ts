@@ -105,6 +105,8 @@ export const resolveSchema = z.object({
   resolution: z.string().trim().min(3).max(1000),
   action: z.enum(['none', 'refund', 'no_show']).default('none'),
   refundCents: z.number().int().min(1).optional(),
+  /** the refund is the driver's fault: deduct it from the driver's payouts (Driver Agreement 6.6) */
+  chargeDriver: z.boolean().optional(),
 });
 
 export async function resolveDispute(ctx: Ctx, adminId: string, disputeId: string, p: z.infer<typeof resolveSchema>) {
@@ -123,6 +125,10 @@ export async function resolveDispute(ctx: Ctx, adminId: string, disputeId: strin
     if (p.refundCents > refundable) throw bad('refund_too_large', `At most ${fmtCad(refundable)} can be refunded`);
     await ctx.payments.refund({ paymentIntentId: o.payment_intent_id, amountCents: p.refundCents, idempotencyKey: `refund-dispute-${d.id}` });
     await ctx.db.query('INSERT INTO order_events(order_id, actor_id, type, data) VALUES ($1, $2, $3, $4)', [o.id, adminId, 'admin_refund', { amountCents: p.refundCents, disputeId: d.id }]);
+    if (p.chargeDriver && o.driver_id) {
+      const { addCharge } = await import('./charges.js');
+      await addCharge(ctx, adminId, o.driver_id, { kind: 'refund', orderId: o.id, amountCents: p.refundCents, reason: p.resolution.slice(0, 500) });
+    }
   }
   if (p.action === 'no_show') {
     if (o.status !== 'agreed') throw conflict('bad_status', 'No-show applies to confirmed orders that were not picked up');

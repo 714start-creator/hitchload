@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { broadcastAfterProWindow, expireOpenOrders, expireTripRequests, insuranceCheck } from '../src/services/workers.js';
-import { ADMIN_PHONE, client, expectError, JPEG, places, signIn, startTestApp, type TestApp } from './helpers.js';
+import { ADMIN_PHONE, client, customer, expectError, JPEG, places, signIn, startTestApp, type TestApp } from './helpers.js';
 
 let app: TestApp;
 let admin: Awaited<ReturnType<typeof signIn>>;
@@ -506,4 +506,28 @@ test('order-update texts only with the opt-in box ticked; every text names Hitch
   await signIn(app, '7805550711', false);
   assert.equal((await again.api.get('/v1/me')).smsOptIn, false, 'an unticked box does not turn texts back on');
   assert.equal(smsText('Hitchload', 'Hitchload: a delivery is on the way.', 'ru'), 'Hitchload: a delivery is on the way. Отписаться: STOP');
+});
+
+test('"Text me about this order": off by default; when on, only that order\'s key updates go out by text', async () => {
+  const { notify } = await import('../src/services/notify.js');
+  const c = await customer(app, '7805550712', 'Olga Ordersms');
+  await c.api.patch('/v1/me', { smsOptIn: false });
+  const base = { pickup: places.ikeaEdmonton, dropoff: places.secord, size: 'S', declaredValueCents: 0, insured: false, priceCents: 5000 };
+  const win = { windowStart: new Date(app.ctx.now().getTime() + 3_600_000).toISOString(), windowEnd: new Date(app.ctx.now().getTime() + 3 * 3_600_000).toISOString() };
+  const plain = await c.api.post('/v1/orders', { ...base, ...win });
+  const texted = await c.api.post('/v1/orders', { ...base, ...win, smsUpdates: true });
+  assert.equal(plain.smsUpdates, false, 'never on in advance');
+  assert.equal(texted.smsUpdates, true);
+  const mine = () => app.sms.filter((m) => m.phone === '+17805550712').length;
+  app.sms.length = 0;
+  await notify(app.ctx, c.user.id, 'delivered', { number: plain.number }, { orderId: plain.id });
+  assert.equal(mine(), 0, 'order without the switch: no text');
+  await notify(app.ctx, c.user.id, 'delivered', { number: texted.number }, { orderId: texted.id });
+  await notify(app.ctx, c.user.id, 'picked_up', { number: texted.number }, { orderId: texted.id });
+  assert.equal(mine(), 2, 'switched-on order: key updates by text');
+  await notify(app.ctx, c.user.id, 'chat_message', { number: texted.number, text: 'hi' }, { orderId: texted.id });
+  await notify(app.ctx, c.user.id, 'cancelled_refund', { number: texted.number, amount: '$1' }, { orderId: texted.id, sms: false });
+  assert.equal(mine(), 2, 'chat and email-only notices stay off SMS');
+  await c.api.post(`/v1/orders/${plain.id}/cancel`);
+  await c.api.post(`/v1/orders/${texted.id}/cancel`);
 });

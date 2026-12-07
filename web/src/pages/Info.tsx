@@ -42,7 +42,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <h2>Side hustle or full days</h2>
       <p>Drive when it suits you: an evening run across town, the trip to another city you already planned, or a backhaul instead of coming home empty. There are no shifts and no minimums.</p>
       <h2>What you earn</h2>
-      <p>You keep {100 - v.dfee}% of the agreed price. The platform fee is {v.dfee}%. After delivery your earnings go to your Stripe balance; Stripe pays them out to your bank once a week, on Fridays.</p>
+      <p>You keep {100 - v.dfee}% of the agreed price. The platform fee is {v.dfee}%. Your earnings for a job go to your Stripe balance 72 hours after delivery: that is the time the customer has to report a problem. Stripe then pays them out to your bank once a week, on Fridays.</p>
       <h2>Two levels</h2>
       <ul>
         <li><b>Basic</b>: with your acceptance of full liability for the goods, loads worth up to $3,000 with a personal auto policy and up to $50,000 with a commercial auto policy; with a cargo insurance policy, up to $100,000.</li>
@@ -94,7 +94,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
         <li><b>Service fee: {v.fee}%</b> of the driver price, at least {v.feeMin}, charged with the order.</li>
       </ul>
       <h2>For drivers</h2>
-      <p>Platform fee <b>{v.dfee}%</b> of the agreed price. You receive the rest after delivery.</p>
+      <p>Platform fee <b>{v.dfee}%</b> of the agreed price. You receive the rest 72 hours after delivery, if the customer has not reported a problem, minus any fines you owe; Stripe sends it to your bank on Fridays.</p>
       <h2>Cancellation by the customer</h2>
       <table className="table">
         <tbody>
@@ -126,7 +126,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <h2>What cannot be sent</h2>
       <p>Dangerous goods (explosives, flammable liquids, gas cylinders, corrosives), weapons and ammunition, illegal items, cannabis and alcohol, prescription drugs, cash, live animals, human remains, and anything a driver is not allowed to carry by law. Full list: <Link to="/prohibited-items">Prohibited Items Policy</Link>.</p>
       <h2>Problems</h2>
-      <p>Use “Report a problem” on the order page or write to <a href={`mailto:${v.email}`}>{v.email}</a>. Payments for disputed orders can be held while we review them.</p>
+      <p>Use “Report a problem” on the order page or write to <a href={`mailto:${v.email}`}>{v.email}</a>. The driver is paid 72 hours after delivery, so report damage as soon as you see it; a payout stays on hold while a problem is being reviewed.</p>
     </>
   ),
   faq: (v) => (
@@ -140,6 +140,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <h3>Is my item insured?</h3><p>The driver’s policy covers it up to its limits. Enter the item’s real value when you order: a Basic driver can only take a load within their coverage limit.</p>
       <h3>Which cities do you cover?</h3><p>Alberta for now: local deliveries in Alberta cities and trips between them (for example Edmonton–Calgary). Other provinces will follow. Availability depends on drivers on your route; route alerts tell you when one appears. See <Link to="/cities">cities</Link>.</p>
       <h3>I am a driver. Do I need a commercial licence?</h3><p>For most cars, SUVs, pickups and vans a regular licence is enough. Heavier vehicles and interprovincial commercial trips may need a carrier safety certificate; check your province’s rules.</p>
+      <h3>I am a driver. When do I get paid?</h3><p>72 hours after delivery, if the customer has not reported a problem. The money then goes to your Stripe balance and Stripe sends it to your bank on the next Friday. Fines, if any, are deducted first and shown on your Earnings page.</p>
       <h3>Why do you ask drivers for a SIN or BN?</h3><p>Canadian law requires platforms to report sellers’ earnings to CRA every year. Without it we must hold payouts.</p>
     </>
   ),
@@ -152,7 +153,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <p className="lead">Укажите маршрут, по которому едете. Мы покажем грузы по пути и сообщим тем, кому нужно что-то отправить по этому направлению, что вы едете. Когда ехать — решаете вы, груз находим мы.</p>
       <div className="row"><Link to={v.driveTo} className="btn primary">Подать анкету</Link><Link to="/loads" className="btn">Открытые грузы</Link></div>
       <h2>Сколько вы получаете</h2>
-      <p>Вам остаётся {100 - v.dfee}% согласованной цены. Комиссия платформы — {v.dfee}%. После доставки заработок поступает на ваш баланс в Stripe, а на банковский счёт Stripe выплачивает его раз в неделю, по пятницам.</p>
+      <p>Вам остаётся {100 - v.dfee}% согласованной цены. Комиссия платформы — {v.dfee}%. Заработок за заказ поступает на ваш баланс в Stripe через 72 часа после доставки: это время, за которое клиент может сообщить о проблеме. На банковский счёт Stripe выплачивает его раз в неделю, по пятницам.</p>
       <h2>Два уровня</h2>
       <ul>
         <li><b>Basic</b>: с согласием нести полную ответственность за груз — с личным автополисом грузы стоимостью до $3 000, с коммерческим — до $50 000; с полисом на груз — до $100 000.</li>
@@ -204,7 +205,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
         <li><b>Сервисный сбор: {v.fee}%</b> от цены водителю, но не меньше {v.feeMin}, списывается вместе с заказом.</li>
       </ul>
       <h2>Для водителей</h2>
-      <p>Комиссия платформы <b>{v.dfee}%</b> от согласованной цены. Остальное вы получаете после доставки.</p>
+      <p>Комиссия платформы <b>{v.dfee}%</b> от согласованной цены. Остальное вы получаете через 72 часа после доставки, если клиент не сообщил о проблеме, за вычетом штрафов, если они есть; на банковский счёт Stripe переводит по пятницам.</p>
       <h2>Отмена клиентом</h2>
       <table className="table">
         <tbody>
@@ -236,7 +237,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <h2>Что нельзя отправлять</h2>
       <p>Опасные грузы (взрывчатые вещества, легковоспламеняющиеся жидкости, газовые баллоны, едкие вещества), оружие и боеприпасы, незаконные предметы, каннабис и алкоголь, рецептурные лекарства, наличные, живых животных, останки и всё, что водителю запрещено перевозить по закону. Полный список: <Link to="/prohibited-items">Prohibited Items Policy</Link> (на английском).</p>
       <h2>Проблемы</h2>
-      <p>Нажмите «Сообщить о проблеме» на странице заказа или напишите на <a href={`mailto:${v.email}`}>{v.email}</a>. На время разбора оплата по спорному заказу может быть задержана.</p>
+      <p>Нажмите «Сообщить о проблеме» на странице заказа или напишите на <a href={`mailto:${v.email}`}>{v.email}</a>. Водитель получает оплату через 72 часа после доставки, поэтому сообщайте о повреждении сразу; пока проблема разбирается, выплата водителю задержана.</p>
     </>
   ),
   faq: (v) => (
@@ -248,6 +249,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <h3>Застрахован ли мой груз?</h3><p>Его покрывает полис водителя в пределах лимитов. Указывайте реальную стоимость груза: водитель Basic может взять только груз в пределах своего лимита.</p>
       <h3>В каких городах вы работаете?</h3><p>Пока только Альберта: доставка по городу и между городами Альберты (например, Эдмонтон–Калгари). Другие провинции добавим позже. Наличие водителей зависит от маршрута; оповещения сообщат, когда водитель появится.</p>
       <h3>Я водитель. Нужны ли коммерческие права?</h3><p>Для большинства легковых, внедорожников, пикапов и фургонов достаточно обычных прав. Для тяжёлых машин и коммерческих поездок между провинциями может понадобиться сертификат безопасности перевозчика; проверьте правила своей провинции.</p>
+      <h3>Я водитель. Когда я получу деньги?</h3><p>Через 72 часа после доставки, если клиент не сообщил о проблеме. Деньги поступают на баланс Stripe, и Stripe переводит их на ваш счёт в ближайшую пятницу. Штрафы, если они есть, вычитаются первыми и видны на странице «Заработок».</p>
       <h3>Зачем водителям указывать SIN или BN?</h3><p>Закон Канады обязывает платформы ежегодно сообщать в CRA о доходах продавцов. Без этого мы обязаны задерживать выплаты.</p>
     </>
   ),
@@ -268,7 +270,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       <h2>Revenu d’appoint ou journées complètes</h2>
       <p>Conduisez quand ça vous convient : une course en ville le soir, le trajet vers une autre ville que vous aviez déjà prévu, ou un chargement de retour au lieu de rentrer à vide. Pas de quarts de travail, pas de minimum.</p>
       <h2>Ce que vous gagnez</h2>
-      <p>Vous gardez {100 - v.dfee} % du prix convenu. Les frais de la plateforme sont de {v.dfee} %. Après la livraison, vos gains arrivent sur votre solde Stripe ; Stripe les verse sur votre compte bancaire une fois par semaine, le vendredi.</p>
+      <p>Vous gardez {100 - v.dfee} % du prix convenu. Les frais de la plateforme sont de {v.dfee} %. Vos gains pour une course arrivent sur votre solde Stripe 72 heures après la livraison : c’est le délai dont dispose le client pour signaler un problème. Stripe les verse ensuite sur votre compte bancaire une fois par semaine, le vendredi.</p>
       <h2>Deux niveaux</h2>
       <ul>
         <li><b>Basic</b> : en acceptant l’entière responsabilité de la marchandise, des chargements d’une valeur jusqu’à 3 000 $ avec une assurance auto personnelle et jusqu’à 50 000 $ avec une assurance auto commerciale ; avec une assurance marchandise, jusqu’à 100 000 $.</li>
@@ -320,7 +322,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
         <li><b>Frais de service : {v.fee} %</b> du prix du chauffeur, au minimum {v.feeMin}, débités avec la commande.</li>
       </ul>
       <h2>Pour les chauffeurs</h2>
-      <p>Frais de plateforme : <b>{v.dfee} %</b> du prix convenu. Vous recevez le reste après la livraison.</p>
+      <p>Frais de plateforme : <b>{v.dfee} %</b> du prix convenu. Vous recevez le reste 72 heures après la livraison, si le client n’a signalé aucun problème, moins les pénalités éventuelles ; Stripe le verse à votre banque le vendredi.</p>
       <h2>Annulation par le client</h2>
       <table className="table">
         <tbody>
@@ -352,7 +354,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       <h2>Ce qu’on ne peut pas envoyer</h2>
       <p>Matières dangereuses (explosifs, liquides inflammables, bonbonnes de gaz, corrosifs), armes et munitions, objets illégaux, cannabis et alcool, médicaments sur ordonnance, argent comptant, animaux vivants, restes humains, et tout ce qu’un chauffeur n’a pas le droit de transporter. Liste complète : <Link to="/prohibited-items">Politique sur les articles interdits</Link>.</p>
       <h2>Problèmes</h2>
-      <p>Utilisez « Signaler un problème » sur la page de la commande ou écrivez à <a href={`mailto:${v.email}`}>{v.email}</a>. Les paiements des commandes en litige peuvent être retenus pendant l’examen.</p>
+      <p>Utilisez « Signaler un problème » sur la page de la commande ou écrivez à <a href={`mailto:${v.email}`}>{v.email}</a>. Le chauffeur est payé 72 heures après la livraison : signalez un dommage dès que vous le voyez ; le versement reste retenu pendant l’examen d’un problème.</p>
     </>
   ),
   faq: (v) => (
@@ -366,6 +368,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       <h3>Mon article est-il assuré ?</h3><p>L’assurance du chauffeur le couvre jusqu’à ses limites. Indiquez la valeur réelle de l’article : un chauffeur Basic ne peut prendre qu’un chargement dans sa limite de couverture.</p>
       <h3>Quelles villes desservez-vous ?</h3><p>L’Alberta pour l’instant : livraisons locales dans les villes de l’Alberta et trajets entre elles (par exemple Edmonton–Calgary). Les autres provinces suivront. La disponibilité dépend des chauffeurs sur votre trajet ; les alertes vous préviennent quand un chauffeur apparaît. Voir les <Link to="/cities">villes</Link>.</p>
       <h3>Je suis chauffeur. Ai-je besoin d’un permis commercial ?</h3><p>Pour la plupart des voitures, VUS, pick-up et fourgonnettes, un permis ordinaire suffit. Les véhicules plus lourds et les trajets commerciaux entre provinces peuvent exiger un certificat de sécurité de transporteur ; vérifiez les règles de votre province.</p>
+      <h3>Je suis chauffeur. Quand suis-je payé ?</h3><p>72 heures après la livraison, si le client n’a signalé aucun problème. L’argent arrive alors sur votre solde Stripe et Stripe le verse à votre banque le vendredi suivant. Les pénalités éventuelles sont déduites d’abord et affichées dans votre page Revenus.</p>
       <h3>Pourquoi demandez-vous un NAS ou un NE aux chauffeurs ?</h3><p>La loi canadienne oblige les plateformes à déclarer chaque année les revenus des vendeurs à l’ARC. Sans ce numéro, nous devons retenir les paiements.</p>
     </>
   ),

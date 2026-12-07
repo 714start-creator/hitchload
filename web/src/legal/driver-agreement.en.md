@@ -1,6 +1,6 @@
 # Driver Agreement
 
-**Version 2026-12-07.2 · Effective December 7, 2026**
+**Version 2026-12-07.3 · Effective December 7, 2026**
 
 This Driver Agreement (the "Agreement") is between you, an independent driver ("you", the "Driver"), and Artur Udovichenko, a sole proprietor carrying on business in Alberta, Canada, under the name Hitchload Services ("Hitchload", "we", "us"). It applies when you apply to drive or take any delivery through hitchload.ca or our apps (the "Platform"). The [Terms of Service](/terms), the [Privacy Policy](/privacy) and the [Prohibited Items Policy](/prohibited-items) also apply to you. If this Agreement and the Terms of Service conflict on a matter concerning Drivers, this Agreement prevails.
 
@@ -90,13 +90,13 @@ By ticking the box to accept this Agreement, you agree to it.
 
 6.2 **Cancellations.** If a Customer cancels after you confirm, you receive the share set out in the Terms of Service (5%, 30% or 40% of the agreed price, depending on timing and no-show), less the platform fee that applies to that amount.
 
-6.3 **Payment collection.** You appoint Hitchload as your limited payment collection agent to receive payments from Customers on your behalf. A Customer's payment to Hitchload satisfies the Customer's obligation to pay you for that delivery. Hitchload pays your earnings to your Stripe account after the delivery is completed.
+6.3 **Payment collection.** You appoint Hitchload as your limited payment collection agent to receive payments from Customers on your behalf. A Customer's payment to Hitchload satisfies the Customer's obligation to pay you for that delivery. Hitchload pays your earnings to your Stripe account **72 hours after the delivery is completed** (the "review period"). The review period gives the Customer time to report damage, loss or another problem before the money leaves the Platform. If no problem is reported and no hold under section 6.5 applies, the payout is released automatically when the review period ends.
 
-6.4 **Stripe.** Payouts are made through Stripe Connect. You must accept the Stripe Connected Account Agreement, which includes the Stripe Terms of Service (the "Stripe Services Agreement"), and keep a valid Canadian bank account on file. Stripe pays your balance to your bank **once a week, on Fridays**. Stripe may apply a waiting period to new accounts.
+6.4 **Stripe.** Payouts are made through Stripe Connect. You must accept the Stripe Connected Account Agreement, which includes the Stripe Terms of Service (the "Stripe Services Agreement"), and keep a valid Canadian bank account on file. Stripe pays your balance to your bank **once a week, on Fridays**, so money released after the review period reaches your bank on the next weekly payout. Stripe may apply a waiting period to new accounts.
 
-6.5 **Holds.** Hitchload may hold a payout: while you have not provided a valid SIN or business number; while your payout account is not enabled; while a dispute about the order is open; or where we reasonably suspect fraud or a breach of this Agreement. Held payouts are released when the reason is resolved.
+6.5 **Holds.** Hitchload may hold a payout: while you have not provided a valid SIN or business number; while your payout account is not enabled; during the 72-hour review period after delivery; while a dispute about the order is open, even if it is opened during the review period; or where we reasonably suspect fraud or a breach of this Agreement. Held payouts are released when the reason is resolved.
 
-6.6 **Set-off and recovery.** If, under a dispute decision, a Customer is refunded because of your non-delivery, late delivery, damage, loss or breach, if a fee or cost is due from you under sections 3.7, 3.8, 7.2 or 8.3, or if you are paid in error, you authorize Hitchload to recover that amount by deducting it from your future payouts, by reversing the related Stripe transfer, or by invoicing you. Hitchload will tell you the amount and the reason.
+6.6 **Set-off and recovery.** If, under a dispute decision, a Customer is refunded because of your non-delivery, late delivery, damage, loss or breach, if a fee or cost is due from you under sections 3.7, 3.8, 7.2 or 8.3, or if you are paid in error, you authorize Hitchload to recover that amount by holding it from your current and future payouts (oldest amount first), by reversing the related Stripe transfer, or by invoicing you. Hitchload will tell you the amount and the reason, records every such charge and its cancellation in its records, and shows outstanding amounts in your Earnings page. If you believe a charge is wrong, write to us within 30 days and we will review it; a charge made in error is cancelled.
 
 6.7 **Expenses.** You pay all costs of performing deliveries, including fuel, maintenance, insurance, phone and data, tolls and helpers.
 

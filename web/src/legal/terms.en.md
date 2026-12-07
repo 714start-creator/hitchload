@@ -1,6 +1,6 @@
 # Terms of Service
 
-**Version 2026-12-07.2 · Effective December 7, 2026**
+**Version 2026-12-07.3 · Effective December 7, 2026**
 
 These Terms of Service (the "Terms") are a binding agreement between you and Artur Udovichenko, a sole proprietor carrying on business in Alberta, Canada, under the name Hitchload Services ("Hitchload", "we", "us"). They govern your use of the website hitchload.ca, our apps and related services (together, the "Platform"). By creating an account, ticking the box to accept these Terms, or using the Platform, you agree to these Terms, the [Privacy Policy](/privacy) and the [Prohibited Items Policy](/prohibited-items). If you do not agree, do not use the Platform.
 
@@ -123,7 +123,7 @@ Deliveries arranged off the Platform are not covered by these Terms, by payment 
 
 9.1 Report a problem with an order using "Report a problem" on the order page as soon as possible and **no later than 7 days** after the order is delivered or cancelled. Damage visible at delivery should be reported before giving the PIN. Hidden damage must be reported within 48 hours after delivery, with photos.
 
-9.2 Hitchload reviews the order photos, chat and events and may ask both parties for information. Hitchload may hold the Driver's payout, refund all or part of a payment, or apply the no-show rule. Our decision about refunds and payouts made from the Platform is final as to those Platform payments, but it does not stop either party from pursuing a claim against the other party.
+9.2 Hitchload reviews the order photos, chat and events and may ask both parties for information. Hitchload may hold the Driver's payout, refund all or part of a payment, or apply the no-show rule. The Driver's payout for a delivered order is released **72 hours after delivery**; a problem reported before then keeps the payout on hold until Hitchload decides. A problem reported later, within the period in section 9.1, is still reviewed, and any refund owed because of the Driver may be recovered from the Driver's future payouts. Our decision about refunds and payouts made from the Platform is final as to those Platform payments, but it does not stop either party from pursuing a claim against the other party.
 
 9.3 **Claims for loss of or damage to an item are claims against the Driver**, who is responsible for the item while it is in the Driver's care and who must carry insurance under the Driver Agreement. Unless the law provides otherwise, the Driver's liability for an item is limited to its declared value, up to the maximum value accepted for the order. Hitchload will give the Customer the information reasonably needed to make a claim against the Driver and the Driver's insurer.
 
@@ -160,7 +160,7 @@ You will indemnify and hold harmless Hitchload from any claim, loss, fine or cos
 
 ## 14. Text messages and notifications
 
-14.1 By requesting a sign-in code you agree to receive a one-time code by text message. Texts about your orders and account are sent only if you tick "Text me order updates" on the sign-in page or turn on order updates in your account; this box is never ticked in advance and is not required to use the Platform. Message frequency varies with your orders (usually 2–5 texts per order). Message and data rates may apply. Reply STOP to stop texts, START to resume and HELP for help. If you stop texts you will not receive sign-in codes. Carriers are not liable for delayed or undelivered messages.
+14.1 By requesting a sign-in code you agree to receive a one-time code by text message. Texts about your orders and account are sent only if you tick "Text me order updates" on the sign-in page or turn on order updates in your account, or switch on "Text me about this order" when you create an order (that choice covers only that order). These options are never turned on in advance and are not required to use the Platform. Message frequency varies with your orders (usually 2–5 texts per order). Message and data rates may apply. Reply STOP to stop texts, START to resume and HELP for help. If you stop texts you will not receive sign-in codes. Carriers are not liable for delayed or undelivered messages.
 
 14.2 You agree to receive notices, receipts and these Terms electronically, by email, in the app or on the website.
 
