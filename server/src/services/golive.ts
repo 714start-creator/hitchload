@@ -23,3 +23,20 @@ export async function resetTestDataOnFirstLiveStart(ctx: Ctx, secretKey: string 
   ctx.log('Live Stripe key: test orders, trips, demo accounts and sandbox Stripe ids were removed (one time).');
   return true;
 }
+
+const WEEKLY = 'weekly_payouts_v1';
+
+/** Payout accounts made before weekly payouts: switch them once (new ones are set when created). */
+export async function switchToWeeklyPayouts(ctx: Ctx): Promise<number> {
+  const [done] = await ctx.db.query<{ value: string }>('SELECT value FROM app_state WHERE key = $1', [WEEKLY]);
+  if (done) return 0;
+  const rows = await ctx.db.query<{ stripe_account_id: string }>(
+    `SELECT stripe_account_id FROM drivers WHERE stripe_account_id IS NOT NULL AND stripe_account_id NOT LIKE 'acct\\_fake\\_%'`,
+  );
+  let ok = 0;
+  for (const r of rows) if (await ctx.payments.setWeeklyPayouts(r.stripe_account_id)) ok++;
+  // retried on the next start if Stripe refused any of them
+  if (ok === rows.length) await ctx.db.query('INSERT INTO app_state(key, value) VALUES ($1, $2) ON CONFLICT (key) DO NOTHING', [WEEKLY, ctx.now().toISOString()]);
+  ctx.log(`Weekly payouts: ${ok} of ${rows.length} driver accounts switched.`);
+  return ok;
+}

@@ -4,7 +4,7 @@ import { createDb } from './db/index.js';
 import { migrate } from './db/migrate.js';
 import { startWorkers } from './services/workers.js';
 import { dropStandInPaymentIds } from './services/payouts.js';
-import { resetTestDataOnFirstLiveStart } from './services/golive.js';
+import { resetTestDataOnFirstLiveStart, switchToWeeklyPayouts } from './services/golive.js';
 
 const cfg = loadConfig();
 const db = await createDb(cfg.databaseUrl);
@@ -17,6 +17,7 @@ const ctx = createContext(cfg, db);
 if (ctx.payments.kind === 'stripe') await dropStandInPaymentIds(ctx);
 // first start with live keys: test data goes, once
 await resetTestDataOnFirstLiveStart(ctx, cfg.stripe.secretKey);
+void switchToWeeklyPayouts(ctx).catch((e) => ctx.log(`Weekly payouts: ${e instanceof Error ? e.message : e}`));
 const server = createApp(ctx);
 const stopWorkers = startWorkers(ctx);
 

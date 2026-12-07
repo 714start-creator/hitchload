@@ -32,6 +32,8 @@ export interface Payments {
   createConnectedAccount(a: { userId: string; email: string | null; phone: string; name?: string | null; profileUrl?: string }): Promise<string>;
   onboardingLink(accountId: string, returnUrl: string, refreshUrl: string, profileUrl?: string): Promise<string>;
   accountPayoutsEnabled(accountId: string): Promise<boolean>;
+  /** Weekly payout schedule on the driver's account. False when Stripe refused it. */
+  setWeeklyPayouts(accountId: string): Promise<boolean>;
   createIdentitySession(a: { userId: string; returnUrl: string }): Promise<{ id: string; url: string; clientSecret: string }>;
   parseWebhook(raw: Buffer, signature: string | undefined): StripeEvent | null;
 }
@@ -108,11 +110,13 @@ export function createStripePayments(secretKey: string, webhookSecrets: string |
    * Drivers are paid out once a week (one payout fee per week instead of one per delivery).
    * Balance Settings is the payout-settings API for Accounts v2. Best effort: a failure must not block onboarding.
    */
-  async function weeklyPayouts(accountId: string) {
+  async function weeklyPayouts(accountId: string): Promise<boolean> {
     try {
       await call('POST', '/balance_settings', { payments: { payouts: { schedule: { interval: 'weekly', weekly_payout_days: [payoutDay] } } } }, { account: accountId, version: VERSION_V2 });
+      return true;
     } catch (e) {
       console.warn(`payout schedule for ${accountId}: ${e instanceof Error ? e.message : e}`);
+      return false;
     }
   }
 
@@ -228,6 +232,7 @@ export function createStripePayments(secretKey: string, webhookSecrets: string |
         return link.url as string;
       }
     },
+    setWeeklyPayouts: (accountId) => weeklyPayouts(accountId),
     async accountPayoutsEnabled(accountId) {
       try {
         const acct = await callV2('GET', `/v2/core/accounts/${accountId}?include=configuration.recipient`);
@@ -342,6 +347,10 @@ export function createFakePayments(): FakePayments {
     async onboardingLink(accountId) {
       accountsReady.add(accountId); // dev: onboarding completes instantly
       return `https://connect.stripe.test/onboarding/${accountId}`;
+    },
+    async setWeeklyPayouts(accountId) {
+      rec('weeklyPayouts', { accountId });
+      return true;
     },
     async accountPayoutsEnabled(accountId) {
       return accountsReady.has(accountId);

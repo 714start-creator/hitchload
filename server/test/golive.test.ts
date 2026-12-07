@@ -1,8 +1,8 @@
 // Switching to live Stripe keys removes test data exactly once.
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
-import { resetTestDataOnFirstLiveStart } from '../src/services/golive.js';
-import { customer, places, startTestApp, type TestApp } from './helpers.js';
+import { resetTestDataOnFirstLiveStart, switchToWeeklyPayouts } from '../src/services/golive.js';
+import { customer, onboardDriver, places, startTestApp, type TestApp } from './helpers.js';
 
 let app: TestApp;
 before(async () => {
@@ -37,4 +37,14 @@ test('first live start clears test orders, demo users and sandbox ids; later sta
   assert.equal(o.number, 1, 'order numbers start again');
   assert.equal(await resetTestDataOnFirstLiveStart(app.ctx, 'sk_live_x'), false);
   assert.equal((await db.query('SELECT 1 FROM orders')).length, 1);
+});
+
+test('existing driver payout accounts are switched to weekly payouts once', async () => {
+  const d = await onboardDriver(app, '5875550142', { name: 'Weekly Driver', tier: 'basic' });
+  await app.ctx.db.query(`UPDATE drivers SET stripe_account_id = 'acct_real123' WHERE user_id = $1`, [d.id]);
+  const weekly = () => app.payments.calls.filter((c) => c.op === 'weeklyPayouts').map((c) => (c.args as { accountId: string }).accountId);
+  assert.equal(await switchToWeeklyPayouts(app.ctx), 1);
+  assert.deepEqual(weekly(), ['acct_real123']);
+  assert.equal(await switchToWeeklyPayouts(app.ctx), 0, 'only once');
+  assert.deepEqual(weekly(), ['acct_real123']);
 });
