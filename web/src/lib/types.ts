@@ -174,7 +174,7 @@ export interface Check {
 export interface DriverOverview {
   driver: DriverSelf;
   vehicles: { id: string; type: string; make: string; model: string; year: number; plate: string; maxSize: Size; needsFederalSfc: boolean }[];
-  documents: { id: string; kind: string; status: 'pending' | 'approved' | 'rejected'; insurer: string | null; expiresOn: string | null; note: string | null; riskAcknowledgedAt?: string | null; url?: string; pdf?: boolean; createdAt?: string }[];
+  documents: { id: string; kind: string; status: 'pending' | 'approved' | 'rejected'; insurer: string | null; expiresOn: string | null; note: string | null; riskAcknowledgedAt?: string | null; businessUseConfirmedAt?: string | null; url?: string; pdf?: boolean; createdAt?: string }[];
   checklist: Check[];
 }
 

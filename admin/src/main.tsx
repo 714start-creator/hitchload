@@ -314,7 +314,8 @@ function DriverDetail({ id, onChange }: { id: string; onChange: () => void }) {
       <div>
         <strong>{DOC_LABEL[doc.kind] ?? doc.kind}</strong> <Pill tone={STATUS_TONE[doc.status === 'approved' ? 'approved' : doc.status]}>{doc.status}</Pill>
         {doc.insurer ? <p className="small">{doc.insurer} · {doc.policyNumber} · until {doc.expiresOn}{doc.coverageCents ? ` · cargo ${money(doc.coverageCents)}` : ''}</p> : null}
-        {doc.kind === 'insurance_auto' && doc.riskAcknowledgedAt ? <p className="small">Driver confirmed the policy may not cover paid deliveries ({new Date(doc.riskAcknowledgedAt).toLocaleDateString('en-CA')})</p> : null}
+        {doc.riskAcknowledgedAt ? <p className="small">Driver accepted full liability for the goods ({new Date(doc.riskAcknowledgedAt).toLocaleDateString('en-CA')})</p> : null}
+        {doc.kind === 'insurance_auto' || doc.kind === 'insurance_commercial' ? <p className="small">{doc.businessUseConfirmedAt ? `Driver confirmed the policy covers paid deliveries / business use (${new Date(doc.businessUseConfirmedAt).toLocaleDateString('en-CA')}). Check the policy says so before approving.` : 'Business use NOT confirmed by the driver yet.'}</p> : null}
         {doc.note ? <p className="small muted">{doc.note}</p> : null}
         {!old ? (
           <div className="row">

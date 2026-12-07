@@ -402,6 +402,7 @@ function InsuranceForm({ data, act, invalid }: { data: DriverOverview; act: Act;
   const [expires, setExpires] = useState('');
   const [coverage, setCoverage] = useState('');
   const [riskAck, setRiskAck] = useState(false);
+  const [businessUse, setBusinessUse] = useState(false);
   const needsCoverage = kind === 'insurance_cargo';
   // auto policy: the driver accepts full liability for the goods (personal up to $3,000, commercial up to $50,000); a cargo policy: up to $100,000
   const personal = kind === 'insurance_auto' || kind === 'insurance_commercial';
@@ -410,7 +411,7 @@ function InsuranceForm({ data, act, invalid }: { data: DriverOverview; act: Act;
   const hasPolicy = policies.some((p) => p.status !== 'rejected');
   const [adding, setAdding] = useState(false);
   const showForm = !hasPolicy || adding;
-  const labels = { file: t('policyFile'), insurer: t('insurer'), policy: t('policyNumber'), expires: t('expiresOn'), coverage: t('coverage'), riskAck: t('riskAckShort') };
+  const labels = { file: t('policyFile'), insurer: t('insurer'), policy: t('policyNumber'), expires: t('expiresOn'), coverage: t('coverage'), riskAck: t('riskAckShort'), businessUse: t('businessUseShort') };
   const today = new Date().toISOString().slice(0, 10);
   const save = async () => {
     const errs: Errors = {
@@ -420,18 +421,19 @@ function InsuranceForm({ data, act, invalid }: { data: DriverOverview; act: Act;
       expires: !expires ? t('errRequired') : expires <= today ? t('errExpired') : '',
       coverage: needsCoverage && !dollarsToCents(coverage) ? t('errCoverage') : '',
       riskAck: personal && !riskAck ? t('errRiskAck') : '',
+      businessUse: personal && !businessUse ? t('errBusinessUse') : '',
     };
     if (!f.check(errs)) return;
     let fieldErr = false;
     const ok = await act(async () => {
       try {
-        await api.addDocument({ kind, fileKey: file[0]!.key, insurer, policyNumber: policy, expiresOn: expires, ...(needsCoverage ? { coverageCents: dollarsToCents(coverage) } : {}), ...(personal ? { riskAck: true } : {}) });
+        await api.addDocument({ kind, fileKey: file[0]!.key, insurer, policyNumber: policy, expiresOn: expires, ...(needsCoverage ? { coverageCents: dollarsToCents(coverage) } : {}), ...(personal ? { riskAck: true, businessUse: true } : {}) });
       } catch (e) {
-        if (f.fromServer(e, { policy_expired: 'expires', coverage_required: 'coverage', risk_ack_required: 'riskAck' }, { insurer: 'insurer', policyNumber: 'policy', expiresOn: 'expires', coverageCents: 'coverage', fileKey: 'file' })) { fieldErr = true; return; }
+        if (f.fromServer(e, { policy_expired: 'expires', coverage_required: 'coverage', risk_ack_required: 'riskAck', business_use_required: 'businessUse' }, { insurer: 'insurer', policyNumber: 'policy', expiresOn: 'expires', coverageCents: 'coverage', fileKey: 'file' })) { fieldErr = true; return; }
         throw e;
       }
     });
-    if (ok && !fieldErr) { setFile([]); setInsurer(''); setPolicy(''); setExpires(''); setCoverage(''); setRiskAck(false); setAdding(false); }
+    if (ok && !fieldErr) { setFile([]); setInsurer(''); setPolicy(''); setExpires(''); setCoverage(''); setRiskAck(false); setBusinessUse(false); setAdding(false); }
   };
   return (
     <div className={`card ${hasPolicy ? 'hl' : ''} ${invalid ? 'invalid' : ''}`} id="ins-card">
@@ -444,6 +446,13 @@ function InsuranceForm({ data, act, invalid }: { data: DriverOverview; act: Act;
             <span>{t(`dk_${p.kind}` as 'dk_insurance_auto')} · {p.insurer} · {p.expiresOn}</span>
           </span>
           <Pill tone={p.status === 'approved' ? 'go' : p.status === 'pending' ? 'wait' : 'bad'}>{t(p.status === 'approved' ? 'docApproved' : p.status === 'pending' ? 'docPending' : 'docRejected')}</Pill>
+        </div>
+      ))}
+      {/* auto policies saved before the business-use confirmation: confirm them here */}
+      {policies.filter((p) => (p.kind === 'insurance_auto' || p.kind === 'insurance_commercial') && p.status !== 'rejected' && !p.businessUseConfirmedAt).map((p) => (
+        <div key={`bu-${p.id}`} className="stack" id={`bu-${p.id}`}>
+          <Notice tone="bad">{t('businessUseMissing')}</Notice>
+          <Button small id={`bu-confirm-${p.id}`} onClick={() => act(() => api.confirmBusinessUse(p.id))}>{t('confirmBusinessUse')}</Button>
         </div>
       ))}
       {!showForm ? (
@@ -464,6 +473,7 @@ function InsuranceForm({ data, act, invalid }: { data: DriverOverview; act: Act;
       {personal ? (
         <>
           <Notice>{t('personalPolicyNote')}</Notice>
+          <Check id="ins-business-use" name="businessUse" error={f.errors.businessUse} checked={businessUse} onChange={(v) => { setBusinessUse(v); f.clear('businessUse'); }}>{t('businessUse')}</Check>
           <Check id="ins-risk-ack" name="riskAck" error={f.errors.riskAck} checked={riskAck} onChange={(v) => { setRiskAck(v); f.clear('riskAck'); }}>{t('riskAck')}</Check>
         </>
       ) : null}

@@ -39,7 +39,7 @@ test('a driver applies (API)', async () => {
   await s.api.post('/v1/driver/vehicles', { type: 'pickup', make: 'Ford', model: 'F-150', year: 2020, plate: 'CTX4444', registeredWeightKg: 3200, hasTrailer: false, equipment: ['straps'] });
   for (const d of [
     { kind: 'license_front' }, { kind: 'license_back' }, { kind: 'registration' }, { kind: 'background_check' }, { kind: 'vehicle_side' }, { kind: 'vehicle_rear' },
-    { kind: 'insurance_commercial', insurer: 'Intact', policyNumber: 'P-4444', expiresOn: '2027-06-30', riskAck: true },
+    { kind: 'insurance_commercial', insurer: 'Intact', policyNumber: 'P-4444', expiresOn: '2027-06-30', riskAck: true, businessUse: true },
     { kind: 'insurance_cargo', insurer: 'Aviva', policyNumber: 'C-4444', coverageCents: 1_000_000, expiresOn: '2027-06-30' },
   ]) await s.api.post('/v1/driver/documents', { ...d, fileKey: await up() });
   // the driver re-uploads the licence front: the old copy must not block the review

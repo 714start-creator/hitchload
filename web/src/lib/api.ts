@@ -109,6 +109,7 @@ export const api = {
   addVehicle: (p: Record<string, unknown>) => post('/v1/driver/vehicles', p),
   removeVehicle: (id: string) => call('DELETE', `/v1/driver/vehicles/${id}`),
   addDocument: (p: Record<string, unknown>) => post('/v1/driver/documents', p),
+  confirmBusinessUse: (docId: string) => post(`/v1/driver/documents/${docId}/business-use`, {}),
   saveTax: (p: { type: 'sin' | 'bn'; number: string; gstNumber?: string }) => post<DriverOverview>('/v1/driver/tax', p),
   quiz: () => get<{ id: string; question: string; options: string[] }[]>('/v1/driver/quiz'),
   agreement: (answers: Record<string, number>) => post<DriverOverview>('/v1/driver/agreement', { answers, acceptAgreement: true }),

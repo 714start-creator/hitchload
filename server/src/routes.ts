@@ -200,6 +200,7 @@ export function buildRouter(ctx: Ctx): Router {
     return { ok: true };
   });
   r.post('/v1/driver/documents', async (req) => drivers.addDocument(ctx, uid(req), parse(drivers.documentSchema, req.body)));
+  r.post('/v1/driver/documents/:id/business-use', async (req) => drivers.confirmBusinessUse(ctx, uid(req), id(req)));
   r.post('/v1/driver/tax', async (req) => drivers.saveTaxInfo(ctx, uid(req), parse(drivers.taxSchema, req.body)));
   r.get('/v1/driver/quiz', async (req) => drivers.quizFor(req.user!.lang));
   r.post('/v1/driver/agreement', async (req) => {

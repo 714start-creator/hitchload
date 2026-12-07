@@ -71,6 +71,7 @@ export interface DocRow {
   reviewed_at: string | null;
   created_at: string;
   risk_ack_at?: string | null;
+  business_use_at?: string | null;
 }
 
 export interface VehicleRow {
@@ -190,6 +191,8 @@ export const documentSchema = z.object({
   expiresOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   /** auto policy: "I carry full liability for the goods if they are damaged, lost or stolen" */
   riskAck: z.boolean().optional(),
+  /** auto policy: "my policy covers using this vehicle to carry goods for pay (business use)" */
+  businessUse: z.boolean().optional(),
 });
 
 export async function addDocument(ctx: Ctx, userId: string, p: z.infer<typeof documentSchema>) {
@@ -201,19 +204,30 @@ export async function addDocument(ctx: Ctx, userId: string, p: z.infer<typeof do
     if (INSURANCE_KINDS.includes(p.kind) && !OFFERED_POLICY.includes(p.kind)) throw bad('policy_kind_retired', 'Upload a personal auto, commercial auto or cargo policy');
     if ((p.kind === 'insurance_cargo' || p.kind === 'insurance_car_hauling') && !p.coverageCents) throw bad('coverage_required', 'Enter the cargo coverage limit');
     if (AUTO_POLICY.includes(p.kind) && p.riskAck !== true) throw bad('risk_ack_required', 'Confirm that you carry full liability for the goods if they are damaged, lost or stolen');
+    if (AUTO_POLICY.includes(p.kind) && p.businessUse !== true) throw bad('business_use_required', 'Confirm that your policy covers paid deliveries (business use)');
   }
   const row = await one<DocRow>(
     ctx.db,
-    `INSERT INTO documents(driver_id, kind, file_key, insurer, policy_number, coverage_cents, expires_on, risk_ack_at)
-     VALUES ($1,$2,$3,$4,$5,$6,$7, CASE WHEN $8::boolean THEN now() END) RETURNING *`,
-    [userId, p.kind, p.fileKey, p.insurer ?? null, p.policyNumber ?? null, p.coverageCents ?? null, p.expiresOn ?? null, AUTO_POLICY.includes(p.kind) && p.riskAck === true],
+    `INSERT INTO documents(driver_id, kind, file_key, insurer, policy_number, coverage_cents, expires_on, risk_ack_at, business_use_at)
+     VALUES ($1,$2,$3,$4,$5,$6,$7, CASE WHEN $8::boolean THEN now() END, CASE WHEN $9::boolean THEN now() END) RETURNING *`,
+    [userId, p.kind, p.fileKey, p.insurer ?? null, p.policyNumber ?? null, p.coverageCents ?? null, p.expiresOn ?? null, AUTO_POLICY.includes(p.kind) && p.riskAck === true, AUTO_POLICY.includes(p.kind) && p.businessUse === true],
   );
+  return docDto(row);
+}
+
+/** An auto policy uploaded before the business-use confirmation existed: the driver confirms it now. */
+export async function confirmBusinessUse(ctx: Ctx, userId: string, docId: string) {
+  const [row] = await ctx.db.query<DocRow>(
+    `UPDATE documents SET business_use_at = coalesce(business_use_at, now()) WHERE id = $1 AND driver_id = $2 AND kind = ANY($3::doc_kind[]) RETURNING *`,
+    [docId, userId, AUTO_POLICY],
+  );
+  if (!row) throw notFound('Policy not found');
   return docDto(row);
 }
 
 export const docDto = (d: DocRow, url?: string) => ({
   id: d.id, kind: d.kind, status: d.status, insurer: d.insurer, policyNumber: d.policy_number, coverageCents: d.coverage_cents,
-  expiresOn: d.expires_on, note: d.note, createdAt: d.created_at, riskAcknowledgedAt: d.risk_ack_at ?? null, url, pdf: /\.pdf$/i.test(d.file_key),
+  expiresOn: d.expires_on, note: d.note, createdAt: d.created_at, riskAcknowledgedAt: d.risk_ack_at ?? null, businessUseConfirmedAt: d.business_use_at ?? null, url, pdf: /\.pdf$/i.test(d.file_key),
 });
 
 // ---------------------------------------------------------------- tax info (CRA reporting)
@@ -376,7 +390,7 @@ export function checklist(d: DriverRow, vehicles: VehicleRow[], docs: DocRow[], 
     c('license', has(['license_front']) && has(['license_back'])),
     c('registration', has(['registration'])),
     // an auto policy, uploaded with the driver's acceptance of full liability for the goods
-    c('delivery_insurance', docs.some((x) => AUTO_POLICY.includes(x.kind) && x.risk_ack_at && x.status !== 'rejected' && (!x.expires_on || x.expires_on >= today))),
+    c('delivery_insurance', docs.some((x) => AUTO_POLICY.includes(x.kind) && x.risk_ack_at && x.business_use_at && x.status !== 'rejected' && (!x.expires_on || x.expires_on >= today))),
     c('identity', d.identity_status === 'verified' || d.identity_status === 'pending', true, false),
     c('identity_verified', d.identity_status === 'verified', false, true),
     // criminal record check: only when BACKGROUND_CHECK=on (off for now)

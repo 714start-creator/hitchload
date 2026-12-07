@@ -175,10 +175,19 @@ test('policies: personal auto up to $3,000, commercial auto up to $50,000 (both 
   // every kind of auto policy needs the liability confirmation
   for (const kind of ['insurance_auto', 'insurance_commercial']) {
     await expectError(s.api.post('/v1/driver/documents', { kind, fileKey: up.key, insurer: 'TD', policyNumber: 'X1', expiresOn: '2027-01-01' }), 400, 'risk_ack_required');
+    // …and the confirmation that it covers paid deliveries (business use)
+    await expectError(s.api.post('/v1/driver/documents', { kind, fileKey: up.key, insurer: 'TD', policyNumber: 'X1', expiresOn: '2027-01-01', riskAck: true }), 400, 'business_use_required');
   }
+  // a policy saved before this confirmation existed: the checklist waits for it, and the driver can confirm it later
+  const old = await s.api.post('/v1/driver/documents', { kind: 'insurance_auto', fileKey: up.key, insurer: 'TD', policyNumber: 'X0', expiresOn: '2027-01-01', riskAck: true, businessUse: true });
+  await app.ctx.db.query('UPDATE documents SET business_use_at = NULL WHERE id = $1', [old.id]);
+  const ckIns = async () => (await s.api.get('/v1/driver')).checklist.find((c: { key: string }) => c.key === 'delivery_insurance').done;
+  assert.equal(await ckIns(), false);
+  assert.ok((await s.api.post(`/v1/driver/documents/${old.id}/business-use`)).businessUseConfirmedAt);
+  assert.equal(await ckIns(), true);
   // the delivery endorsement and car-hauling policy are no longer offered
   for (const kind of ['insurance_endorsement', 'insurance_car_hauling']) {
-    await expectError(s.api.post('/v1/driver/documents', { kind, fileKey: up.key, insurer: 'TD', policyNumber: 'X1', expiresOn: '2027-01-01', riskAck: true, coverageCents: 100000 }), 400, 'policy_kind_retired');
+    await expectError(s.api.post('/v1/driver/documents', { kind, fileKey: up.key, insurer: 'TD', policyNumber: 'X1', expiresOn: '2027-01-01', riskAck: true, businessUse: true, coverageCents: 100000 }), 400, 'policy_kind_retired');
   }
   const p = await onboardDriver(app, '7805550932', { name: 'Pavlo Personal', tier: 'basic', personalPolicy: true, approve: false });
   const admin = await signIn(app, '+17800000001');
@@ -208,7 +217,7 @@ test('policies: personal auto up to $3,000, commercial auto up to $50,000 (both 
   assert.equal(f.find((i) => i.id === tooMuch.id)!.eligibility.lockReason, 'cargo_limit');
   // the driver adds a commercial auto policy; once accepted, items up to $50,000
   const upC = await p.api.post('/v1/uploads?purpose=document', JPEG, { 'Content-Type': 'image/jpeg' });
-  const comm = await p.api.post('/v1/driver/documents', { kind: 'insurance_commercial', fileKey: upC.key, insurer: 'Intact', policyNumber: 'K-1', expiresOn: '2027-06-30', riskAck: true });
+  const comm = await p.api.post('/v1/driver/documents', { kind: 'insurance_commercial', fileKey: upC.key, insurer: 'Intact', policyNumber: 'K-1', expiresOn: '2027-06-30', riskAck: true, businessUse: true });
   await admin.api.post(`/v1/admin/documents/${comm.id}/review`, { status: 'approved' });
   assert.equal((await p.api.get('/v1/driver')).driver.cargoLimitCents, 5_000_000);
   f = await feed();

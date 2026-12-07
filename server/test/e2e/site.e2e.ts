@@ -334,6 +334,7 @@ test('a new driver completes the application on the website', async () => {
   await p.getByText('With a personal auto policy you can take items worth up to $3,000', { exact: false }).waitFor();
   await p.click('#ins-save');
   await p.locator('[data-field=riskAck].invalid', { hasText: 'Tick this box to accept liability for the goods' }).waitFor();
+  await p.locator('[data-field=businessUse].invalid', { hasText: 'Confirm that the policy covers paid deliveries.' }).waitFor();
   await p.locator('[data-field=insurer].invalid').waitFor();
   await p.locator('[data-field=file].invalid', { hasText: 'Upload this photo' }).waitFor();
   await p.fill('#ins-insurer', 'Intact');
@@ -341,6 +342,7 @@ test('a new driver completes the application on the website', async () => {
   await p.fill('#ins-expires', '2027-12-31');
   await p.setInputFiles('#ins-file', PHOTO);
   await p.locator('#ins-file').locator('xpath=..').locator('img').waitFor().catch(() => undefined);
+  await p.check('#ins-business-use');
   await p.check('#ins-risk-ack');
   await p.click('#ins-save');
   await p.locator('.checks li.done', { hasText: 'Auto policy and acceptance of liability for the goods' }).waitFor();
