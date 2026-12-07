@@ -85,9 +85,11 @@ test('driver payout accounts are created with Stripe Accounts v2 (JSON, v2 versi
   const { createStripePayments } = await import('../src/providers/payments.js');
   const calls: { url: string; method: string; headers: Record<string, string>; body: any }[] = [];
   const realFetch = globalThis.fetch;
+  const schedules: string[] = []; // weekly payout schedule calls (Balance Settings), checked in unit.test.ts
   globalThis.fetch = (async (url: string, init: any) => {
-    calls.push({ url, method: init.method, headers: init.headers, body: init.body && init.headers['Content-Type'] === 'application/json' ? JSON.parse(init.body) : init.body });
     const res = (status: number, json: unknown) => new Response(JSON.stringify(json), { status, headers: { 'Content-Type': 'application/json' } });
+    if (url.endsWith('/v1/balance_settings')) return schedules.push(init.headers['Stripe-Account']), res(200, {});
+    calls.push({ url, method: init.method, headers: init.headers, body: init.body && init.headers['Content-Type'] === 'application/json' ? JSON.parse(init.body) : init.body });
     if (url.endsWith('/v2/core/accounts')) return res(200, { id: 'acct_v2test' });
     if (url.endsWith('/v2/core/account_links')) return res(200, { url: 'https://connect.stripe.com/setup/x' });
     if (url.includes('/v2/core/accounts/acct_v2test')) return res(200, { configuration: { recipient: { capabilities: { stripe_balance: { stripe_transfers: { status: 'active' } } } } } });

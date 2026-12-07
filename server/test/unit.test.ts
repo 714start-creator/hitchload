@@ -212,3 +212,24 @@ test('VoIP.ms sender: 10-digit numbers, 160-character parts, errors surface', as
   const failing = createVoipMsSender({ username: 'a', password: 'b', did: '7805550100' }, (async () => new Response(JSON.stringify({ status: 'invalid_ip' }), { status: 200 })) as any);
   await assert.rejects(failing('+14035550123', 'x'), /VoIP.ms: invalid_ip/);
 });
+
+test('new payout accounts are switched to weekly payouts on the chosen day', async () => {
+  const sent: { url: string; headers: Record<string, string>; body?: string }[] = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (async (url: string, init: { headers: Record<string, string>; body?: string }) => {
+    sent.push({ url: String(url), headers: init.headers, body: init.body });
+    return new Response(JSON.stringify({ id: 'acct_new' }), { status: 200 });
+  }) as unknown as typeof fetch;
+  try {
+    const p = createStripePayments('sk_test_x', 'whsec', 'friday');
+    assert.equal(await p.createConnectedAccount({ userId: 'u1', email: 'a@b.c', phone: '+17805550000' }), 'acct_new');
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  const bs = sent.find((r) => r.url.endsWith('/v1/balance_settings'))!;
+  assert.ok(bs, 'balance settings call');
+  assert.equal(bs.headers['Stripe-Account'], 'acct_new');
+  const body = decodeURIComponent(bs.body!);
+  assert.match(body, /payments\[payouts\]\[schedule\]\[interval\]=weekly/);
+  assert.match(body, /weekly_payout_days\]\[0\]=friday/);
+});

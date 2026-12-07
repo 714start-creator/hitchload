@@ -31,7 +31,7 @@ export interface AppOverrides {
 
 export function createContext(cfg: Config, db: Db, o: AppOverrides = {}): Ctx {
   const log = o.log ?? ((m: string, extra?: unknown) => (extra === undefined ? console.log(m) : console.error(m, extra)));
-  const payments = o.payments ?? (cfg.stripe.secretKey ? createStripePayments(cfg.stripe.secretKey, [cfg.stripe.webhookSecret, cfg.stripe.connectWebhookSecret]) : createFakePayments());
+  const payments = o.payments ?? (cfg.stripe.secretKey ? createStripePayments(cfg.stripe.secretKey, [cfg.stripe.webhookSecret, cfg.stripe.connectWebhookSecret], cfg.stripe.payoutDay) : createFakePayments());
   const t = cfg.twilio;
   const sms = o.sms ?? (t.accountSid && t.authToken && t.verifyServiceSid
     ? createTwilioSms({

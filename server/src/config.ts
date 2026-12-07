@@ -47,6 +47,8 @@ export function loadConfig() {
       webhookSecret: opt('STRIPE_WEBHOOK_SECRET'),
       // second endpoint for events from connected accounts (drivers' account.updated)
       connectWebhookSecret: opt('STRIPE_CONNECT_WEBHOOK_SECRET'),
+      // weekday when Stripe pays drivers out (weekly schedule)
+      payoutDay: str('PAYOUT_DAY', 'friday'),
       publishableKey: opt('STRIPE_PUBLISHABLE_KEY') ?? '',
     },
     twilio: {

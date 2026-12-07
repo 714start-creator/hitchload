@@ -82,9 +82,9 @@ export function isMissingStripeObject(e: unknown, param?: string): boolean {
 }
 
 /** webhookSecrets: one per Stripe endpoint (platform events, connected-account events); a signature valid for any of them is accepted. */
-export function createStripePayments(secretKey: string, webhookSecrets: string | (string | undefined)[] | undefined): Payments {
+export function createStripePayments(secretKey: string, webhookSecrets: string | (string | undefined)[] | undefined, payoutDay = 'friday'): Payments {
   const secrets = (Array.isArray(webhookSecrets) ? webhookSecrets : [webhookSecrets]).filter((x): x is string => !!x);
-  async function call<T = any>(method: 'GET' | 'POST' | 'DELETE', path: string, params?: Record<string, unknown>, opts: { idempotencyKey?: string; version?: string } = {}): Promise<T> {
+  async function call<T = any>(method: 'GET' | 'POST' | 'DELETE', path: string, params?: Record<string, unknown>, opts: { idempotencyKey?: string; version?: string; account?: string } = {}): Promise<T> {
     const headers: Record<string, string> = {
       Authorization: `Bearer ${secretKey}`,
       'Stripe-Version': opts.version ?? VERSION,
@@ -97,10 +97,23 @@ export function createStripePayments(secretKey: string, webhookSecrets: string |
       headers['Content-Type'] = 'application/x-www-form-urlencoded';
     }
     if (opts.idempotencyKey) headers['Idempotency-Key'] = opts.idempotencyKey;
+    if (opts.account) headers['Stripe-Account'] = opts.account;
     const res = await fetch(url, { method, headers, body });
     const json = (await res.json()) as any;
     if (!res.ok) throw new StripeError(json?.error?.message ?? `Stripe ${res.status}`, res.status, json);
     return json as T;
+  }
+
+  /**
+   * Drivers are paid out once a week (one payout fee per week instead of one per delivery).
+   * Balance Settings is the payout-settings API for Accounts v2. Best effort: a failure must not block onboarding.
+   */
+  async function weeklyPayouts(accountId: string) {
+    try {
+      await call('POST', '/balance_settings', { payments: { payouts: { schedule: { interval: 'weekly', weekly_payout_days: [payoutDay] } } } }, { account: accountId, version: VERSION_V2 });
+    } catch (e) {
+      console.warn(`payout schedule for ${accountId}: ${e instanceof Error ? e.message : e}`);
+    }
   }
 
   /** Stripe API v2: JSON bodies and its own version header. */
@@ -191,9 +204,12 @@ export function createStripePayments(secretKey: string, webhookSecrets: string |
         },
         `account-v2-${a.userId}`,
       );
+      await weeklyPayouts(acct.id);
       return acct.id as string;
     },
     async onboardingLink(accountId, returnUrl, refreshUrl, profileUrl) {
+      // accounts made before weekly payouts: switch them when the driver opens onboarding again
+      await weeklyPayouts(accountId);
       try {
         // accounts made before the description was prefilled: add it, so onboarding does not ask for a website
         await callV2('POST', `/v2/core/accounts/${accountId}`, { defaults: { profile: driverProfile(profileUrl) } }).catch((e) => {
