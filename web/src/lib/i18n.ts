@@ -52,6 +52,9 @@ const en = {
   statTrips: 'trips posted',
   statLoads: 'loads waiting',
   howTitle: 'How it works',
+  videoSoundOn: "Sound on",
+  videoSoundOff: "Sound off",
+  videoLabel: "Video: how Hitchload works",
   how1t: 'Post your item or find a trip',
   how1: 'Say where from, where to and when to load. See drivers already driving that route with their departure times.',
   how2t: 'Agree on the price',
@@ -263,7 +266,7 @@ const en = {
   chat: 'Chat',
   chatPh: 'Message…',
   send: 'Send',
-  chatWarn: 'Phone numbers, emails and links are hidden. Keeping the conversation here keeps payment protection and insurance in place.',
+  chatWarn: 'Phone numbers, emails and links are hidden. Keeping the conversation here keeps your payment protected and leaves a record if there is a dispute.',
   contactHidden: 'contact hidden',
 
   // driver
@@ -582,6 +585,9 @@ const ru: Dict = {
   statTrips: 'поездок опубликовано',
   statLoads: 'грузов ждут',
   howTitle: 'Как это работает',
+  videoSoundOn: "Включить звук",
+  videoSoundOff: "Выключить звук",
+  videoLabel: "Видео: как работает Hitchload",
   how1t: 'Разместите груз или найдите поездку',
   how1: 'Укажите откуда, куда и когда грузить. Сразу видно водителей, которые едут по этому маршруту, и время выезда.',
   how2t: 'Договоритесь о цене',
@@ -786,7 +792,7 @@ const ru: Dict = {
   chat: 'Чат',
   chatPh: 'Сообщение…',
   send: 'Отправить',
-  chatWarn: 'Телефоны, email и ссылки скрываются. Общение здесь сохраняет защиту оплаты и страховку.',
+  chatWarn: 'Телефоны, email и ссылки скрываются. Общение здесь сохраняет защиту оплаты и запись переписки на случай спора.',
   contactHidden: 'контакт скрыт',
 
   driverHome: 'Грузы для вас',

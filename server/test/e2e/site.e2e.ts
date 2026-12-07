@@ -76,6 +76,15 @@ test('home page: hero, route search, live trips', async () => {
   await shipper.fill('#search-from', 'Edmonton, AB');
   await shipper.fill('#search-to', 'Calgary, AB');
   await shot(shipper, 'site-1-home');
+  // the "how it works" film: muted, with a sound button; served in byte ranges for Safari
+  const video = shipper.locator('.how-video video');
+  assert.equal(await video.getAttribute('src'), '/video/how-it-works-v1-en.mp4');
+  assert.equal(await video.evaluate((v) => (v as unknown as { muted: boolean }).muted), true);
+  await shipper.locator('#video-sound', { hasText: 'Sound on' }).waitFor();
+  const part = await fetch(app.url + '/video/how-it-works-v1-en.mp4', { headers: { Range: 'bytes=0-99' } });
+  assert.equal(part.status, 206);
+  assert.equal(part.headers.get('content-range')?.startsWith('bytes 0-99/'), true);
+  assert.equal((await part.arrayBuffer()).byteLength, 100);
   await shipper.click('button:has-text("Find drivers")');
   await shipper.waitForURL(/\/send\?from=Edmonton/);
   await shipper.getByText('1 trip on this route').waitFor();

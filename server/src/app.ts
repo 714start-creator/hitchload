@@ -148,7 +148,7 @@ const API_PREFIXES = ['/v1/', '/webhooks/', '/return/', '/files/', '/admin', '/h
 const isSitePath = (url: string) => !API_PREFIXES.some((p) => url === p.replace(/\/$/, '') || url.startsWith(p));
 
 const WEB_DIR = resolve(process.env.WEB_DIST ?? join(dirname(fileURLToPath(import.meta.url)), '../../web/dist'));
-const SITE_TYPES: Record<string, string> = { ...ADMIN_TYPES, ico: 'image/x-icon', webmanifest: 'application/manifest+json', txt: 'text/plain; charset=utf-8', json: 'application/json', woff2: 'font/woff2', jpg: 'image/jpeg', webp: 'image/webp' };
+const SITE_TYPES: Record<string, string> = { ...ADMIN_TYPES, ico: 'image/x-icon', webmanifest: 'application/manifest+json', txt: 'text/plain; charset=utf-8', json: 'application/json', woff2: 'font/woff2', jpg: 'image/jpeg', webp: 'image/webp', mp4: 'video/mp4' };
 const SITE_CSP = [
   "default-src 'self'",
   "script-src 'self' https://js.stripe.com https://unpkg.com",
@@ -198,7 +198,22 @@ async function sendFile(req: IncomingMessage, res: ServerResponse, file: string,
   }
   try {
     const body = await readFile(file);
-    res.writeHead(status, { ...headers, ...vary, 'Content-Length': String(body.length) }).end(req.method === 'HEAD' ? undefined : body);
+    // video: browsers (Safari on iPhone in particular) fetch it in byte ranges
+    const range = /\.mp4$/.test(file) && status === 200 ? /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range ?? '')) : null;
+    if (range && (range[1] || range[2])) {
+      const size = body.length;
+      const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+      if (start >= size || start > end) {
+        res.writeHead(416, { ...headers, 'Content-Range': `bytes */${size}` }).end();
+        return true;
+      }
+      const part = body.subarray(start, end + 1);
+      res.writeHead(206, { ...headers, 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': String(part.length) }).end(req.method === 'HEAD' ? undefined : part);
+      return true;
+    }
+    const ranges = /\.mp4$/.test(file) ? { 'Accept-Ranges': 'bytes' } : {};
+    res.writeHead(status, { ...headers, ...vary, ...ranges, 'Content-Length': String(body.length) }).end(req.method === 'HEAD' ? undefined : body);
     return true;
   } catch {
     return false;
@@ -227,7 +242,9 @@ async function serveSite(req: IncomingMessage, res: ServerResponse) {
     if (file.startsWith(WEB_DIR + '/') && !internal) {
       const ext = file.split('.').pop() ?? '';
       const immutable = /\.[0-9A-Za-z]{8,}\.(js|css|woff2)$/.test(path);
-      if (await sendFile(req, res, file, 200, { ...headers, 'Content-Type': SITE_TYPES[ext] ?? 'application/octet-stream', 'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache' })) return;
+      // videos and their posters carry a version in the name (how-it-works-v1-en.mp4): cache for a week
+      const media = /^\/video\//.test(path);
+      if (await sendFile(req, res, file, 200, { ...headers, 'Content-Type': SITE_TYPES[ext] ?? 'application/octet-stream', 'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : media ? 'public, max-age=604800' : 'no-cache' })) return;
     }
     if (await sendFile(req, res, join(WEB_DIR, '404.html'), 404, html)) return;
     res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');

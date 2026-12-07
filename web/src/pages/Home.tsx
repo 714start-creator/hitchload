@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../lib/api';
 import { Link, navigate, useApp } from '../lib/app';
 import { RouteMap } from '../lib/map';
@@ -86,6 +86,7 @@ export function Home() {
             </li>
           ))}
         </ol>
+        <HowVideo />
       </section>
 
       <section className="band">
@@ -141,5 +142,42 @@ function HeroSign({ brand }: { brand: string }) {
         <text x="60" y="29" textAnchor="middle" fontSize="18" fontWeight="700" fill="var(--sign-ink)" fontFamily="var(--f-display)">{brand.toUpperCase()}</text>
       </g>
     </svg>
+  );
+}
+
+/** 45-second "how it works" film: plays muted on a loop while on screen, with a sound button. English everywhere except French pages. */
+function HowVideo() {
+  const { t, lang } = useApp();
+  const ref = useRef<HTMLVideoElement>(null);
+  const [muted, setMuted] = useState(true);
+  const v = lang === 'fr' ? 'fr' : 'en';
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e?.isIntersecting) el.play().catch(() => {});
+      else el.pause();
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [v]);
+  const toggle = () => {
+    const el = ref.current;
+    if (!el) return;
+    if (el.muted) {
+      el.muted = false;
+      el.currentTime = 0;
+      el.play().catch(() => {});
+    } else el.muted = true;
+    setMuted(el.muted);
+  };
+  return (
+    <div className="how-video">
+      <video key={v} ref={ref} src={`/video/how-it-works-v1-${v}.mp4`} poster={`/video/how-it-works-v1-${v}.jpg`} muted loop playsInline preload="none" aria-label={t('videoLabel')} onClick={toggle} />
+      <button type="button" className="how-video-sound" id="video-sound" onClick={toggle} aria-pressed={!muted}>
+        {muted ? '\u{1F507} ' + t('videoSoundOn') : '\u{1F50A} ' + t('videoSoundOff')}
+      </button>
+    </div>
   );
 }
