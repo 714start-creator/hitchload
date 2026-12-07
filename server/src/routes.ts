@@ -275,6 +275,16 @@ export function buildRouter(ctx: Ctx): Router {
   r.get('/v1/admin/orders', async (req) => admin.adminOrders(ctx, req.query.get('status') ?? undefined, req.query.get('q') ?? undefined), A);
   r.get('/v1/admin/orders/:id', async (req) => admin.adminOrder(ctx, id(req)), A);
   r.get('/v1/admin/disputes', async (req) => admin.adminDisputes(ctx, req.query.get('status') === 'resolved' ? 'resolved' : 'open'), A);
+  // sends a test text to the admin's own phone, to check the SMS route (VoIP.ms / Plivo / Twilio)
+  r.post('/v1/admin/test-sms', async (req) => {
+    const [u] = await ctx.db.query<{ phone: string }>('SELECT phone FROM users WHERE id = $1', [uid(req)]);
+    try {
+      await ctx.sms.send(u!.phone, `${ctx.cfg.brand}: test message. SMS notifications are working.`);
+      return { sent: true, to: u!.phone.slice(0, -4).replace(/\d/g, '*') + u!.phone.slice(-4) };
+    } catch (e) {
+      return { sent: false, error: e instanceof Error ? e.message : String(e) };
+    }
+  }, A);
   r.post('/v1/admin/disputes/:id/resolve', async (req) => support.resolveDispute(ctx, uid(req), id(req), parse(support.resolveSchema, req.body)), A);
   r.get('/v1/admin/users', async (req) => admin.adminUsers(ctx, req.query.get('q') ?? undefined), A);
   r.delete('/v1/admin/users/:id', async (req) => admin.deleteUser(ctx, uid(req), id(req)), A);
