@@ -211,6 +211,17 @@ test('VoIP.ms sender: 10-digit numbers, 160-character parts, errors surface', as
   assert.equal(splitSms(long).join(' '), long);
   const failing = createVoipMsSender({ username: 'a', password: 'b', did: '7805550100' }, (async () => new Response(JSON.stringify({ status: 'invalid_ip' }), { status: 200 })) as any);
   await assert.rejects(failing('+14035550123', 'x'), /VoIP.ms: invalid_ip/);
+  // Cyrillic (or any non-GSM character) makes the limit 70 characters per SMS; VoIP.ms answered sms_toolong before
+  urls.length = 0;
+  const ru = 'Водитель сфотографировал груз при доставке. Откройте заказ, чтобы посмотреть фото и подтвердить получение.';
+  await send('+14035550123', ru);
+  assert.ok(urls.length >= 2);
+  assert.ok(urls.every((u) => u.searchParams.get('message')!.length <= 70));
+  assert.equal(urls.map((u) => u.searchParams.get('message')).join(' '), ru);
+  // curly quotes and dashes are made plain so English stays at 160
+  urls.length = 0;
+  await send('+14035550123', 'Your driver’s on the way — track it here…');
+  assert.equal(urls[0]!.searchParams.get('message'), "Your driver's on the way - track it here...");
 });
 
 test('new payout accounts are switched to weekly payouts on the chosen day', async () => {

@@ -31,7 +31,14 @@ export function createPlivoSender(cfg: { authId: string; authToken: string; from
 }
 
 /** Splits text into SMS-sized parts (VoIP.ms accepts at most 160 characters per message). */
-export function splitSms(text: string, max = 160): string[] {
+/** Typographic punctuation to plain ASCII, so English texts fit the 160-character GSM limit. */
+export const plainSms = (text: string) =>
+  text.replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[\u201C\u201D\u00AB\u00BB]/g, '"').replace(/[\u2013\u2014]/g, '-').replace(/\u2026/g, '...').replace(/\u00A0/g, ' ');
+
+/** One SMS holds 160 plain (GSM) characters, but only 70 when any other character (Cyrillic, emoji) is in it. */
+export const smsLimit = (text: string) => (/^[\x0A\x0D\x20-\x7E]*$/.test(text) ? 160 : 70);
+
+export function splitSms(text: string, max = smsLimit(text)): string[] {
   const parts: string[] = [];
   let rest = text.trim();
   while (rest.length > max) {
@@ -48,7 +55,7 @@ export function splitSms(text: string, max = 160): string[] {
 export function createVoipMsSender(cfg: { username: string; password: string; did: string }, fetchImpl: typeof fetch = fetch): SmsSender {
   const ten = (n: string) => n.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
   return async (phone, text) => {
-    for (const part of splitSms(text)) {
+    for (const part of splitSms(plainSms(text))) {
       const q = new URLSearchParams({ api_username: cfg.username, api_password: cfg.password, method: 'sendSMS', did: ten(cfg.did), dst: ten(phone), message: part });
       const res = await fetchImpl(`https://voip.ms/api/v1/rest.php?${q.toString()}`);
       const body = (await res.json().catch(() => null)) as any;
