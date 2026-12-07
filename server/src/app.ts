@@ -11,7 +11,7 @@ import { createLogEmail, createPostmarkEmail, createResendEmail, type Email } fr
 import { driverPageHtml } from './services/driverPage.js';
 import { createFakePayments, createStripePayments, type Payments } from './providers/payments.js';
 import { createExpoPush, createLogPush, type Push } from './providers/push.js';
-import { createLocalSms, createTwilioSms, type Sms } from './providers/sms.js';
+import { createLocalSms, createPlivoSender, createTwilioSms, type Sms } from './providers/sms.js';
 import { createDbStorage, createLocalStorage, createS3Storage, type Storage } from './providers/storage.js';
 import { createLogWebPush, createVapidPush, type WebPush } from './providers/webpush.js';
 import { buildRouter } from './routes.js';
@@ -34,7 +34,11 @@ export function createContext(cfg: Config, db: Db, o: AppOverrides = {}): Ctx {
   const payments = o.payments ?? (cfg.stripe.secretKey ? createStripePayments(cfg.stripe.secretKey, [cfg.stripe.webhookSecret, cfg.stripe.connectWebhookSecret]) : createFakePayments());
   const t = cfg.twilio;
   const sms = o.sms ?? (t.accountSid && t.authToken && t.verifyServiceSid
-    ? createTwilioSms({ accountSid: t.accountSid, authToken: t.authToken, verifyServiceSid: t.verifyServiceSid, fromNumber: t.fromNumber })
+    ? createTwilioSms({
+        accountSid: t.accountSid, authToken: t.authToken, verifyServiceSid: t.verifyServiceSid, fromNumber: t.fromNumber,
+        // notifications go through Plivo while it is configured (e.g. until the Twilio toll-free number is approved)
+        sender: cfg.plivo.authId && cfg.plivo.authToken && cfg.plivo.fromNumber ? createPlivoSender({ authId: cfg.plivo.authId, authToken: cfg.plivo.authToken, fromNumber: cfg.plivo.fromNumber }) : undefined,
+      })
     : createLocalSms(db, { exposeCode: !cfg.prod, log }));
   const push = o.push ?? (cfg.prod || process.env.EXPO_PUSH === '1' ? createExpoPush(cfg.expoAccessToken) : createLogPush());
   const s = cfg.storage;

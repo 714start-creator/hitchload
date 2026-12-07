@@ -11,7 +11,26 @@ export interface Sms {
   send(phone: string, text: string): Promise<void>;
 }
 
-export function createTwilioSms(cfg: { accountSid: string; authToken: string; verifyServiceSid: string; fromNumber?: string }): Sms {
+/** Sends a plain SMS; used for notifications. */
+export type SmsSender = (phone: string, text: string) => Promise<void>;
+
+/** Plivo Messages API (https://www.plivo.com/docs/messaging/api/message). */
+export function createPlivoSender(cfg: { authId: string; authToken: string; fromNumber: string }, fetchImpl: typeof fetch = fetch): SmsSender {
+  const auth = 'Basic ' + Buffer.from(`${cfg.authId}:${cfg.authToken}`).toString('base64');
+  return async (phone, text) => {
+    const res = await fetchImpl(`https://api.plivo.com/v1/Account/${cfg.authId}/Message/`, {
+      method: 'POST',
+      headers: { Authorization: auth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ src: cfg.fromNumber, dst: phone, text }),
+    });
+    if (!res.ok) {
+      const body = (await res.json().catch(() => null)) as any;
+      throw new Error(`Plivo ${res.status}: ${body?.error ?? 'error'}`);
+    }
+  };
+}
+
+export function createTwilioSms(cfg: { accountSid: string; authToken: string; verifyServiceSid: string; fromNumber?: string; sender?: SmsSender }): Sms {
   const auth = 'Basic ' + Buffer.from(`${cfg.accountSid}:${cfg.authToken}`).toString('base64');
   async function post(url: string, params: Record<string, string>) {
     const res = await fetch(url, {
@@ -38,6 +57,7 @@ export function createTwilioSms(cfg: { accountSid: string; authToken: string; ve
       }
     },
     async send(phone, text) {
+      if (cfg.sender) return cfg.sender(phone, text);
       if (!cfg.fromNumber) return;
       await post(`https://api.twilio.com/2010-04-01/Accounts/${cfg.accountSid}/Messages.json`, { To: phone, From: cfg.fromNumber, Body: text });
     },

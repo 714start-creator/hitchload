@@ -171,3 +171,18 @@ test('a re-uploaded document replaces the old one in the review checklist', asyn
   const stale = checklist(d, [], [doc('license_front', 'pending', '2026-11-19T20:00:00Z'), doc('license_front', 'approved', '2026-11-19T19:00:00Z')], '2026-11-19').find((c) => c.key === 'documents_approved')!;
   assert.equal(stale.done, false, 'the newest upload still needs review');
 });
+
+test('Plivo sender posts the message with basic auth', async () => {
+  const { createPlivoSender } = await import('../src/providers/sms.js');
+  const calls: { url: string; init: RequestInit }[] = [];
+  const send = createPlivoSender({ authId: 'MAXXX', authToken: 'tok', fromNumber: '+17805550100' }, (async (url: string, init: RequestInit) => {
+    calls.push({ url, init });
+    return new Response(JSON.stringify({ message_uuid: ['x'] }), { status: 202 });
+  }) as any);
+  await send('+14035550123', 'Your item is on its way');
+  assert.equal(calls[0]!.url, 'https://api.plivo.com/v1/Account/MAXXX/Message/');
+  assert.equal((calls[0]!.init.headers as any).Authorization, 'Basic ' + Buffer.from('MAXXX:tok').toString('base64'));
+  assert.deepEqual(JSON.parse(calls[0]!.init.body as string), { src: '+17805550100', dst: '+14035550123', text: 'Your item is on its way' });
+  const failing = createPlivoSender({ authId: 'A', authToken: 'B', fromNumber: '+1' }, (async () => new Response(JSON.stringify({ error: 'bad dst' }), { status: 400 })) as any);
+  await assert.rejects(failing('+1', 'x'), /Plivo 400: bad dst/);
+});

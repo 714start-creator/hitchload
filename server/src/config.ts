@@ -55,6 +55,12 @@ export function loadConfig() {
       verifyServiceSid: opt('TWILIO_VERIFY_SERVICE_SID'),
       fromNumber: opt('TWILIO_FROM_NUMBER'),
     },
+    // second SMS route for notifications (sign-in codes stay on Twilio Verify): used when set
+    plivo: {
+      authId: opt('PLIVO_AUTH_ID'),
+      authToken: opt('PLIVO_AUTH_TOKEN'),
+      fromNumber: opt('PLIVO_FROM_NUMBER'),
+    },
     expoAccessToken: opt('EXPO_ACCESS_TOKEN'),
     email: {
       // 'resend' or 'postmark'; empty = emails are only logged (development)
