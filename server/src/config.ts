@@ -56,6 +56,12 @@ export function loadConfig() {
       fromNumber: opt('TWILIO_FROM_NUMBER'),
     },
     // second SMS route for notifications (sign-in codes stay on Twilio Verify): used when set
+    // VoIP.ms (Canadian provider): same purpose as Plivo, takes priority when set
+    voipms: {
+      username: opt('VOIPMS_API_USERNAME'),
+      password: opt('VOIPMS_API_PASSWORD'),
+      did: opt('VOIPMS_DID'),
+    },
     plivo: {
       authId: opt('PLIVO_AUTH_ID'),
       authToken: opt('PLIVO_AUTH_TOKEN'),

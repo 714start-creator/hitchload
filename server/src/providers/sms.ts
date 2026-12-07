@@ -30,6 +30,33 @@ export function createPlivoSender(cfg: { authId: string; authToken: string; from
   };
 }
 
+/** Splits text into SMS-sized parts (VoIP.ms accepts at most 160 characters per message). */
+export function splitSms(text: string, max = 160): string[] {
+  const parts: string[] = [];
+  let rest = text.trim();
+  while (rest.length > max) {
+    let cut = rest.lastIndexOf(' ', max);
+    if (cut < max / 2) cut = max;
+    parts.push(rest.slice(0, cut).trim());
+    rest = rest.slice(cut).trim();
+  }
+  if (rest) parts.push(rest);
+  return parts;
+}
+
+/** VoIP.ms REST API, sendSMS (https://voip.ms/m/apidocs.php). Numbers are 10-digit NANP without +1. */
+export function createVoipMsSender(cfg: { username: string; password: string; did: string }, fetchImpl: typeof fetch = fetch): SmsSender {
+  const ten = (n: string) => n.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+  return async (phone, text) => {
+    for (const part of splitSms(text)) {
+      const q = new URLSearchParams({ api_username: cfg.username, api_password: cfg.password, method: 'sendSMS', did: ten(cfg.did), dst: ten(phone), message: part });
+      const res = await fetchImpl(`https://voip.ms/api/v1/rest.php?${q.toString()}`);
+      const body = (await res.json().catch(() => null)) as any;
+      if (!res.ok || body?.status !== 'success') throw new Error(`VoIP.ms: ${body?.status ?? res.status}`);
+    }
+  };
+}
+
 export function createTwilioSms(cfg: { accountSid: string; authToken: string; verifyServiceSid: string; fromNumber?: string; sender?: SmsSender }): Sms {
   const auth = 'Basic ' + Buffer.from(`${cfg.accountSid}:${cfg.authToken}`).toString('base64');
   async function post(url: string, params: Record<string, string>) {

@@ -186,3 +186,22 @@ test('Plivo sender posts the message with basic auth', async () => {
   const failing = createPlivoSender({ authId: 'A', authToken: 'B', fromNumber: '+1' }, (async () => new Response(JSON.stringify({ error: 'bad dst' }), { status: 400 })) as any);
   await assert.rejects(failing('+1', 'x'), /Plivo 400: bad dst/);
 });
+
+test('VoIP.ms sender: 10-digit numbers, 160-character parts, errors surface', async () => {
+  const { createVoipMsSender, splitSms } = await import('../src/providers/sms.js');
+  const urls: URL[] = [];
+  const send = createVoipMsSender({ username: 'me@x.ca', password: 'pw', did: '+17805550100' }, (async (url: string) => {
+    urls.push(new URL(url));
+    return new Response(JSON.stringify({ status: 'success', sms: 1 }), { status: 200 });
+  }) as any);
+  const long = 'word '.repeat(50).trim(); // 249 characters
+  await send('+14035550123', long);
+  assert.equal(urls.length, 2);
+  assert.equal(urls[0]!.searchParams.get('method'), 'sendSMS');
+  assert.equal(urls[0]!.searchParams.get('did'), '7805550100');
+  assert.equal(urls[0]!.searchParams.get('dst'), '4035550123');
+  assert.ok(urls.every((u) => u.searchParams.get('message')!.length <= 160));
+  assert.equal(splitSms(long).join(' '), long);
+  const failing = createVoipMsSender({ username: 'a', password: 'b', did: '7805550100' }, (async () => new Response(JSON.stringify({ status: 'invalid_ip' }), { status: 200 })) as any);
+  await assert.rejects(failing('+14035550123', 'x'), /VoIP.ms: invalid_ip/);
+});
