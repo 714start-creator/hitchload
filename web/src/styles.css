@@ -283,10 +283,8 @@ fieldset.quiz.invalid legend { color: var(--red); }
 
 .lang-select { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel, #fff); color: var(--ink); max-width: 100%; }
 .lang-select.compact { width: auto; }
-.lang-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-.lang-chips button { font: inherit; font-size: 12.5px; line-height: 1; padding: 6px 8px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel, #fff); color: var(--ink); cursor: pointer; }
-.lang-chips button:hover { border-color: var(--sign); }
-.lang-chips button.on { background: var(--sign); border-color: var(--sign); color: var(--sign-ink); font-weight: 600; }
+.home-lang { justify-self: start; display: flex; align-items: center; gap: 6px; }
+.home-lang .lang-select { font-size: 14px; padding: 7px 10px; width: auto; }
 [dir="rtl"] .route .arr { display: inline-block; transform: scaleX(-1); }
 [dir="rtl"] .checks li::before { margin-left: 4px; }
 
