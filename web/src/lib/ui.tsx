@@ -429,6 +429,18 @@ export function LangSelect({ id, compact }: { id?: string; compact?: boolean }) 
   );
 }
 
+/** Language buttons shown on the home page itself (not hidden in the menu). */
+export function LangChips() {
+  const { lang, setLang, t } = useApp();
+  return (
+    <div className="lang-chips" role="group" aria-label={t('language')}>
+      {LANGS.map((l) => (
+        <button key={l.code} type="button" lang={l.code} dir={l.dir} aria-pressed={lang === l.code} className={lang === l.code ? 'on' : ''} onClick={() => setLang(l.code)}>{l.name}</button>
+      ))}
+    </div>
+  );
+}
+
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
 const MINUTES = ['00', '15', '30', '45'];
 

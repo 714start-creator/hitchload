@@ -4,7 +4,7 @@ import { Link, navigate, useApp } from '../lib/app';
 import { RouteMap } from '../lib/map';
 import type { Stop } from '../lib/types';
 import { useFormErrors } from '../lib/form';
-import { Button, CityInput, isoDay } from '../lib/ui';
+import { Button, CityInput, LangChips, isoDay } from '../lib/ui';
 import { HomeLinks } from './Seo';
 
 export function RouteSearch({ initialFrom = '', initialTo = '', initialDate = '', compact }: { initialFrom?: string; initialTo?: string; initialDate?: string; compact?: boolean }) {
@@ -45,6 +45,7 @@ export function Home() {
     <>
       <section className="hero">
         <div className="hero-text">
+          <LangChips />
           <h1>{t('heroTitle')}</h1>
           <p className="lead">{t('heroText')}</p>
           <div className="mode-tabs" role="tablist">
