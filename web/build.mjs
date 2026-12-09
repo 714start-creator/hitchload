@@ -112,7 +112,9 @@ function headFor(m) {
     `<meta property="og:title" content="${esc(m.title)}">`,
     `<meta property="og:description" content="${esc(m.desc)}">`,
     `<meta property="og:url" content="${m.canonical}">`,
-    `<meta property="og:image" content="${SITE_URL}/og.png">`,
+    `<meta property="og:image" content="${SITE_URL}/og.png?v=2">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
     `<meta name="twitter:card" content="summary_large_image">`,
     ...m.jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, '\\u003c')}</script>`),
   ].join('\n');
