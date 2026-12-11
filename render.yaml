@@ -1,40 +1,35 @@
-# Render Blueprint: test server with the website, API, admin and a PostgreSQL database.
-# Render → New → Blueprint → pick this repository → Apply.
-# Runs in TEST MODE (NODE_ENV=development): SMS codes are shown on the page, cards are test cards,
-# Stripe identity/payout pages are simulated, emails go to the server log. Not for real customers.
+# Render Blueprint for the live Hitchload site (hitchload.ca).
+# The web service runs on the Starter plan. Its database is the paid Render
+# database hitchload-prod, which was created separately; its address is set
+# as DATABASE_URL in the Render dashboard and is not managed by this file.
+# Every variable below uses `sync: false`, so a Blueprint sync never overwrites
+# the values already set in the dashboard (mode, keys, admin phones).
+# The old free database hitchload-db is no longer used and was removed.
 services:
   - type: web
     runtime: docker
     name: hitchload
-    plan: free
+    plan: starter
     region: oregon
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /health
     envVars:
       - key: NODE_ENV
-        value: development
+        sync: false
       - key: SEED_DEMO
-        value: "1"
+        sync: false
       - key: BRAND_NAME
-        value: Hitchload
+        sync: false
       - key: TZ_DISPLAY
-        value: America/Edmonton
+        sync: false
+      # address of the paid database hitchload-prod, set in the dashboard
       - key: DATABASE_URL
-        fromDatabase:
-          name: hitchload-db
-          property: connectionString
+        sync: false
       - key: JWT_SECRET
-        generateValue: true
+        sync: false
       - key: DATA_ENCRYPTION_KEY
-        generateValue: true
+        sync: false
       # your phone in +1XXXXXXXXXX format: gives access to /admin/
       - key: ADMIN_PHONES
         sync: false
-
-databases:
-  - name: hitchload-db
-    plan: free
-    postgresMajorVersion: "16"
-    databaseName: hitchload
-    user: hitchload
