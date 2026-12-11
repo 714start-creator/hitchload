@@ -36,8 +36,10 @@ export function createContext(cfg: Config, db: Db, o: AppOverrides = {}): Ctx {
   const sms = o.sms ?? (t.accountSid && t.authToken && t.verifyServiceSid
     ? createTwilioSms({
         accountSid: t.accountSid, authToken: t.authToken, verifyServiceSid: t.verifyServiceSid, fromNumber: t.fromNumber,
-        // notifications go through Plivo while it is configured (e.g. until the Twilio toll-free number is approved)
-        sender: cfg.voipms.username && cfg.voipms.password && cfg.voipms.did
+        // notifications go from the Twilio number when TWILIO_FROM_NUMBER is set (toll-free approved Dec 2026);
+        // VoIP.ms, then Plivo, are used only when it is not set
+        sender: t.fromNumber ? undefined
+          : cfg.voipms.username && cfg.voipms.password && cfg.voipms.did
           ? createVoipMsSender({ username: cfg.voipms.username, password: cfg.voipms.password, did: cfg.voipms.did })
           : cfg.plivo.authId && cfg.plivo.authToken && cfg.plivo.fromNumber ? createPlivoSender({ authId: cfg.plivo.authId, authToken: cfg.plivo.authToken, fromNumber: cfg.plivo.fromNumber }) : undefined,
       })
