@@ -48,6 +48,9 @@ p { margin: 0 0 10px; }
 .brand { text-decoration: none; }
 .sign { display: inline-block; background: var(--sign); color: var(--sign-ink); font-family: var(--f-display); font-weight: 700; font-size: 20px; padding: 3px 12px; border-radius: 6px; border: 2px solid var(--sign-ink); outline: 2px solid var(--sign); letter-spacing: .04em; white-space: nowrap; }
 .sign.small { font-size: 15px; padding: 2px 8px; }
+.brand-logo { display: block; height: 40px; width: auto; }
+.brand-logo.small { height: 32px; }
+@media (max-width: 820px) { .brand-logo { height: 34px; } }
 .nav { display: flex; gap: 4px; flex: 1; }
 .nav a { color: var(--ink); text-decoration: none; padding: 7px 11px; border-radius: 8px; font-weight: 500; }
 .nav a:hover { background: var(--chip); }

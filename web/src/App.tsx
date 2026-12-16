@@ -87,7 +87,7 @@ function Header() {
     <header className="site-head">
       <div className="head-inner">
         <Link to="/" className="brand" aria-label={brand}>
-          <span className="sign">{brand.toUpperCase()}</span>
+          <img src="/logo.svg" alt={brand} className="brand-logo" width="160" height="40" />
         </Link>
         <nav className={`nav ${open ? 'open' : ''}`} aria-label="Main">
           {nav.map(([to, label]) => (
@@ -122,7 +122,7 @@ function Footer() {
     <footer className="site-foot">
       <div className="foot-inner">
         <div>
-          <span className="sign small">{brand.toUpperCase()}</span>
+          <img src="/logo.svg" alt={brand} className="brand-logo small" width="128" height="32" />
           <p className="small muted">{t('footerAbout')}</p>
           <p className="small muted">{t('footerLegal')}</p>
         </div>
