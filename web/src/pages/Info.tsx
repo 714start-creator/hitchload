@@ -42,7 +42,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <h2>Side hustle or full days</h2>
       <p>Drive when it suits you: an evening run across town, the trip to another city you already planned, or a backhaul instead of coming home empty. There are no shifts and no minimums.</p>
       <h2>What you earn</h2>
-      <p>You keep {100 - v.dfee}% of the agreed price. The platform fee is {v.dfee}%. Your earnings for a job go to your Stripe balance 72 hours after delivery: that is the time the customer has to report a problem. Stripe then pays them out to your bank once a week, on Fridays.</p>
+      <p>Signing up is free: there is no sign-up fee and no monthly fee. You keep {100 - v.dfee}% of the agreed price. The platform fee is {v.dfee}%. Your earnings for a job go to your Stripe balance 72 hours after delivery: that is the time the customer has to report a problem. Stripe then pays them out to your bank once a week, on Fridays.</p>
       <h2>Two levels</h2>
       <ul>
         <li><b>Basic</b>: with your acceptance of full liability for the goods, loads worth up to $3,000 with a personal auto policy and up to $50,000 with a commercial auto policy; with a cargo insurance policy, up to $100,000.</li>
@@ -153,7 +153,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <p className="lead">Укажите маршрут, по которому едете. Мы покажем грузы по пути и сообщим тем, кому нужно что-то отправить по этому направлению, что вы едете. Когда ехать — решаете вы, груз находим мы.</p>
       <div className="row"><Link to={v.driveTo} className="btn primary">Подать анкету</Link><Link to="/loads" className="btn">Открытые грузы</Link></div>
       <h2>Сколько вы получаете</h2>
-      <p>Вам остаётся {100 - v.dfee}% согласованной цены. Комиссия платформы — {v.dfee}%. Заработок за заказ поступает на ваш баланс в Stripe через 72 часа после доставки: это время, за которое клиент может сообщить о проблеме. На банковский счёт Stripe выплачивает его раз в неделю, по пятницам.</p>
+      <p>Регистрация бесплатная: без платы за регистрацию и без абонплаты. Вам остаётся {100 - v.dfee}% согласованной цены. Комиссия платформы — {v.dfee}%. Заработок за заказ поступает на ваш баланс в Stripe через 72 часа после доставки: это время, за которое клиент может сообщить о проблеме. На банковский счёт Stripe выплачивает его раз в неделю, по пятницам.</p>
       <h2>Два уровня</h2>
       <ul>
         <li><b>Basic</b>: с согласием нести полную ответственность за груз — с личным автополисом грузы стоимостью до $3 000, с коммерческим — до $50 000; с полисом на груз — до $100 000.</li>
@@ -270,7 +270,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       <h2>Revenu d’appoint ou journées complètes</h2>
       <p>Conduisez quand ça vous convient : une course en ville le soir, le trajet vers une autre ville que vous aviez déjà prévu, ou un chargement de retour au lieu de rentrer à vide. Pas de quarts de travail, pas de minimum.</p>
       <h2>Ce que vous gagnez</h2>
-      <p>Vous gardez {100 - v.dfee} % du prix convenu. Les frais de la plateforme sont de {v.dfee} %. Vos gains pour une course arrivent sur votre solde Stripe 72 heures après la livraison : c’est le délai dont dispose le client pour signaler un problème. Stripe les verse ensuite sur votre compte bancaire une fois par semaine, le vendredi.</p>
+      <p>L’inscription est gratuite : aucuns frais d’inscription ni frais mensuels. Vous gardez {100 - v.dfee} % du prix convenu. Les frais de la plateforme sont de {v.dfee} %. Vos gains pour une course arrivent sur votre solde Stripe 72 heures après la livraison : c’est le délai dont dispose le client pour signaler un problème. Stripe les verse ensuite sur votre compte bancaire une fois par semaine, le vendredi.</p>
       <h2>Deux niveaux</h2>
       <ul>
         <li><b>Basic</b> : en acceptant l’entière responsabilité de la marchandise, des chargements d’une valeur jusqu’à 3 000 $ avec une assurance auto personnelle et jusqu’à 50 000 $ avec une assurance auto commerciale ; avec une assurance marchandise, jusqu’à 100 000 $.</li>
