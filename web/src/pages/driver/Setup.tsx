@@ -187,7 +187,7 @@ function ProfileForm({ data, editable, act }: { data: DriverOverview; editable: 
       const r = Number(radius);
       const errs: Errors = {
         legalName: editable && legalName.trim().split(/\s+/).length < 2 ? t('errLegalName') : '',
-        dob: editable && !dob ? t('errRequired') : editable && ageOn(dob) < 18 ? t('errAge') : '',
+        dob: editable && !dob ? t('errRequired') : editable && ageOn(dob) < 17 ? t('errAge') : '',
         address: address.trim().length < 5 ? t('errAddress') : '',
         city: !c ? t('errCity') : '',
         radius: !Number.isFinite(r) || r < 1 || r > 7000 ? t('errRadius') : '',

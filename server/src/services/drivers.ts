@@ -117,7 +117,7 @@ export async function updateDriverProfile(ctx: Ctx, userId: string, p: z.infer<t
   const d = await getDriver(ctx.db, userId);
   if (p.dateOfBirth) {
     const age = (ctx.now().getTime() - new Date(p.dateOfBirth + 'T00:00:00Z').getTime()) / (365.25 * 86_400_000);
-    if (age < 18) throw bad('too_young', 'Drivers must be at least 18');
+    if (age < 17) throw bad('too_young', 'Drivers must be at least 17');
   }
   // drivers are based in the service area (Alberta for now)
   if (p.homeCity !== undefined && !CITIES.some((c) => c.city.toLowerCase() === p.homeCity!.toLowerCase() && ctx.cfg.rules.serviceProvinces.includes(c.province))) {
