@@ -420,11 +420,26 @@ export function useCityPair(initialFrom = '', initialTo = '') {
 }
 
 /** Language menu: every language named in itself. */
-export function LangSelect({ id, compact }: { id?: string; compact?: boolean }) {
+export function LangSelect({ id, compact, mini }: { id?: string; compact?: boolean; mini?: boolean }) {
   const { lang, setLang, t } = useApp();
+  const options = LANGS.map((l) => <option key={l.code} value={l.code} lang={l.code} dir={l.dir}>{compact ? `${l.code.toUpperCase()} · ${l.name}` : l.name}</option>);
+  if (mini) {
+    // phone header: shows only the current code; tapping opens the system list with every language named in itself
+    return (
+      <label className="lang-mini">
+        <span className="lang-mini-face" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.93 6h-2.95a15.7 15.7 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.93 8ZM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96ZM4.26 14a8.2 8.2 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4H4.26Zm.81 2h2.95c.32 1.25.78 2.45 1.38 3.56A8 8 0 0 1 5.07 16Zm2.95-8H5.07a8 8 0 0 1 4.33-3.56A15.7 15.7 0 0 0 8.02 8ZM12 19.96A14 14 0 0 1 10.09 16h3.82A14 14 0 0 1 12 19.96ZM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4Zm.26 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56ZM16.36 14a16.5 16.5 0 0 0 0-4h3.38a8.2 8.2 0 0 1 0 4h-3.38Z" /></svg>
+          {lang.toUpperCase()}
+        </span>
+        <select id={id} className="lang-mini-select" value={lang} aria-label={t('language')} onChange={(e) => setLang(e.target.value as Lang)}>
+          {options}
+        </select>
+      </label>
+    );
+  }
   return (
     <select id={id} className={`lang-select ${compact ? 'compact' : ''}`} value={lang} aria-label={t('language')} onChange={(e) => setLang(e.target.value as Lang)}>
-      {LANGS.map((l) => <option key={l.code} value={l.code} lang={l.code} dir={l.dir}>{compact ? `${l.code.toUpperCase()} · ${l.name}` : l.name}</option>)}
+      {options}
     </select>
   );
 }

@@ -391,23 +391,23 @@ test('mobile layout, Russian, static pages and 404', async () => {
   const overflow = await p.evaluate<boolean>('document.documentElement.scrollWidth > window.innerWidth + 1');
   assert.equal(overflow, false, 'no horizontal scroll on a phone');
   await shot(p, 'site-10-mobile-home');
-  // on a phone the language menu lives in the ☰ menu (the header has no room)
+  // on a phone the header shows a short language picker (current code) next to Sign in
   assert.equal(await p.locator('#lang-head').isVisible(), false);
-  await p.click('button.burger');
-  assert.equal(await p.locator('#lang-menu option').count(), 8);
-  await p.selectOption('#lang-menu', 'he');
+  assert.equal(await p.locator('.lang-mini').isVisible(), true);
+  assert.equal(await p.locator('#lang-mobile option').count(), 8);
+  await p.selectOption('#lang-mobile', 'he');
   await p.getByRole('heading', { name: /שכבר נוסע לכיוון שלכם/ }).waitFor();
   assert.equal(await p.evaluate<string>('document.documentElement.dir'), 'rtl');
   assert.equal(await p.evaluate<boolean>('document.documentElement.scrollWidth > window.innerWidth + 1'), false, 'no horizontal scroll in RTL');
   await shot(p, 'site-10b-mobile-home-he');
-  await p.selectOption('#lang-menu', 'uk');
+  await p.selectOption('#lang-mobile', 'uk');
   await p.getByRole('heading', { name: /уже їде у ваш бік/ }).waitFor();
   assert.equal(await p.evaluate<string>('document.documentElement.dir'), 'ltr');
   for (const [code, re] of [['fr', /va déjà dans votre direction/], ['de', /ohnehin in Ihre Richtung/], ['it', /va già nella tua direzione/], ['pa', /ਤੁਹਾਡੇ ਪਾਸੇ ਜਾ ਰਿਹਾ ਹੈ/]] as const) {
-    await p.selectOption('#lang-menu', code);
+    await p.selectOption('#lang-mobile', code);
     await p.getByRole('heading', { name: re }).waitFor();
   }
-  await p.selectOption('#lang-menu', 'ru');
+  await p.selectOption('#lang-mobile', 'ru');
   await p.getByRole('heading', { name: /уже едет в ту сторону/ }).waitFor();
   await p.goto(app.url + '/pricing');
   await p.getByRole('heading', { name: 'Цены и комиссии' }).waitFor();
