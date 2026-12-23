@@ -1,11 +1,11 @@
-// Driver application on one page: details, vehicle, documents, ID check, payouts, rules, submit.
+// Driver sign-up in 3 steps: (1) city, vehicle and one box accepting the terms; (2) before the first job: licence and a rear photo;
+// (3) before the first payout: bank in Stripe and the SIN or BN.
 import { useEffect, useState, type ReactNode } from 'react';
 import { api } from '../../lib/api';
 import { Link, useApp, useLoad, useLocation } from '../../lib/app';
 import { ErrorSummary, useFormErrors, type Errors } from '../../lib/form';
-import { dollarsToCents, money } from '../../lib/format';
+import { dollarsToCents, dayTime } from '../../lib/format';
 import type { DriverOverview } from '../../lib/types';
-import { dayTime } from '../../lib/format';
 import { Button, Card, Check, CityInput, ErrorBox, Field, Loading, Notice, PageHead, PhotoUpload, Pill, RequireAuth, cityLabel } from '../../lib/ui';
 
 export function Setup() {
@@ -16,21 +16,13 @@ const VEHICLES = ['car', 'suv', 'pickup', 'van', 'cargo_van', 'box_truck', 'tow_
 const INSURANCE = ['insurance_auto', 'insurance_commercial', 'insurance_cargo'] as const;
 type Act = (f: () => Promise<unknown>) => Promise<boolean>;
 
-/** Where each checklist item lives on the page, so "Submit" can point at what is missing. */
-const CK_ANCHOR: Record<string, string> = {
-  profile: 'sec-profile', vehicle: 'sec-vehicle', license: 'doc-card-license_front', registration: 'doc-card-registration',
-  vehicle_photos: 'doc-card-vehicle_side', delivery_insurance: 'ins-card', background_check: 'doc-card-background_check',
-  identity: 'sec-identity', identity_verified: 'sec-identity', payouts: 'sec-payouts', agreement: 'sec-agreement',
-};
-
 function SetupPage() {
   const { t, me, refreshMe, err } = useApp();
   const { query } = useLocation();
   const { data, error, loading, reload, setData } = useLoad<DriverOverview | null>(() => (me?.driver ? api.driver() : Promise.resolve(null)), [me?.driver ? 1 : 0]);
   const [actErr, setActErr] = useState<string | null>(null);
-  const [missingShown, setMissingShown] = useState<string[]>([]);
+  const [editStep1, setEditStep1] = useState(false);
   const done = query.get('done');
-  // an error from a button far down the page: bring the message into view
   useEffect(() => { if (actErr) document.getElementById('act-err')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, [actErr]);
 
   // back from Stripe: re-read payout status
@@ -39,6 +31,10 @@ function SetupPage() {
     if (done === 'identity' && me?.driver) void reload();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [done]);
+  // links like /driver/setup#step2 from the job list: scroll there once the page is drawn
+  useEffect(() => {
+    if (data && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: 'start' });
+  }, [data]);
 
   const act: Act = async (fn) => {
     setActErr(null);
@@ -48,7 +44,6 @@ function SetupPage() {
       await refreshMe();
       return true;
     } catch (e) {
-      // the page was opened before the review: the driver is already approved, show the real state
       if ((e as { code?: string })?.code === 'already_approved') {
         await refreshMe();
         await reload();
@@ -59,298 +54,174 @@ function SetupPage() {
     }
   };
 
-  if (!me?.driver) {
+  if (me?.driver && !data) return loading ? <Loading /> : <ErrorBox error={error} onRetry={reload} />;
+  const ck = (k: string) => Boolean(data?.checklist.some((c) => c.key === k && c.done));
+  const step1Done = Boolean(data) && ck('profile') && ck('vehicle') && ck('agreement');
+
+  if (!data || !step1Done || editStep1) {
     return (
       <div className="page narrow-page">
-        <PageHead title={t('driverSetupTitle')} text={t('driverSetupText')} />
-        <Button kind="primary" onClick={() => act(async () => { await api.startDriver(); await refreshMe(); })}>{t('startDriver')}</Button>
-        {actErr ? <Notice tone="bad">{actErr}</Notice> : null}
+        <PageHead title={t('qsTitle')} text={t('qsText')} back={data ? '/driver' : undefined} />
+        <StepOne data={data} onDone={async () => { setEditStep1(false); await refreshMe(); await reload(); }} />
       </div>
     );
   }
-  if (!data) return loading ? <Loading /> : <ErrorBox error={error} onRetry={reload} />;
 
-  // a step the server does not list (e.g. the criminal record check while it is off) counts as done
-  const ck = (k: string) => data.checklist.some((c) => c.key === k && c.done) || !data.checklist.some((c) => c.key === k);
   const d = data.driver;
-  const editable = d.status === 'draft' || d.status === 'rejected';
-  const required = data.checklist.filter((c) => c.requiredToSubmit);
-  const missingKeys = required.filter((c) => !c.done).map((c) => c.key);
-  const statusTone = d.status === 'approved' ? 'go' : d.status === 'pending' ? 'wait' : d.status === 'draft' ? undefined : 'bad';
-  const flagged = (k: string) => missingShown.includes(k) && missingKeys.includes(k);
-
-  const submit = async () => {
-    if (missingKeys.length) {
-      setMissingShown(missingKeys);
-      const el = document.getElementById(CK_ANCHOR[missingKeys[0]!] ?? 'sec-profile');
-      if (el) {
-        if (el instanceof HTMLDetailsElement) el.open = true;
-        el.closest('details')?.setAttribute('open', '');
-        el.scrollIntoView({ block: 'center', behavior: 'smooth' });
-      }
-      return;
-    }
-    await act(() => api.submitDriver());
-  };
-
+  const v = data.vehicles[0];
+  const city = data.driver.homeCity ?? '';
+  const step2Done = ck('license') && ck('vehicle_photos');
+  const payoutsDone = d.payoutsEnabled;
+  const taxDone = ck('tax_info');
   return (
-    <div className="page">
-      <PageHead title={t('driverSetupTitle')} text={t('driverSetupText')} back="/driver" />
-      <Card hl={d.status === 'approved'}>
-        <div className="row between">
-          <b>{t(`ds_${d.status}`)}</b>
-          <span className="row"><Pill tone={statusTone}>{t(`tier_${d.tier}`)}</Pill><span className="small muted">{d.tier === 'pro' ? t('cargoNoLimit') : t('cargoLimit', { amount: money(d.cargoLimitCents) })}</span></span>
-        </div>
-        {d.pausedReason ? <p className="small">{d.pausedReason}</p> : null}
-        {d.status === 'pending' ? <p className="small muted">{t('pendingNote')}</p> : null}
-        {d.status === 'approved' ? <p className="small muted">{t('approvedNote')} <Link to="/driver/trips">{t('myTrips')}</Link></p> : null}
-        <p className="small">{t('setupProgress', { done: required.filter((c) => c.done).length, total: required.length })}</p>
-        <ul className="checks">
-          {data.checklist.map((c) => <li key={c.key} className={`${c.done ? 'done' : c.requiredToSubmit ? 'todo' : 'opt'} ${flagged(c.key) ? 'err' : ''}`}>{t(`ck_${c.key}` as 'ck_profile')}</li>)}
-        </ul>
-      </Card>
+    <div className="page narrow-page">
+      <PageHead title={t('driverSetupTitle')} back="/driver" />
       {actErr ? <div id="act-err"><Notice tone="bad">{actErr}</Notice></div> : null}
 
-      <Section id="sec-profile" n={1} title={t('step_profile')} done={ck('profile')} invalid={flagged('profile')}>
-        <ProfileForm data={data} editable={editable} act={act} />
-      </Section>
-      <Section id="sec-vehicle" n={2} title={t('step_vehicle')} done={ck('vehicle')} invalid={flagged('vehicle')}>
-        <VehicleForm data={data} act={act} />
-      </Section>
-      <Section n={3} title={t('step_documents')} done={ck('license') && ck('registration') && ck('delivery_insurance') && ck('background_check') && ck('vehicle_photos')}
-        invalid={['license', 'registration', 'delivery_insurance', 'background_check', 'vehicle_photos'].some(flagged)}>
-        <Documents data={data} act={act} flagged={flagged} />
-      </Section>
-      <Section id="sec-identity" n={4} title={t('step_identity')} done={ck('identity_verified')} invalid={flagged('identity') || flagged('identity_verified')}>
-        <p>{t('identityText')}</p>
-        <p className="small">{t(`identity_${d.identityStatus}` as 'identity_none')}</p>
-        {d.identityStatus !== 'verified' ? <Button kind="primary" onClick={() => act(async () => { const r = await api.identity(); location.href = r.url; })}>{t('startIdentity')}</Button> : null}
-      </Section>
-      <Section id="sec-payouts" n={5} title={t('step_payouts')} done={d.payoutsEnabled} invalid={flagged('payouts')}>
-        <p>{t('payoutsText')}</p>
-        {d.payoutsEnabled ? <Notice tone="go">{t('payoutsOn')}</Notice> : (
-          <div className="row">
-            <Button kind="primary" onClick={() => act(async () => { const r = await api.payouts(); location.href = r.url; })}>{t('startPayouts')}</Button>
-            {d.payoutsStarted ? <Button kind="ghost" onClick={() => act(() => api.refreshPayouts())}>{t('refreshStatus')}</Button> : null}
-          </div>
-        )}
-      </Section>
-      <Section id="sec-agreement" n={6} title={t('step_agreement')} done={ck('agreement')} invalid={flagged('agreement')}>
-        {ck('agreement') ? <p className="small muted">✓</p> : <Quiz act={act} />}
-      </Section>
-      {editable ? (
-        <Section n={7} title={t('step_submit')} done={false}>
-          {missingShown.length && missingKeys.length ? (
-            <div className="notice bad error-summary" role="alert">{t('missing', { list: missingKeys.map((k) => t(`ck_${k}` as 'ck_profile')).join(', ') })}</div>
-          ) : missingKeys.length ? <p className="small muted">{t('missing', { list: missingKeys.map((k) => t(`ck_${k}` as 'ck_profile')).join(', ') })}</p> : null}
-          <Button kind="primary" id="submit-driver" onClick={submit}>{t('submitReview')}</Button>
-        </Section>
-      ) : null}
+      <Step id="step1" n={1} title={t('st1Title')} done>
+        <div className="row between">
+          <span>{city}{v ? ` · ${t(`vt_${v.type}` as 'vt_car')} · ${v.make}${v.model && v.model !== '-' ? ` ${v.model}` : ''}${v.hasTrailer ? ` · ${t('trailer')}` : ''}` : ''}</span>
+          <Button small kind="ghost" id="step1-edit" onClick={() => setEditStep1(true)}>{t('st1Change')}</Button>
+        </div>
+      </Step>
+
+      <Step id="step2" n={2} title={t('st2Title')} done={d.status === 'approved'}>
+        {d.status === 'approved' ? <Notice tone="go">{t('st2Approved')}</Notice> : d.status === 'pending' ? <Notice tone="wait">{t('st2Pending')}</Notice> : null}
+        {d.status === 'rejected' || d.status === 'paused' ? <Notice tone="bad">{t(`ds_${d.status}`)}{d.pausedReason ? ` ${d.pausedReason}` : ''}</Notice> : null}
+        <p>{t('st2Text')}</p>
+        <Notice>{t('st2Insurance')}</Notice>
+        <StepTwoUploads data={data} act={act} />
+        <p className="small muted">{t('st2Privacy')}</p>
+        <Notice>{t('st2PayNote')}</Notice>
+        {d.status === 'draft' || d.status === 'rejected' ? (
+          <Button kind="primary" id="submit-driver" onClick={() => {
+            if (!step2Done) { setActErr(t('lockedNotApproved')); return; }
+            void act(() => api.submitDriver());
+          }}>{t('st2Send')}</Button>
+        ) : null}
+      </Step>
+
+      <Step id="step3" n={3} title={t('st3Title')} done={payoutsDone && taxDone}>
+        <p>{t('st3Text')}</p>
+        <div className="row between">
+          <b>{t('st3Bank')}</b>
+          {payoutsDone ? <Pill tone="go">{t('st3Done')}</Pill> : (
+            <span className="row">
+              <Button small kind="primary" id="start-payouts" onClick={() => act(async () => { const r = await api.payouts(); location.href = r.url; })}>{t('startPayouts')}</Button>
+              {d.payoutsStarted ? <Button small kind="ghost" onClick={() => act(() => api.refreshPayouts())}>{t('refreshStatus')}</Button> : null}
+            </span>
+          )}
+        </div>
+        <div className="row between">
+          <b>{t('st3Tax')}</b>
+          {taxDone ? <Pill tone="go">{t('st3Done')}</Pill> : <Link to="/driver/tax" className="btn small" id="tax-link">{t('taxTitle')}</Link>}
+        </div>
+      </Step>
+
+      <details className="card section" id="opt-insurance">
+        <summary>{t('optTitle')}</summary>
+        <div className="stack">
+          <p className="small muted">{t('optText')}</p>
+          <InsuranceForm data={data} act={act} />
+        </div>
+      </details>
     </div>
   );
 }
 
-function Section({ n, title, done, children, id, invalid }: { n: number; title: string; done: boolean; children: ReactNode; id?: string; invalid?: boolean }) {
+function Step({ id, n, title, done, children }: { id: string; n: number; title: string; done?: boolean; children: ReactNode }) {
   return (
-    <details className={`card section ${invalid ? 'invalid' : ''}`} open={!done || invalid} id={id}>
-      <summary><span className={`num ${done ? 'done' : ''}`}>{done ? '✓' : n}</span> {title}</summary>
-      <div className="stack">{children}</div>
-    </details>
+    <section className="card section stack" id={id}>
+      <h2 className="h3"><span className={`num ${done ? 'done' : ''}`}>{done ? '✓' : n}</span> {title}</h2>
+      {children}
+    </section>
   );
 }
 
-function ageOn(dob: string, now = new Date()) {
-  const [y, m, d] = dob.split('-').map(Number);
-  if (!y || !m || !d) return -1;
-  let a = now.getFullYear() - y;
-  if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) a -= 1;
-  return a;
-}
-
-function ProfileForm({ data, editable, act }: { data: DriverOverview; editable: boolean; act: Act }) {
-  const { t, me, cities } = useApp();
-  const d = data.driver;
+/** Step 1: city, vehicle type, make and model, trailer, and one box accepting the terms. Name, phone and email come from the account. */
+function StepOne({ data, onDone }: { data: DriverOverview | null; onDone: () => Promise<void> }) {
+  const { t, cities, err } = useApp();
   const f = useFormErrors();
-  const [legalName, setLegalName] = useState(d.legalName ?? me?.name ?? '');
-  const [dob, setDob] = useState(d.dateOfBirth ?? '');
-  const [address, setAddress] = useState(d.address ?? '');
-  const home = d.homeCity ? cities.find((c) => c.city === d.homeCity) : undefined;
+  const home = data?.driver.homeCity ? cities.find((c) => c.city === data.driver.homeCity) : undefined;
+  const v0 = data?.vehicles[0];
   const [city, setCity] = useState(home ? cityLabel(home) : '');
-  const [radius, setRadius] = useState(String(d.radiusKm ?? 40));
-  const [quietFrom, setQuietFrom] = useState(d.quietFrom ?? '');
-  const [quietTo, setQuietTo] = useState(d.quietTo ?? '');
+  const [type, setType] = useState<(typeof VEHICLES)[number]>((v0?.type as (typeof VEHICLES)[number]) ?? 'pickup');
+  const [makeModel, setMakeModel] = useState(v0 ? `${v0.make}${v0.model && v0.model !== '-' ? ` ${v0.model}` : ''}` : '');
+  const [trailer, setTrailer] = useState(Boolean(v0?.hasTrailer));
+  const [accept, setAccept] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const c = cities.find((x) => cityLabel(x) === city);
-  const labels = { legalName: t('legalName'), dob: t('dob'), address: t('homeAddress'), city: t('homeCity'), radius: t('radius') };
+  const labels = { city: t('qsCity'), makeModel: t('qsMakeModel'), accept: t('errAcceptAll') };
+  const acceptText = t('qsAccept', { terms: '\u0000', agreement: '\u0001' }).split(/(\u0000|\u0001)/);
   return (
-    <form className="stack" noValidate onSubmit={(e) => {
-      e.preventDefault();
-      const r = Number(radius);
-      const errs: Errors = {
-        legalName: editable && legalName.trim().split(/\s+/).length < 2 ? t('errLegalName') : '',
-        dob: editable && !dob ? t('errRequired') : editable && ageOn(dob) < 17 ? t('errAge') : '',
-        address: address.trim().length < 5 ? t('errAddress') : '',
-        city: !c ? t('errCity') : '',
-        radius: !Number.isFinite(r) || r < 1 || r > 7000 ? t('errRadius') : '',
-      };
-      if (!f.check(errs)) return;
-      void act(() => api.updateDriver({
-        ...(editable ? { legalName: legalName.trim(), dateOfBirth: dob } : {}),
-        address: address.trim(), ...(c ? { homeCity: c.city, home: { lat: c.lat, lng: c.lng } } : {}), radiusKm: r,
-        quietFrom: quietFrom || null, quietTo: quietTo || null,
-      }).catch((e2) => {
-        if (!f.fromServer(e2, { too_young: 'dob' }, { legalName: 'legalName', dateOfBirth: 'dob', address: 'address', homeCity: 'city', home: 'city', radiusKm: 'radius' })) throw e2;
-      }));
-    }}>
-      <div className="grid2">
-        <Field name="legalName" error={f.errors.legalName} label={t('legalName')}><input id="legal-name" value={legalName} disabled={!editable} onChange={(e) => { setLegalName(e.target.value); f.clear('legalName'); }} /></Field>
-        <Field name="dob" error={f.errors.dob} label={t('dob')}><input id="dob" type="date" value={dob} disabled={!editable} onChange={(e) => { setDob(e.target.value); f.clear('dob'); }} /></Field>
-      </div>
-      <Field name="address" error={f.errors.address} label={t('homeAddress')}><input id="home-address" value={address} autoComplete="street-address" onChange={(e) => { setAddress(e.target.value); f.clear('address'); }} /></Field>
-      <div className="grid2">
-        <Field name="city" error={f.errors.city} label={t('homeCity')}><CityInput id="home-city" value={city} onChange={(v) => { setCity(v); f.clear('city'); }} /></Field>
-        <Field name="radius" error={f.errors.radius} label={t('radius')}><input id="radius" type="number" min={1} max={7000} value={radius} onChange={(e) => { setRadius(e.target.value); f.clear('radius'); }} /></Field>
-      </div>
-      <Field label={t('quietHours')}>
-        <div className="row"><input type="time" value={quietFrom} onChange={(e) => setQuietFrom(e.target.value)} aria-label="from" /> – <input type="time" value={quietTo} onChange={(e) => setQuietTo(e.target.value)} aria-label="to" /></div>
-      </Field>
-      <ErrorSummary errors={f.errors} labels={labels} />
-      <Button kind="primary" type="submit" id="save-profile">{t('save')}</Button>
-    </form>
-  );
-}
-
-function VehicleForm({ data, act }: { data: DriverOverview; act: Act }) {
-  const { t } = useApp();
-  const f = useFormErrors();
-  const [type, setType] = useState<(typeof VEHICLES)[number]>('pickup');
-  const [make, setMake] = useState('');
-  const [model, setModel] = useState('');
-  const [year, setYear] = useState('');
-  const [plate, setPlate] = useState('');
-  const [weight, setWeight] = useState('');
-  const [trailer, setTrailer] = useState(false);
-  const labels = { make: t('make'), model: t('model'), year: t('year'), plate: t('plate'), weight: t('gvw') };
-  const thisYear = new Date().getFullYear();
-  return (
-    <>
-      {data.vehicles.map((v) => (
-        <div key={v.id} className="row between vehicle">
-          <span><b>{v.year} {v.make} {v.model}</b> · {v.plate} · {t(`vt_${v.type}` as 'vt_car')} · {t('maxSize', { size: t(`size${v.maxSize}`) })}</span>
-          {data.vehicles.length > 1 ? <Button small kind="ghost" onClick={() => act(() => api.removeVehicle(v.id))}>{t('removeStop')}</Button> : null}
-        </div>
-      ))}
-      <form className="stack" noValidate onSubmit={(e) => {
+    <Card>
+      <form className="stack" noValidate onSubmit={async (e) => {
         e.preventDefault();
-        const y = Number(year);
+        setError(null);
         const errs: Errors = {
-          make: !make.trim() ? t('errRequired') : '',
-          model: !model.trim() ? t('errRequired') : '',
-          year: year.length !== 4 || y < 1990 || y > thisYear + 1 ? t('errYear', { max: thisYear + 1 }) : '',
-          plate: plate.trim().length < 2 ? t('errPlate') : '',
-          weight: Number(weight) < 500 || Number(weight) > 40000 ? t('errGvw') : '',
+          city: !c ? t('errCity') : '',
+          makeModel: makeModel.trim().length < 2 ? t('errMakeModel') : '',
+          accept: !accept ? t('errAcceptAll') : '',
         };
-        if (!f.check(errs)) return;
-        void act(async () => {
-          try {
-            await api.addVehicle({ type, make, model, year: y, plate, registeredWeightKg: Number(weight), hasTrailer: trailer });
-          } catch (e2) {
-            if (!f.fromServer(e2, {}, { make: 'make', model: 'model', year: 'year', plate: 'plate', registeredWeightKg: 'weight' })) throw e2;
-            return;
-          }
-          setMake(''); setModel(''); setYear(''); setPlate(''); setWeight('');
-        });
+        if (!f.check(errs) || !c) return;
+        setBusy(true);
+        try {
+          await api.quickStart({ homeCity: c.city, home: { lat: c.lat, lng: c.lng }, vehicleType: type, makeModel: makeModel.trim(), hasTrailer: trailer, accept: true });
+          await onDone();
+        } catch (x) {
+          if (!f.fromServer(x, { outside_service_area: 'city' }, { homeCity: 'city', home: 'city', makeModel: 'makeModel', accept: 'accept' })) setError(err(x));
+        } finally {
+          setBusy(false);
+        }
       }}>
-        <div className="grid3">
+        <Field name="city" error={f.errors.city} label={t('qsCity')}><CityInput id="home-city" value={city} onChange={(val) => { setCity(val); f.clear('city'); }} /></Field>
+        <div className="grid2">
           <Field label={t('vehicleType')}>
             <select id="vehicle-type" value={type} onChange={(e) => setType(e.target.value as typeof type)}>
-              {VEHICLES.map((v) => <option key={v} value={v}>{t(`vt_${v}`)}</option>)}
+              {VEHICLES.map((x) => <option key={x} value={x}>{t(`vt_${x}`)}</option>)}
             </select>
           </Field>
-          <Field name="make" error={f.errors.make} label={t('make')}><input id="make" value={make} onChange={(e) => { setMake(e.target.value); f.clear('make'); }} /></Field>
-          <Field name="model" error={f.errors.model} label={t('model')}><input id="model" value={model} onChange={(e) => { setModel(e.target.value); f.clear('model'); }} /></Field>
-          <Field name="year" error={f.errors.year} label={t('year')}><input id="year" inputMode="numeric" maxLength={4} value={year} onChange={(e) => { setYear(e.target.value.replace(/\D/g, '')); f.clear('year'); }} /></Field>
-          <Field name="plate" error={f.errors.plate} label={t('plate')}><input id="plate" value={plate} onChange={(e) => { setPlate(e.target.value.toUpperCase()); f.clear('plate'); }} /></Field>
-          <Field name="weight" error={f.errors.weight} label={t('gvw')}><input id="gvw" inputMode="numeric" value={weight} onChange={(e) => { setWeight(e.target.value.replace(/\D/g, '')); f.clear('weight'); }} /></Field>
+          <Field name="makeModel" error={f.errors.makeModel} label={t('qsMakeModel')}>
+            <input id="make-model" placeholder={t('qsMakeModelPh')} value={makeModel} onChange={(e) => { setMakeModel(e.target.value); f.clear('makeModel'); }} />
+          </Field>
         </div>
-        <label className="check"><input type="checkbox" checked={trailer} onChange={(e) => setTrailer(e.target.checked)} /><span>{t('trailer')}</span></label>
+        <label className="check"><input type="checkbox" id="trailer" checked={trailer} onChange={(e) => setTrailer(e.target.checked)} /><span>{t('trailer')}</span></label>
+        <Check id="accept-all" name="accept" error={f.errors.accept} checked={accept} onChange={(val) => { setAccept(val); f.clear('accept'); }}>
+          {acceptText.map((part, i) => part === '\u0000' ? <a key={i} href="/terms" target="_blank" rel="noopener">{t('termsLink')}</a>
+            : part === '\u0001' ? <a key={i} href="/driver-agreement" target="_blank" rel="noopener">{t('driverAgreementLink')}</a>
+            : <span key={i}>{part}</span>)}
+        </Check>
         <ErrorSummary errors={f.errors} labels={labels} />
-        <Button type="submit" id="add-vehicle" kind={data.vehicles.length ? 'secondary' : 'primary'}>{t('addVehicle')}</Button>
+        {error ? <Notice tone="bad">{error}</Notice> : null}
+        <Button kind="primary" type="submit" id="quick-start" disabled={busy}>{t('qsSubmit')}</Button>
       </form>
-    </>
+    </Card>
   );
 }
 
-function Documents({ data, act, flagged }: { data: DriverOverview; act: Act; flagged: (k: string) => boolean }) {
+/** Step 2 uploads: licence (front) and one rear photo with the plate. */
+function StepTwoUploads({ data, act }: { data: DriverOverview; act: Act }) {
   const { t } = useApp();
   const has = (k: string) => data.documents.some((d) => d.kind === k && d.status !== 'rejected');
-  // the criminal record check shows only when the server asks for it
-  const bgOn = data.checklist.some((c) => c.key === 'background_check');
-  const simple: { kind: string; label: string; ck: string }[] = [
-    { kind: 'license_front', label: t('dk_license_front'), ck: 'license' },
-    { kind: 'license_back', label: t('dk_license_back'), ck: 'license' },
-    { kind: 'registration', label: t('dk_registration'), ck: 'registration' },
-    { kind: 'background_check', label: t('dk_background_check'), ck: 'background_check' },
-  ].filter((x) => x.kind !== 'background_check' || bgOn);
-  const photos: { kind: 'vehicle_side' | 'vehicle_rear'; label: string; how: string }[] = [
-    { kind: 'vehicle_side', label: t('dk_vehicle_side'), how: t('vehicleSideHow') },
-    { kind: 'vehicle_rear', label: t('dk_vehicle_rear'), how: t('vehicleRearHow') },
-  ];
   const upload = (kind: string) => (k: { key: string; url: string }[]) => { if (k[0]) void act(() => api.addDocument({ kind, fileKey: k[0]!.key })); };
   return (
-    <>
-      <p className="small muted">{t('docsHint')}</p>
-      <div className="doc-grid">
-        {simple.map((s) => {
-          const bad = flagged(s.ck) && !has(s.kind);
-          return (
-            <div key={s.kind} id={`doc-card-${s.kind}`} className={`card doc ${has(s.kind) ? 'hl' : ''} ${bad ? 'invalid' : ''}`}>
-              <b>{s.label}</b>
-              <DocStatus data={data} kind={s.kind} />
-              <PhotoUpload id={`doc-${s.kind}`} purpose="document" keys={[]} max={1} accept="image/*,application/pdf" label={has(s.kind) ? t('replaceFile') : t('upload')}
-                invalid={bad ? t('errUploadThis') : null} onChange={upload(s.kind)} />
-            </div>
-          );
-        })}
+    <div className="doc-grid">
+      <div id="doc-card-license_front" className={`card doc ${has('license_front') ? 'hl' : ''}`}>
+        <b>{t('st2License')}</b>
+        <DocStatus data={data} kind="license_front" />
+        <PhotoUpload id="doc-license_front" purpose="document" keys={[]} max={1} accept="image/*,application/pdf" label={has('license_front') ? t('replaceFile') : t('upload')} onChange={upload('license_front')} />
       </div>
-      <b>{t('vehiclePhotosTitle')}</b>
-      <p className="small muted">{t('vehiclePhotosText')}</p>
-      <div className="doc-grid">
-        {photos.map((p) => {
-          const bad = flagged('vehicle_photos') && !has(p.kind);
-          return (
-            <div key={p.kind} id={`doc-card-${p.kind}`} className={`card doc ${has(p.kind) ? 'hl' : ''} ${bad ? 'invalid' : ''}`}>
-              <b>{p.label}</b>
-              <figure className="example">
-                {p.kind === 'vehicle_side' ? <SideExample /> : <RearExample />}
-                <figcaption className="small muted">{t('exampleLabel')} · {p.how}</figcaption>
-              </figure>
-              <DocStatus data={data} kind={p.kind} />
-              <PhotoUpload id={`doc-${p.kind}`} purpose="document" keys={[]} max={1} accept="image/*" label={has(p.kind) ? t('replaceFile') : t('upload')}
-                invalid={bad ? t('errUploadThis') : null} onChange={upload(p.kind)} />
-            </div>
-          );
-        })}
+      <div id="doc-card-vehicle_rear" className={`card doc ${has('vehicle_rear') ? 'hl' : ''}`}>
+        <b>{t('st2Rear')}</b>
+        <figure className="example">
+          <RearExample />
+          <figcaption className="small muted">{t('exampleLabel')} · {t('vehicleRearHow')}</figcaption>
+        </figure>
+        <DocStatus data={data} kind="vehicle_rear" />
+        <PhotoUpload id="doc-vehicle_rear" purpose="document" keys={[]} max={1} accept="image/*" label={has('vehicle_rear') ? t('replaceFile') : t('upload')} onChange={upload('vehicle_rear')} />
       </div>
-      <InsuranceForm data={data} act={act} invalid={flagged('delivery_insurance')} />
-    </>
-  );
-}
-
-/** Example: the whole vehicle from the side, wheels and both ends in the frame. */
-function SideExample() {
-  return (
-    <svg viewBox="0 0 240 130" role="img" aria-label="Side view example" className="example-svg">
-      <rect x="1" y="1" width="238" height="128" rx="10" fill="var(--chip, #f2f4f3)" stroke="currentColor" strokeOpacity=".25" />
-      <line x1="8" y1="104" x2="232" y2="104" stroke="currentColor" strokeOpacity=".35" strokeWidth="2" />
-      <path d="M28 92 V70 Q28 64 34 63 L74 60 L96 38 Q100 34 108 34 H146 Q152 34 154 40 L160 60 H206 Q214 60 214 68 V92 Z" fill="#2f7d5b" stroke="#17402e" strokeWidth="2" />
-      <path d="M100 42 L82 60 H122 V42 Z M128 42 V60 H154 L149 42 Z" fill="#cfe6f5" stroke="#17402e" strokeWidth="1.5" />
-      <line x1="160" y1="60" x2="160" y2="92" stroke="#17402e" strokeWidth="1.5" />
-      <circle cx="62" cy="94" r="13" fill="#222" /><circle cx="62" cy="94" r="5" fill="#bbb" />
-      <circle cx="182" cy="94" r="13" fill="#222" /><circle cx="182" cy="94" r="5" fill="#bbb" />
-      <g stroke="#0b6b45" strokeWidth="3" fill="none">
-        <path d="M14 26 V14 H26" /><path d="M214 14 H226 V26" /><path d="M14 104 V116 H26" /><path d="M214 116 H226 V104" />
-      </g>
-    </svg>
+    </div>
   );
 }
 
@@ -484,41 +355,6 @@ function InsuranceForm({ data, act, invalid }: { data: DriverOverview; act: Act;
         {hasPolicy ? <Button id="ins-cancel" onClick={() => { setAdding(false); f.setErrors({}); }}>{t('cancel')}</Button> : null}
       </div>
       </>}
-    </div>
-  );
-}
-
-function Quiz({ act }: { act: Act }) {
-  const { t, lang } = useApp();
-  const f = useFormErrors();
-  const [quiz, setQuiz] = useState<{ id: string; question: string; options: string[] }[]>([]);
-  const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [agree, setAgree] = useState(false);
-  useEffect(() => void api.quiz().then(setQuiz).catch(() => undefined), [lang]);
-  const labels: Record<string, string> = { agree: t('agreeShort') };
-  quiz.forEach((q, i) => { labels[`q_${q.id}`] = t('questionN', { n: i + 1 }); });
-  return (
-    <div className="stack">
-      <b>{t('quizTitle')}</b>
-      {quiz.map((q) => (
-        <fieldset key={q.id} className={`quiz ${f.errors[`q_${q.id}`] ? 'invalid' : ''}`} data-field={`q_${q.id}`}>
-          <legend>{q.question}</legend>
-          {q.options.map((o, i) => (
-            <label key={o} className="check"><input type="radio" name={q.id} checked={answers[q.id] === i} onChange={() => { setAnswers({ ...answers, [q.id]: i }); f.clear(`q_${q.id}`); }} /><span>{o}</span></label>
-          ))}
-          {f.errors[`q_${q.id}`] ? <span className="small err field-error">{f.errors[`q_${q.id}`]}</span> : null}
-        </fieldset>
-      ))}
-      <Check id="agree-rules" name="agree" error={f.errors.agree} checked={agree} onChange={(v) => { setAgree(v); f.clear('agree'); }}>
-        {t('agreeDriver', { agreement: '\u0000' }).split('\u0000').map((part, i) => <span key={i}>{i ? <a href="/driver-agreement" target="_blank" rel="noopener">{t('driverAgreementLink')}</a> : null}{part}</span>)}
-      </Check>
-      <ErrorSummary errors={f.errors} labels={labels} />
-      <Button kind="primary" id="submit-quiz" onClick={() => {
-        const errs: Errors = { agree: !agree ? t('errAgree') : '' };
-        for (const q of quiz) if (answers[q.id] === undefined) errs[`q_${q.id}`] = t('errPickAnswer');
-        if (!f.check(errs)) return;
-        return act(() => api.agreement(answers));
-      }}>{t('submitQuiz')}</Button>
     </div>
   );
 }

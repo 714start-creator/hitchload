@@ -73,7 +73,11 @@ export async function insuranceCheck(ctx: Ctx): Promise<{ reminded: number; paus
   // no valid delivery cover any more -> pause
   const lapsed = await ctx.db.query<{ user_id: string }>(
     `UPDATE drivers SET status = 'paused', paused_reason = 'insurance_expired'
-     WHERE status = 'approved' AND NOT EXISTS (
+     WHERE status = 'approved'
+       -- only drivers who uploaded a policy (the short sign-up does not ask for one)
+       AND EXISTS (SELECT 1 FROM documents p WHERE p.driver_id = drivers.user_id
+         AND p.kind IN ('insurance_auto','insurance_endorsement','insurance_commercial') AND p.status = 'approved')
+       AND NOT EXISTS (
        SELECT 1 FROM documents x WHERE x.driver_id = drivers.user_id
          AND x.kind IN ('insurance_auto','insurance_endorsement','insurance_commercial')
          AND x.status = 'approved' AND x.expires_on >= $1::date)

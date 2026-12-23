@@ -194,6 +194,7 @@ export function buildRouter(ctx: Ctx): Router {
   // ---------------------------------------------------------------- driver
   r.post('/v1/driver', async (req) => drivers.startDriver(ctx, uid(req)));
   r.get('/v1/driver', async (req) => drivers.driverOverview(ctx, uid(req)));
+  r.post('/v1/driver/quick', async (req) => drivers.quickStart(ctx, uid(req), parse(drivers.quickStartSchema, req.body)));
   r.patch('/v1/driver', async (req) => drivers.updateDriverProfile(ctx, uid(req), parse(drivers.driverProfileSchema, req.body)));
   r.post('/v1/driver/vehicles', async (req) => drivers.addVehicle(ctx, uid(req), parse(drivers.vehicleSchema, req.body)));
   r.delete('/v1/driver/vehicles/:id', async (req) => {

@@ -7,7 +7,7 @@ import type { DriverRow, OrderRow } from './dto.js';
 import { notify } from './notify.js';
 import { sizeFits, type TripRow } from './trips.js';
 
-export type LockReason = 'pro_window' | 'cargo_limit' | 'client_payment';
+export type LockReason = 'pro_window' | 'cargo_limit' | 'client_payment' | 'not_approved';
 
 export interface Eligibility {
   visible: boolean;
@@ -40,7 +40,9 @@ export async function loadDriverContext(q: Queryable, userId: string): Promise<D
 export function evaluate(ctx: Ctx, o: OrderRow, dc: DriverContext, now = ctx.now()): Eligibility {
   const d = dc.driver;
   const no: Eligibility = { visible: false, canTake: false, requestedToMe: false, onMyTrip: false, near: false, sizeWarning: false, distanceToPickupKm: null };
-  if (o.status !== 'open' || d.status !== 'approved' || o.client_id === d.user_id) return no;
+  // drivers who signed up but are not approved yet (no licence and rear photo, or under review) see open orders but cannot take them
+  const browsing = d.status === 'draft' || d.status === 'pending';
+  if (o.status !== 'open' || (d.status !== 'approved' && !browsing) || o.client_id === d.user_id) return no;
   const requestActive = o.requested_driver_id && o.request_expires_at && new Date(o.request_expires_at) > now;
   const requestedToMe = Boolean(requestActive && o.requested_driver_id === d.user_id);
   if (requestActive && !requestedToMe) return no;
@@ -61,6 +63,7 @@ export function evaluate(ctx: Ctx, o: OrderRow, dc: DriverContext, now = ctx.now
   const near = distanceToPickupKm !== null && distanceToPickupKm <= d.radius_km;
 
   const base = { visible: true, requestedToMe, onMyTrip, near, sizeWarning, distanceToPickupKm };
+  if (browsing) return { ...base, canTake: false, lockReason: 'not_approved' };
   // the customer's last payment failed: nobody can take the order until they save a working card
   if (o.payment_error) return { ...base, canTake: false, lockReason: 'client_payment' };
   if (o.declared_value_cents > cargoLimitCents({ tier: d.tier, cargoLimitCents: d.cargo_limit_cents }, o.insured, r)) return { ...base, canTake: false, lockReason: 'cargo_limit' };

@@ -181,10 +181,10 @@ test('policies: personal auto up to $3,000, commercial auto up to $50,000 (both 
   // a policy saved before this confirmation existed: the checklist waits for it, and the driver can confirm it later
   const old = await s.api.post('/v1/driver/documents', { kind: 'insurance_auto', fileKey: up.key, insurer: 'TD', policyNumber: 'X0', expiresOn: '2027-01-01', riskAck: true, businessUse: true });
   await app.ctx.db.query('UPDATE documents SET business_use_at = NULL WHERE id = $1', [old.id]);
-  const ckIns = async () => (await s.api.get('/v1/driver')).checklist.find((c: { key: string }) => c.key === 'delivery_insurance').done;
-  assert.equal(await ckIns(), false);
+  const insConfirmed = async () => Boolean((await s.api.get('/v1/driver')).documents.find((d: { id: string }) => d.id === old.id).businessUseConfirmedAt);
+  assert.equal(await insConfirmed(), false);
   assert.ok((await s.api.post(`/v1/driver/documents/${old.id}/business-use`)).businessUseConfirmedAt);
-  assert.equal(await ckIns(), true);
+  assert.equal(await insConfirmed(), true);
   // the delivery endorsement and car-hauling policy are no longer offered
   for (const kind of ['insurance_endorsement', 'insurance_car_hauling']) {
     await expectError(s.api.post('/v1/driver/documents', { kind, fileKey: up.key, insurer: 'TD', policyNumber: 'X1', expiresOn: '2027-01-01', riskAck: true, businessUse: true, coverageCents: 100000 }), 400, 'policy_kind_retired');
@@ -193,7 +193,6 @@ test('policies: personal auto up to $3,000, commercial auto up to $50,000 (both 
   const admin = await signIn(app, '+17800000001');
   const before = await admin.api.get(`/v1/admin/drivers/${p.id}`);
   const ck = (o: { checklist: { key: string; done: boolean }[] }, k: string) => o.checklist.find((c) => c.key === k)!.done;
-  assert.equal(ck(before, 'delivery_insurance'), true, 'auto policy with the confirmation counts');
   assert.equal(ck(before, 'vehicle_photos'), true);
   assert.equal(ck(before, 'background_clear'), false);
   assert.ok(before.documents.find((d: { kind: string }) => d.kind === 'insurance_auto').riskAcknowledgedAt);
@@ -242,6 +241,55 @@ test('vehicle photos are required to send the application', async () => {
   assert.equal(ov.checklist.find((c: { key: string }) => c.key === 'vehicle_photos').done, false);
   const body = await expectError(s.api.post('/v1/driver/submit'), 400);
   assert.ok(body.error.details.missing.includes('vehicle_photos'));
+});
+
+test('short driver sign-up: step 1 lets the driver look at jobs; licence and rear photo, then approval, let them take one', async () => {
+  const s = await signIn(app, '7805550934');
+  await s.api.patch('/v1/me', { name: 'Ivan Quick', email: 'ivan.quick@example.com', acceptTerms: true });
+  const base = { homeCity: 'Edmonton', home: { lat: 53.5461, lng: -113.4938 }, vehicleType: 'pickup', makeModel: 'Ford F-150', hasTrailer: true };
+  await expectError(s.api.post('/v1/driver/quick', base), 400, 'validation_failed');
+  const ov = await s.api.post('/v1/driver/quick', { ...base, accept: true });
+  const ck = (o: { checklist: { key: string; done: boolean; requiredToSubmit: boolean }[] }, k: string) => o.checklist.find((c) => c.key === k);
+  assert.equal(ck(ov, 'profile')!.done, true);
+  assert.equal(ck(ov, 'vehicle')!.done, true);
+  assert.equal(ck(ov, 'agreement')!.done, true);
+  assert.equal(ck(ov, 'payouts')!.requiredToSubmit, false, 'payouts wait for the first payout');
+  assert.equal(ov.vehicles[0].make, 'Ford');
+  assert.equal(ov.vehicles[0].model, 'F-150');
+  assert.equal(ov.vehicles[0].plate, null);
+  assert.equal(ov.vehicles[0].maxSize, 'XL', 'pickup with a trailer');
+  // a draft driver sees open orders but cannot take them
+  const buyer = await customer(app, '7805550935', 'Quinn Quick');
+  const o = await buyer.api.post('/v1/orders', { pickup: places.whyteAve, dropoff: places.kensington, size: 'M', declaredValueCents: 50000, insured: false, windowStart: hours(2), windowEnd: hours(8), priceCents: 9000 });
+  app.advance(31 * 60_000);
+  const item = (await s.api.get('/v1/driver/feed')).items.find((x: { id: string }) => x.id === o.id);
+  assert.ok(item, 'visible in the feed');
+  assert.equal(item.eligibility.canTake, false);
+  assert.equal(item.eligibility.lockReason, 'not_approved');
+  await expectError(s.api.post(`/v1/driver/orders/${o.id}/take`), 409, 'not_approved');
+  // step 2: licence (front) and a rear photo; nothing else is needed to send for review
+  let body = await expectError(s.api.post('/v1/driver/submit'), 400);
+  assert.deepEqual(body.error.details.missing.sort(), ['license', 'vehicle_photos']);
+  for (const kind of ['license_front', 'vehicle_rear']) {
+    const up = await s.api.post('/v1/uploads?purpose=document', JPEG, { 'Content-Type': 'image/jpeg' });
+    await s.api.post('/v1/driver/documents', { kind, fileKey: up.key });
+  }
+  const sent = await s.api.post('/v1/driver/submit');
+  assert.equal(sent.driver.status, 'pending');
+  await expectError(s.api.post(`/v1/driver/orders/${o.id}/take`), 409, 'not_approved');
+  const admin = await signIn(app, '+17800000001');
+  const me = await s.api.get('/v1/me');
+  const done = await admin.api.post(`/v1/admin/drivers/${me.id}/approve-all`, { tier: 'basic' });
+  assert.equal(done.driver.status, 'approved');
+  assert.equal(done.driver.cargoLimitCents, 300000);
+  const after = (await s.api.get('/v1/driver/feed')).items.find((x: { id: string }) => x.id === o.id);
+  assert.equal(after.eligibility.canTake, true);
+  // no policy on file: the insurance worker does not pause them
+  const { insuranceCheck } = await import('../src/services/workers.js');
+  await insuranceCheck(app.ctx);
+  assert.equal((await s.api.get('/v1/me')).driver.status, 'approved');
+  // 18+
+  body = await expectError(s.api.patch('/v1/driver', { dateOfBirth: new Date(app.ctx.now().getTime() - 17.5 * 365.25 * 86_400_000).toISOString().slice(0, 10) }), 400, 'too_young');
 });
 
 test('a new order notifies every driver based in the pickup city, even outside their radius', async () => {

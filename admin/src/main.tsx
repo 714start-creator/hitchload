@@ -344,7 +344,7 @@ function DriverDetail({ id, onChange }: { id: string; onChange: () => void }) {
         <div className="card">
           <h3>Vehicles</h3>
           {data.vehicles.map((v: any) => (
-            <p key={v.id}><b>{v.year} {v.make} {v.model}</b> · plate <b>{v.plate}</b> · {v.type} · up to {v.maxSize} · {v.registeredWeightKg} kg{v.needsFederalSfc ? ' · needs federal SFC for interprovincial' : ''}</p>
+            <p key={v.id}><b>{v.year ?? ''} {v.make} {v.model}</b> · plate <b>{v.plate ?? 'on the rear photo'}</b> · {v.type}{v.hasTrailer ? ' + trailer' : ''} · up to {v.maxSize} · {v.plate ? `${v.registeredWeightKg} kg` : `~${v.registeredWeightKg} kg (default for the type)`}{v.needsFederalSfc ? ' · needs federal SFC for interprovincial' : ''}</p>
           ))}
           <p className="small muted">Compare the plate with the rear photo below.</p>
         </div>

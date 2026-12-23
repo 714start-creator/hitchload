@@ -110,7 +110,7 @@ export interface Order {
 export interface Eligibility {
   visible: boolean;
   canTake: boolean;
-  lockReason?: 'pro_window' | 'cargo_limit' | 'client_payment';
+  lockReason?: 'pro_window' | 'cargo_limit' | 'client_payment' | 'not_approved';
   opensAt?: string;
   requestedToMe: boolean;
   onMyTrip: boolean;
@@ -174,7 +174,7 @@ export interface Check {
 
 export interface DriverOverview {
   driver: DriverSelf;
-  vehicles: { id: string; type: string; make: string; model: string; year: number; plate: string; maxSize: Size; needsFederalSfc: boolean }[];
+  vehicles: { id: string; type: string; make: string; model: string; year: number | null; plate: string | null; hasTrailer?: boolean; maxSize: Size; needsFederalSfc: boolean }[];
   documents: { id: string; kind: string; status: 'pending' | 'approved' | 'rejected'; insurer: string | null; expiresOn: string | null; note: string | null; riskAcknowledgedAt?: string | null; businessUseConfirmedAt?: string | null; url?: string; pdf?: boolean; createdAt?: string }[];
   checklist: Check[];
 }

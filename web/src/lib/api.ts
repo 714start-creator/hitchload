@@ -104,6 +104,7 @@ export const api = {
   dispute: (id: string, reason: string) => post<{ id: string }>(`/v1/orders/${id}/disputes`, { reason }),
   // driver
   startDriver: () => post<DriverOverview>('/v1/driver'),
+  quickStart: (p: { homeCity: string; home: { lat: number; lng: number }; vehicleType: string; makeModel: string; hasTrailer: boolean; accept: true }) => post<DriverOverview>('/v1/driver/quick', p),
   driver: () => get<DriverOverview>('/v1/driver'),
   updateDriver: (p: Record<string, unknown>) => call<DriverOverview>('PATCH', '/v1/driver', p),
   addVehicle: (p: Record<string, unknown>) => post('/v1/driver/vehicles', p),

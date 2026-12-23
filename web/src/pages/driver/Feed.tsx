@@ -12,11 +12,25 @@ export function DriverHome() {
 
 function Home() {
   const { t, me } = useApp();
+  // signed up but not approved yet: they can look at jobs; taking one needs step 2 (licence and rear photo) and our approval
+  const browsing = me?.driver && (me.driver.status === 'draft' || me.driver.status === 'pending');
+  if (browsing) {
+    return (
+      <>
+        <div className="page narrow-page" id="browse-banner">
+          <Notice tone={me.driver!.status === 'pending' ? 'wait' : undefined}>
+            {me.driver!.status === 'pending' ? t('browsePending') : <>{t('browseDraft')} <Link to="/driver/setup#step2">{t('addPhotos')}</Link></>}
+          </Notice>
+        </div>
+        <Feed />
+      </>
+    );
+  }
   if (!me?.driver || me.driver.status !== 'approved') {
     return (
       <div className="page narrow-page">
-        <PageHead title={t('driverSetupTitle')} text={me?.driver ? t(`ds_${me.driver.status}`) : t('driverSetupText')} />
-        <Link to="/driver/setup" className="btn primary">{me?.driver ? t('continue') : t('startDriver')}</Link>
+        <PageHead title={t('driverSetupTitle')} text={me?.driver ? t(`ds_${me.driver.status}`) : t('qsText')} />
+        <Link to="/driver/setup" className="btn primary">{me?.driver ? t('continue') : t('qsSubmit')}</Link>
       </div>
     );
   }
@@ -125,6 +139,7 @@ export function LoadCard({ o, eta, fitsWindow }: { o: Order; eta?: string; fitsW
       {e?.lockReason === 'pro_window' && e.opensAt ? <Notice>{t('lockedPro', { left: '' })} <Countdown to={e.opensAt} now={now} /></Notice> : null}
       {e?.lockReason === 'cargo_limit' ? <Notice tone="bad">{t('lockedCargo')}</Notice> : null}
       {e?.lockReason === 'client_payment' ? <Notice tone="bad">{t('lockedClientPayment')}</Notice> : null}
+      {e?.lockReason === 'not_approved' ? <Notice>{t('lockedNotApproved')}</Notice> : null}
       {e?.sizeWarning ? <Notice>{t('sizeWarn')}</Notice> : null}
     </Link>
   );

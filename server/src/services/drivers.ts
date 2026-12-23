@@ -80,8 +80,8 @@ export interface VehicleRow {
   type: string;
   make: string;
   model: string;
-  year: number;
-  plate: string;
+  year: number | null;
+  plate: string | null;
   province: string;
   registered_weight_kg: number;
   cargo_length_cm: number | null;
@@ -102,6 +102,54 @@ export async function startDriver(ctx: Ctx, userId: string) {
   return driverOverview(ctx, userId);
 }
 
+/** Default registered weight for a vehicle type, when the driver is not asked for it (kg). */
+export function defaultWeightKg(type: string, hasTrailer: boolean): number {
+  const base: Record<string, number> = { car: 2000, suv: 2500, pickup: 3500, van: 3000, cargo_van: 4000, box_truck: 11000, tow_truck: 8000, car_hauler: 11000 };
+  return (base[type] ?? 3000) + (hasTrailer ? 2000 : 0);
+}
+
+/** Step 1 of the short sign-up: city, vehicle, trailer and one box accepting the terms. */
+export const quickStartSchema = z.object({
+  homeCity: z.string().trim().min(2).max(80),
+  home: z.object({ lat: z.number().min(41).max(84), lng: z.number().min(-142).max(-52) }),
+  vehicleType: z.enum(['car', 'suv', 'pickup', 'van', 'cargo_van', 'box_truck', 'tow_truck', 'car_hauler']),
+  makeModel: z.string().trim().min(2).max(80),
+  hasTrailer: z.boolean().default(false),
+  /** "I am 18+, I accept the Terms and the Driver Agreement, I carry full liability for the goods and my insurance covers paid deliveries" */
+  accept: z.literal(true),
+});
+
+export async function quickStart(ctx: Ctx, userId: string, p: z.infer<typeof quickStartSchema>) {
+  if (!CITIES.some((c) => c.city.toLowerCase() === p.homeCity.toLowerCase() && ctx.cfg.rules.serviceProvinces.includes(c.province))) {
+    throw new HttpError(400, 'outside_service_area', `Hitchload works in ${ctx.cfg.rules.serviceProvinces.join(', ')} only for now`);
+  }
+  await ctx.db.query('INSERT INTO drivers(user_id) VALUES ($1) ON CONFLICT DO NOTHING', [userId]);
+  await ctx.db.query(
+    `UPDATE drivers SET home_city = $2, home_lat = $3, home_lng = $4,
+       agreement_accepted_at = now(), agreement_version = $5, quiz_passed_at = coalesce(quiz_passed_at, now())
+     WHERE user_id = $1`,
+    [userId, p.homeCity, p.home.lat, p.home.lng, DRIVER_AGREEMENT_VERSION],
+  );
+  // "Make Model" in one field: first word is the make, the rest the model
+  const [make, ...rest] = p.makeModel.split(/\s+/);
+  const model = rest.join(' ');
+  const [existing] = await ctx.db.query<VehicleRow>('SELECT * FROM vehicles WHERE driver_id = $1 AND active ORDER BY created_at LIMIT 1', [userId]);
+  if (existing) {
+    await ctx.db.query(
+      `UPDATE vehicles SET type = $2, make = $3, model = $4, has_trailer = $5, max_size = $6 WHERE id = $1`,
+      [existing.id, p.vehicleType, make, model, p.hasTrailer, maxSizeFor(p.vehicleType, p.hasTrailer)],
+    );
+  } else {
+    await ctx.db.query(
+      `INSERT INTO vehicles(driver_id, type, make, model, year, plate, province, registered_weight_kg, has_trailer, max_size)
+       VALUES ($1,$2,$3,$4,NULL,NULL,'AB',$5,$6,$7)`,
+      [userId, p.vehicleType, make, model, defaultWeightKg(p.vehicleType, p.hasTrailer), p.hasTrailer, maxSizeFor(p.vehicleType, p.hasTrailer)],
+    );
+  }
+  await ctx.db.query(`INSERT INTO audit_log(actor_id, action, target, data) VALUES ($1, 'driver_terms_accepted', $1, $2)`, [userId, { version: DRIVER_AGREEMENT_VERSION, liability: true, businessUseInsurance: true, age18: true }]);
+  return driverOverview(ctx, userId);
+}
+
 export const driverProfileSchema = z.object({
   legalName: z.string().trim().min(3).max(120).optional(),
   address: z.string().trim().min(5).max(200).optional(),
@@ -117,7 +165,7 @@ export async function updateDriverProfile(ctx: Ctx, userId: string, p: z.infer<t
   const d = await getDriver(ctx.db, userId);
   if (p.dateOfBirth) {
     const age = (ctx.now().getTime() - new Date(p.dateOfBirth + 'T00:00:00Z').getTime()) / (365.25 * 86_400_000);
-    if (age < 17) throw bad('too_young', 'Drivers must be at least 17');
+    if (age < 18) throw bad('too_young', 'Drivers must be at least 18');
   }
   // drivers are based in the service area (Alberta for now)
   if (p.homeCity !== undefined && !CITIES.some((c) => c.city.toLowerCase() === p.homeCity!.toLowerCase() && ctx.cfg.rules.serviceProvinces.includes(c.province))) {
@@ -384,21 +432,19 @@ export function checklist(d: DriverRow, vehicles: VehicleRow[], docs: DocRow[], 
   }
   const current = [...newest.values()];
   return [
-    c('profile', Boolean(d.legal_name && d.address && d.date_of_birth && d.home_city && d.home_lat !== null)),
+    // step 1: city, vehicle and the terms box
+    c('profile', Boolean(d.home_city && d.home_lat !== null)),
     c('vehicle', vehicles.some((v) => v.active)),
-    c('vehicle_photos', has(['vehicle_side']) && has(['vehicle_rear'])),
-    c('license', has(['license_front']) && has(['license_back'])),
-    c('registration', has(['registration'])),
-    // an auto policy, uploaded with the driver's acceptance of full liability for the goods
-    c('delivery_insurance', docs.some((x) => AUTO_POLICY.includes(x.kind) && x.risk_ack_at && x.business_use_at && x.status !== 'rejected' && (!x.expires_on || x.expires_on >= today))),
-    c('identity', d.identity_status === 'verified' || d.identity_status === 'pending', true, false),
-    c('identity_verified', d.identity_status === 'verified', false, true),
+    c('agreement', Boolean(d.agreement_version === DRIVER_AGREEMENT_VERSION && d.agreement_accepted_at)),
+    // step 2, before the first job: licence (front) and a rear photo with the plate
+    c('license', has(['license_front'])),
+    c('vehicle_photos', has(['vehicle_rear'])),
     // criminal record check: only when BACKGROUND_CHECK=on (off for now)
     ...(backgroundCheck ? [c('background_check', has(['background_check']) || d.background_status !== 'none', true, false)] : []),
-    // the criminal record check is "clear" when its document is accepted (or a screening service reported clear)
     ...(backgroundCheck ? [c('background_clear', d.background_status === 'clear' || newest.get('background_check')?.status === 'approved', false, true)] : []),
-    c('agreement', Boolean(d.agreement_version === DRIVER_AGREEMENT_VERSION && d.quiz_passed_at)),
-    c('payouts', Boolean(d.stripe_account_id)),
+    // step 3, before the first payout (payouts wait until then): Stripe account with the bank, and the SIN or BN
+    c('payouts', Boolean(d.stripe_account_id), false, false),
+    c('tax_info', Boolean(d.tax_id_enc), false, false),
     c('documents_approved', current.filter((x) => x.status !== 'rejected').length > 0 && current.every((x) => x.status !== 'pending'), false, true),
   ];
 }

@@ -50,10 +50,10 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       </ul>
       <h2>What you need</h2>
       <ul>
-        <li>A valid driver’s licence and your vehicle registration</li>
-        <li>Auto insurance: a personal or commercial policy (a cargo policy raises your limit)</li>
-        <li>Photo ID and a selfie (checked by Stripe), and a bank account for payouts</li>
-        <li>Your SIN or business number before the first payout: every platform must report drivers’ earnings to CRA each year</li>
+        <li><b>To sign up</b> (about a minute): your phone, name, email, city and vehicle, and one box accepting the terms. No documents.</li>
+        <li><b>Before your first job</b>: a photo of your driver’s licence (front) and one photo of your vehicle from behind with the plate readable. Your auto insurance must cover paid deliveries: both drivers and customers have to be protected if something goes wrong.</li>
+        <li><b>Before your first payout</b>: your bank account in a free Stripe account, and your SIN or business number. The law requires it: under the Income Tax Act, Part XX (Reporting Rules for Digital Platform Operators, section 284), every platform must collect it and report drivers’ earnings to CRA each year. We store your SIN encrypted (AES-256) and use it only for that report.</li>
+        <li>Only you and the {v.brand} team see your photos, through private links that expire after 15 minutes. Your bank details stay with Stripe.</li>
       </ul>
       <h2>How a job works</h2>
       <ol>
@@ -77,7 +77,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       </ol>
       <h2>For drivers</h2>
       <ol>
-        <li>Apply and get verified (licence, registration, insurance, ID check).</li>
+        <li>Sign up in a minute; before your first job, add your licence and a rear photo of your vehicle.</li>
         <li>Post a trip: start, stops on the way, destination and departure time.</li>
         <li>We match loads along your trip and tell shippers on that route. New loads posted later are sent to you as notifications.</li>
       </ol>
@@ -113,7 +113,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
     <>
       <h1>Safety and insurance</h1>
       <h2>Who drives</h2>
-      <p>Every driver passes a photo ID and selfie check (Stripe Identity), uploads a licence, vehicle registration and insurance policy. Our team reviews each document before the first job. Expired insurance pauses the account automatically.</p>
+      <p>Every driver accepts full responsibility for the goods they carry and confirms that their auto insurance covers paid deliveries. Before the first job they upload a photo of their driver’s licence and of their vehicle with the plate, and our team reviews them before the driver can take jobs. If a driver uploaded a policy and it expires, the account pauses automatically.</p>
       <h2>Protection during the job</h2>
       <ul>
         <li>Photos of the item at pickup and delivery are stored with the order.</li>
@@ -161,10 +161,10 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       </ul>
       <h2>Что нужно</h2>
       <ul>
-        <li>Действующие права и регистрация машины</li>
-        <li>Автостраховка: личный или коммерческий полис (полис на груз повышает лимит)</li>
-        <li>Документ с фото и селфи (проверяет Stripe) и банковский счёт для выплат</li>
-        <li>SIN или номер бизнеса до первой выплаты: каждая платформа обязана ежегодно сообщать в CRA о доходах водителей</li>
+        <li><b>Для регистрации</b> (около минуты): телефон, имя, email, город и машина и одна галочка о согласии с условиями. Без документов.</li>
+        <li><b>Перед первым заказом</b>: фото водительских прав (лицевая сторона) и одно фото машины сзади, чтобы читался номер. Ваша автостраховка должна покрывать платную доставку: и водители, и заказчики должны быть защищены, если что-то пойдёт не так.</li>
+        <li><b>Перед первой выплатой</b>: банковский счёт в бесплатном аккаунте Stripe и SIN или номер бизнеса. Этого требует закон: по Налоговому кодексу Канады (Income Tax Act), часть XX, «Правила отчётности для операторов цифровых платформ», статья 284, каждая платформа обязана получить этот номер и ежегодно сообщать в CRA о доходах водителей. SIN хранится у нас в зашифрованном виде (AES-256) и используется только для этого отчёта.</li>
+        <li>Ваши фото видите только вы и команда {v.brand}, по закрытым ссылкам, которые действуют 15 минут. Банковские данные остаются в Stripe.</li>
       </ul>
       <h2>Как проходит заказ</h2>
       <ol>
@@ -188,7 +188,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       </ol>
       <h2>Для водителей</h2>
       <ol>
-        <li>Подайте анкету и пройдите проверку (права, регистрация, страховка, проверка документа).</li>
+        <li>Зарегистрируйтесь за минуту; перед первым заказом добавьте права и фото машины сзади.</li>
         <li>Опубликуйте поездку: откуда, города по пути, куда и время выезда.</li>
         <li>Мы подберём грузы по пути и сообщим отправителям на этом маршруте. О новых грузах вы узнаете из уведомлений.</li>
       </ol>
@@ -224,7 +224,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
     <>
       <h1>Безопасность и страховка</h1>
       <h2>Кто везёт</h2>
-      <p>Каждый водитель проходит проверку документа с фото и селфи (Stripe Identity), загружает права, регистрацию машины и страховой полис. Наша команда проверяет каждый документ до первого заказа. Истёкшая страховка автоматически ставит аккаунт на паузу.</p>
+      <p>Каждый водитель принимает полную ответственность за груз и подтверждает, что его автостраховка покрывает платную доставку. Перед первым заказом он загружает фото водительских прав и машины с номером, и наша команда проверяет их, прежде чем водитель сможет брать заказы. Если водитель загрузил полис и срок его действия истёк, аккаунт автоматически ставится на паузу.</p>
       <h2>Защита во время заказа</h2>
       <ul>
         <li>Фото груза при погрузке и доставке сохраняются в заказе.</li>
@@ -278,10 +278,10 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       </ul>
       <h2>Ce qu’il vous faut</h2>
       <ul>
-        <li>Un permis de conduire valide et l’immatriculation de votre véhicule</li>
-        <li>Une assurance auto personnelle ou commerciale (une assurance marchandise augmente votre limite)</li>
-        <li>Une pièce d’identité avec photo et un selfie (vérifiés par Stripe), et un compte bancaire pour les paiements</li>
-        <li>Votre NAS ou numéro d’entreprise avant le premier paiement : chaque plateforme doit déclarer les revenus des chauffeurs à l’ARC chaque année</li>
+        <li><b>Pour vous inscrire</b> (environ une minute) : téléphone, nom, courriel, ville et véhicule, et une case pour accepter les conditions. Aucun document.</li>
+        <li><b>Avant votre première course</b> : une photo de votre permis de conduire (recto) et une photo de votre véhicule de l’arrière, plaque lisible. Votre assurance auto doit couvrir les livraisons rémunérées : chauffeurs et clients doivent être protégés en cas de problème.</li>
+        <li><b>Avant votre premier paiement</b> : votre compte bancaire dans un compte Stripe gratuit, et votre NAS ou numéro d’entreprise. La loi l’exige : selon la Loi de l’impôt sur le revenu, partie XX (Règles de déclaration pour les opérateurs de plateformes numériques, article 284), chaque plateforme doit le recueillir et déclarer chaque année les revenus des chauffeurs à l’ARC. Nous conservons votre NAS chiffré (AES-256) et ne l’utilisons que pour cette déclaration.</li>
+        <li>Seuls vous et l’équipe {v.brand} voyez vos photos, par des liens privés qui expirent après 15 minutes. Vos coordonnées bancaires restent chez Stripe.</li>
       </ul>
       <h2>Comment se passe une course</h2>
       <ol>
@@ -305,7 +305,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       </ol>
       <h2>Pour les chauffeurs</h2>
       <ol>
-        <li>Inscrivez-vous et faites-vous vérifier (permis, immatriculation, assurance, identité).</li>
+        <li>Inscrivez-vous en une minute ; avant votre première course, ajoutez votre permis et une photo de l’arrière de votre véhicule.</li>
         <li>Publiez un trajet : départ, arrêts en chemin, destination et heure de départ.</li>
         <li>Nous trouvons les chargements sur votre trajet et prévenons les clients. Les nouveaux chargements vous sont envoyés en notification.</li>
       </ol>
@@ -341,7 +341,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
     <>
       <h1>Sécurité et assurance</h1>
       <h2>Qui conduit</h2>
-      <p>Chaque chauffeur passe une vérification d’identité avec photo et selfie (Stripe Identity), fournit son permis, l’immatriculation du véhicule et sa police d’assurance. Notre équipe examine chaque document avant la première course. Une assurance expirée suspend automatiquement le compte.</p>
+      <p>Chaque chauffeur accepte l’entière responsabilité des marchandises qu’il transporte et confirme que son assurance auto couvre les livraisons rémunérées. Avant la première course, il téléverse une photo de son permis de conduire et de son véhicule avec la plaque, et notre équipe les examine avant qu’il puisse prendre des courses. Si un chauffeur a téléversé une police et qu’elle expire, le compte est suspendu automatiquement.</p>
       <h2>Protection pendant la course</h2>
       <ul>
         <li>Les photos de l’article au ramassage et à la livraison sont conservées avec la commande.</li>

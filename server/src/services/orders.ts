@@ -186,7 +186,7 @@ async function participants(ctx: Ctx, o: OrderRow) {
        WHERE d.user_id = $1`,
       [o.driver_id],
     );
-    if (d) driver = { name: firstName(d.name), rating: rating(d.rating_sum, d.rating_count), tier: d.tier, vehicle: d.make ? `${d.make} ${d.model}` : null, completedJobs: d.completed_jobs };
+    if (d) driver = { name: firstName(d.name), rating: rating(d.rating_sum, d.rating_count), tier: d.tier, vehicle: d.make ? `${d.make} ${d.model ?? ""}`.trim() : null, completedJobs: d.completed_jobs };
   }
   const c = await one<{ name: string | null; rating_sum: number; rating_count: number }>(ctx.db, 'SELECT name, rating_sum, rating_count FROM users WHERE id = $1', [o.client_id]);
   const photos = await ctx.db.query<{ stage: string; file_key: string; created_at: string }>('SELECT stage, file_key, created_at FROM order_photos WHERE order_id = $1 ORDER BY created_at', [o.id]);
@@ -231,7 +231,7 @@ export async function driverOrder(ctx: Ctx, driverId: string, orderId: string) {
 /** Open orders a driver can see, best first. */
 export async function driverFeed(ctx: Ctx, driverId: string) {
   const dc = await loadDriverContext(ctx.db, driverId);
-  if (!dc || dc.driver.status !== 'approved') return { status: dc?.driver.status ?? 'none', items: [] };
+  if (!dc || !['approved', 'draft', 'pending'].includes(dc.driver.status)) return { status: dc?.driver.status ?? 'none', items: [] };
   const rows = await ctx.db.query<OrderRow>(
     `SELECT * FROM orders WHERE status = 'open' AND window_end > now() AND client_id <> $1 ORDER BY created_at DESC LIMIT 500`,
     [driverId],
@@ -261,6 +261,11 @@ export async function driverJobs(ctx: Ctx, driverId: string, scope: 'active' | '
 async function requireEligible(ctx: Ctx, q: Queryable, o: OrderRow, driverId: string) {
   const dc = await loadDriverContext(q, driverId);
   if (!dc) throw forbidden('Register as a driver first');
+  if (dc.driver.status === 'draft' || dc.driver.status === 'pending') {
+    throw conflict('not_approved', dc.driver.status === 'pending'
+      ? 'Your licence and photo are under review. You can take jobs once we approve them'
+      : 'Add your driver licence and a rear photo of your vehicle to take jobs');
+  }
   if (dc.driver.status !== 'approved') throw forbidden('Your driver account is not active');
   if (dc.driver.agreement_version !== DRIVER_AGREEMENT_VERSION) throw conflict('agreement_update', 'Accept the updated Driver Agreement in your driver setup first');
   const e = evaluate(ctx, o, dc);
