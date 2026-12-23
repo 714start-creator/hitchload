@@ -61,7 +61,7 @@ function SignIn({ onDone }: { onDone: () => void }) {
   const [error, setError] = useState<string | null>(null);
   return (
     <main className="signin">
-      <div className="brand">HITCHLOAD</div>
+      <a className="brand" href="/" title="hitchload.ca">HITCHLOAD</a>
       <h1>Admin</h1>
       <form
         onSubmit={async (e) => {
@@ -694,7 +694,7 @@ function App() {
   return (
     <>
       <header>
-        <div className="brand small">HITCHLOAD</div>
+        <a className="brand small" href="/" title="hitchload.ca">HITCHLOAD</a>
         <nav>{nav.map(([k, label]) => <a key={k} href={`#${k}`} className={page === k ? 'on' : ''}>{label}</a>)}</nav>
         <button className="ghost" onClick={() => { token = null; try { localStorage.removeItem(TOKEN_KEY); } catch { /* ignore */ } setSignedIn(false); }}>Sign out</button>
       </header>

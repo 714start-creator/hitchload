@@ -122,7 +122,7 @@ function Footer() {
     <footer className="site-foot">
       <div className="foot-inner">
         <div>
-          <img src="/logo.svg" alt={brand} className="brand-logo small" width="128" height="32" />
+          <Link to="/" className="brand" aria-label={brand}><img src="/logo.svg" alt={brand} className="brand-logo small" width="128" height="32" /></Link>
           <p className="small muted">{t('footerAbout')}</p>
           <p className="small muted">{t('footerLegal')}</p>
         </div>
