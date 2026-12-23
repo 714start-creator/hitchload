@@ -44,6 +44,7 @@ export function buildRouter(ctx: Ctx): Router {
       cargoInsurance: ctx.cfg.rules.cargoInsurance,
       insuranceRate: ctx.cfg.rules.insuranceRate,
       insuranceMinCents: ctx.cfg.rules.insuranceMinCents,
+      cargoLimits: ctx.cfg.rules.cargoLimits,
       basicCargoLimitCents: ctx.cfg.rules.basicCargoLimitCents,
       basicInsuredCargoLimitCents: ctx.cfg.rules.basicInsuredCargoLimitCents,
       cancelLateHours: ctx.cfg.rules.cancelLateHours,

@@ -19,12 +19,14 @@ export function Info({ page }: { page: Page }) {
   const ins = rules ? (rules.insuranceRate * 100).toFixed(1).replace(/\.0$/, '') : '1.5';
   const insMin = rules ? money(rules.insuranceMinCents) : '$3.00';
   const late = rules?.cancelLateHours ?? 24;
-  const v = { brand, email, fee, feeMin, dfee, ins, insMin, late, driveTo: me?.driver ? '/driver/setup' : '/driver/setup' };
+  // item-value limits are off for now (CARGO_LIMITS); texts follow the server's switch
+  const limits = rules?.cargoLimits ?? false;
+  const v = { brand, email, fee, feeMin, dfee, ins, insMin, late, limits, driveTo: me?.driver ? '/driver/setup' : '/driver/setup' };
   const content = (lang === 'ru' ? RU : lang === 'fr' ? FR : EN)[page](v);
   return <article className="page prose">{content}</article>;
 }
 
-interface V { brand: string; email: string; fee: number; feeMin: string; dfee: number; ins: string; insMin: string; late: number; driveTo: string }
+interface V { brand: string; email: string; fee: number; feeMin: string; dfee: number; ins: string; insMin: string; late: number; limits: boolean; driveTo: string }
 
 
 const EN: Record<Page, (v: V) => ReactNode> = {
@@ -45,7 +47,8 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <p>Signing up is free: there is no sign-up fee and no monthly fee. You keep {100 - v.dfee}% of the agreed price. The platform fee is {v.dfee}%. Your earnings for a job go to your Stripe balance 72 hours after delivery: that is the time the customer has to report a problem. Stripe then pays them out to your bank once a week, on Fridays.</p>
       <h2>Two levels</h2>
       <ul>
-        <li><b>Basic</b>: with your acceptance of full liability for the goods, loads worth up to $3,000 with a personal auto policy and up to $50,000 with a commercial auto policy; with a cargo insurance policy, up to $100,000.</li>
+        {v.limits ? <li><b>Basic</b>: with your acceptance of full liability for the goods, loads worth up to $3,000 with a personal auto policy and up to $50,000 with a commercial auto policy; with a cargo insurance policy, up to $100,000.</li>
+          : <li><b>Basic</b>: any load, whatever the item is worth. You accept full liability for the goods, and your auto insurance must cover paid deliveries.</li>}
         <li><b>Pro</b>: commercial auto and cargo policies. You see new orders first (about 2–3 minutes in town, 30 minutes for intercity) and can take any load, whatever the item is worth.</li>
       </ul>
       <h2>What you need</h2>
@@ -137,7 +140,8 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <h3>Do you do small moves and junk removal?</h3><p>Yes, with drivers who have a pickup truck, van or trailer. See <Link to="/small-moves">small moves</Link> and <Link to="/junk-removal">junk removal</Link>.</p>
       <h3>What if nobody takes my order?</h3><p>If no driver confirms before the loading window ends, the order closes and nothing is charged.</p>
       <h3>Can I talk to the driver by phone?</h3><p>Use the chat on the order page. Contacts are hidden to keep payment protection and insurance in place.</p>
-      <h3>Is my item insured?</h3><p>The driver’s policy covers it up to its limits. Enter the item’s real value when you order: a Basic driver can only take a load within their coverage limit.</p>
+      <h3>Is my item insured?</h3>{v.limits ? <p>The driver’s policy covers it up to its limits. Enter the item’s real value when you order: a Basic driver can only take a load within their coverage limit.</p>
+        : <p>The driver is fully liable for the goods, and their policy pays only up to its own limits. Enter the item’s real value when you order, so the driver knows what they are taking on.</p>}
       <h3>Which cities do you cover?</h3><p>Alberta for now: local deliveries in Alberta cities and trips between them (for example Edmonton–Calgary). Other provinces will follow. Availability depends on drivers on your route; route alerts tell you when one appears. See <Link to="/cities">cities</Link>.</p>
       <h3>I am a driver. Do I need a commercial licence?</h3><p>For most cars, SUVs, pickups and vans a regular licence is enough. Heavier vehicles and interprovincial commercial trips may need a carrier safety certificate; check your province’s rules.</p>
       <h3>I am a driver. When do I get paid?</h3><p>72 hours after delivery, if the customer has not reported a problem. The money then goes to your Stripe balance and Stripe sends it to your bank on the next Friday. Fines, if any, are deducted first and shown on your Earnings page.</p>
@@ -156,7 +160,8 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <p>Регистрация бесплатная: без платы за регистрацию и без абонплаты. Вам остаётся {100 - v.dfee}% согласованной цены. Комиссия платформы — {v.dfee}%. Заработок за заказ поступает на ваш баланс в Stripe через 72 часа после доставки: это время, за которое клиент может сообщить о проблеме. На банковский счёт Stripe выплачивает его раз в неделю, по пятницам.</p>
       <h2>Два уровня</h2>
       <ul>
-        <li><b>Basic</b>: с согласием нести полную ответственность за груз — с личным автополисом грузы стоимостью до $3 000, с коммерческим — до $50 000; с полисом на груз — до $100 000.</li>
+        {v.limits ? <li><b>Basic</b>: с согласием нести полную ответственность за груз — с личным автополисом грузы стоимостью до $3 000, с коммерческим — до $50 000; с полисом на груз — до $100 000.</li>
+          : <li><b>Basic</b>: любые грузы, независимо от их стоимости. Вы несёте полную ответственность за груз, а ваша автостраховка должна покрывать платную доставку.</li>}
         <li><b>Pro</b>: коммерческий автополис и полис на груз. Вы видите новые заказы первыми (около 2–3 минут по городу, 30 минут по межгороду) и можете брать любые грузы, независимо от их стоимости.</li>
       </ul>
       <h2>Что нужно</h2>
@@ -246,7 +251,8 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <h3>Когда списываются деньги?</h3><p>Когда водитель подтвердил заказ. Разместить заказ — бесплатно.</p>
       <h3>Что если заказ никто не возьмёт?</h3><p>Если водитель не подтвердит заказ до конца окна погрузки, заказ закроется и ничего не спишется.</p>
       <h3>Можно поговорить с водителем по телефону?</h3><p>Используйте чат на странице заказа. Контакты скрываются, чтобы работали защита оплаты и страховка.</p>
-      <h3>Застрахован ли мой груз?</h3><p>Его покрывает полис водителя в пределах лимитов. Указывайте реальную стоимость груза: водитель Basic может взять только груз в пределах своего лимита.</p>
+      <h3>Застрахован ли мой груз?</h3>{v.limits ? <p>Его покрывает полис водителя в пределах лимитов. Указывайте реальную стоимость груза: водитель Basic может взять только груз в пределах своего лимита.</p>
+        : <p>Водитель несёт полную ответственность за груз, а его полис платит только в пределах своих лимитов. Указывайте реальную стоимость груза, чтобы водитель знал, за что берёт ответственность.</p>}
       <h3>В каких городах вы работаете?</h3><p>Пока только Альберта: доставка по городу и между городами Альберты (например, Эдмонтон–Калгари). Другие провинции добавим позже. Наличие водителей зависит от маршрута; оповещения сообщат, когда водитель появится.</p>
       <h3>Я водитель. Нужны ли коммерческие права?</h3><p>Для большинства легковых, внедорожников, пикапов и фургонов достаточно обычных прав. Для тяжёлых машин и коммерческих поездок между провинциями может понадобиться сертификат безопасности перевозчика; проверьте правила своей провинции.</p>
       <h3>Я водитель. Когда я получу деньги?</h3><p>Через 72 часа после доставки, если клиент не сообщил о проблеме. Деньги поступают на баланс Stripe, и Stripe переводит их на ваш счёт в ближайшую пятницу. Штрафы, если они есть, вычитаются первыми и видны на странице «Заработок».</p>
@@ -273,7 +279,8 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       <p>L’inscription est gratuite : aucuns frais d’inscription ni frais mensuels. Vous gardez {100 - v.dfee} % du prix convenu. Les frais de la plateforme sont de {v.dfee} %. Vos gains pour une course arrivent sur votre solde Stripe 72 heures après la livraison : c’est le délai dont dispose le client pour signaler un problème. Stripe les verse ensuite sur votre compte bancaire une fois par semaine, le vendredi.</p>
       <h2>Deux niveaux</h2>
       <ul>
-        <li><b>Basic</b> : en acceptant l’entière responsabilité de la marchandise, des chargements d’une valeur jusqu’à 3 000 $ avec une assurance auto personnelle et jusqu’à 50 000 $ avec une assurance auto commerciale ; avec une assurance marchandise, jusqu’à 100 000 $.</li>
+        {v.limits ? <li><b>Basic</b> : en acceptant l’entière responsabilité de la marchandise, des chargements d’une valeur jusqu’à 3 000 $ avec une assurance auto personnelle et jusqu’à 50 000 $ avec une assurance auto commerciale ; avec une assurance marchandise, jusqu’à 100 000 $.</li>
+          : <li><b>Basic</b> : tout chargement, quelle que soit sa valeur. Vous acceptez l’entière responsabilité de la marchandise, et votre assurance auto doit couvrir les livraisons rémunérées.</li>}
         <li><b>Pro</b> : assurances auto commerciale et marchandise. Vous voyez les nouvelles commandes en premier (environ 2–3 minutes en ville, 30 minutes entre villes) et pouvez prendre tout chargement, quelle que soit sa valeur.</li>
       </ul>
       <h2>Ce qu’il vous faut</h2>
@@ -365,7 +372,8 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       <h3>Faites-vous les petits déménagements et l’enlèvement de déchets ?</h3><p>Oui, avec des chauffeurs qui ont un pick-up, une fourgonnette ou une remorque. Voir <Link to="/small-moves">petits déménagements</Link> et <Link to="/junk-removal">enlèvement de déchets</Link>.</p>
       <h3>Et si personne ne prend ma commande ?</h3><p>Si aucun chauffeur ne confirme avant la fin de la plage de chargement, la commande se ferme et rien n’est débité.</p>
       <h3>Puis-je parler au chauffeur par téléphone ?</h3><p>Utilisez le clavardage de la commande. Les coordonnées sont masquées pour garder la protection des paiements et l’assurance.</p>
-      <h3>Mon article est-il assuré ?</h3><p>L’assurance du chauffeur le couvre jusqu’à ses limites. Indiquez la valeur réelle de l’article : un chauffeur Basic ne peut prendre qu’un chargement dans sa limite de couverture.</p>
+      <h3>Mon article est-il assuré ?</h3>{v.limits ? <p>L’assurance du chauffeur le couvre jusqu’à ses limites. Indiquez la valeur réelle de l’article : un chauffeur Basic ne peut prendre qu’un chargement dans sa limite de couverture.</p>
+        : <p>Le chauffeur est entièrement responsable de la marchandise, et son assurance ne paie que jusqu’à ses propres limites. Indiquez la valeur réelle de l’article pour que le chauffeur sache ce qu’il prend en charge.</p>}
       <h3>Quelles villes desservez-vous ?</h3><p>L’Alberta pour l’instant : livraisons locales dans les villes de l’Alberta et trajets entre elles (par exemple Edmonton–Calgary). Les autres provinces suivront. La disponibilité dépend des chauffeurs sur votre trajet ; les alertes vous préviennent quand un chauffeur apparaît. Voir les <Link to="/cities">villes</Link>.</p>
       <h3>Je suis chauffeur. Ai-je besoin d’un permis commercial ?</h3><p>Pour la plupart des voitures, VUS, pick-up et fourgonnettes, un permis ordinaire suffit. Les véhicules plus lourds et les trajets commerciaux entre provinces peuvent exiger un certificat de sécurité de transporteur ; vérifiez les règles de votre province.</p>
       <h3>Je suis chauffeur. Quand suis-je payé ?</h3><p>72 heures après la livraison, si le client n’a signalé aucun problème. L’argent arrive alors sur votre solde Stripe et Stripe le verse à votre banque le vendredi suivant. Les pénalités éventuelles sont déduites d’abord et affichées dans votre page Revenus.</p>

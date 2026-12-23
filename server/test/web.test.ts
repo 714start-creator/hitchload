@@ -284,6 +284,18 @@ test('short driver sign-up: step 1 lets the driver look at jobs; licence and rea
   assert.equal(done.driver.cargoLimitCents, 300000);
   const after = (await s.api.get('/v1/driver/feed')).items.find((x: { id: string }) => x.id === o.id);
   assert.equal(after.eligibility.canTake, true);
+  // with CARGO_LIMITS off (production for now) a Basic driver may take a load of any value
+  const pricey = await buyer.api.post('/v1/orders', { pickup: places.whyteAve, dropoff: places.kensington, size: 'M', declaredValueCents: 1_000_000, insured: false, windowStart: hours(2), windowEnd: hours(8), priceCents: 9000 });
+  app.advance(31 * 60_000);
+  const locked = (await s.api.get('/v1/driver/feed')).items.find((x: { id: string }) => x.id === pricey.id);
+  assert.equal(locked.eligibility.lockReason, 'cargo_limit', 'limits on: $10,000 is above $3,000');
+  app.ctx.cfg.rules.cargoLimits = false;
+  try {
+    const open = (await s.api.get('/v1/driver/feed')).items.find((x: { id: string }) => x.id === pricey.id);
+    assert.equal(open.eligibility.canTake, true, 'limits off: any value');
+  } finally {
+    app.ctx.cfg.rules.cargoLimits = true;
+  }
   // no policy on file: the insurance worker does not pause them
   const { insuranceCheck } = await import('../src/services/workers.js');
   await insuranceCheck(app.ctx);

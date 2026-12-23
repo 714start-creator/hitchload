@@ -108,6 +108,8 @@ export function cargoLimitCents(
   orderInsured: boolean,
   rules: Config['rules'],
 ): number {
+  // limits switched off (CARGO_LIMITS is not "on"): every driver may take any order, whatever the item is worth
+  if (!rules.cargoLimits) return Number.POSITIVE_INFINITY;
   // Pro drivers take any order, whatever the item is worth
   if (driver.tier === 'pro') return Number.POSITIVE_INFINITY;
   // Basic: the driver's own limit (set on approval: $1,000 by default, $2,500 with a personal policy);

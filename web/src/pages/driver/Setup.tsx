@@ -20,6 +20,8 @@ function SetupPage() {
   const { t, me, refreshMe, err } = useApp();
   const { query } = useLocation();
   const { data, error, loading, reload, setData } = useLoad<DriverOverview | null>(() => (me?.driver ? api.driver() : Promise.resolve(null)), [me?.driver ? 1 : 0]);
+  // item-value limits can be switched off on the server (CARGO_LIMITS); then there is no limit to raise
+  const cfg = useLoad(() => api.config(), []);
   const [actErr, setActErr] = useState<string | null>(null);
   const [editStep1, setEditStep1] = useState(false);
   const done = query.get('done');
@@ -118,13 +120,13 @@ function SetupPage() {
         </div>
       </Step>
 
-      <details className="card section" id="opt-insurance">
+      {cfg.data?.rules.cargoLimits ? <details className="card section" id="opt-insurance">
         <summary>{t('optTitle')}</summary>
         <div className="stack">
           <p className="small muted">{t('optText')}</p>
           <InsuranceForm data={data} act={act} />
         </div>
-      </details>
+      </details> : null}
     </div>
   );
 }

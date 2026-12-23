@@ -111,6 +111,9 @@ export function loadConfig() {
       cargoInsurance: str('CARGO_INSURANCE', 'off') === 'on',
       insuranceRate: num('INSURANCE_RATE', 0.015),
       insuranceMinCents: num('INSURANCE_MIN_CENTS', 300),
+      // Item-value limits for drivers (Basic by policy: $3,000 / $50,000 / $100,000). OFF for now on the owner's word (Dec 23, 2026):
+      // any approved driver may take a load of any value. To bring the limits back, set CARGO_LIMITS=on in the Render environment.
+      cargoLimits: str('CARGO_LIMITS', 'off') === 'on',
       basicCargoLimitCents: num('BASIC_CARGO_LIMIT_CENTS', 100_000),
       basicInsuredCargoLimitCents: num('BASIC_INSURED_CARGO_LIMIT_CENTS', 500_000),
       proWindowCitySec: num('PRO_WINDOW_CITY_SEC', 150),
