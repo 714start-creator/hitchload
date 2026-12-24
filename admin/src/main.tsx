@@ -243,9 +243,9 @@ function Users() {
 }
 
 const CHECK_LABEL: Record<string, string> = {
-  profile: 'Personal details', vehicle: 'Vehicle', vehicle_photos: 'Vehicle photos (side + rear with plate)', license: "Driver's licence (both sides)", registration: 'Vehicle registration',
+  profile: 'City', vehicle: 'Vehicle', vehicle_photos: 'Vehicle photo from behind (plate)', license: "Driver's licence (front)", registration: 'Vehicle registration',
   delivery_insurance: 'Insurance covering deliveries', identity: 'ID check started', identity_verified: 'ID verified by Stripe',
-  background_check: 'Criminal record check uploaded', background_clear: 'Criminal record check accepted', agreement: 'Rules + quiz', payouts: 'Payout account',
+  background_check: 'Criminal record check uploaded', background_clear: 'Criminal record check accepted', agreement: 'Terms box ticked (incl. liability for goods, insurance covers paid deliveries)', payouts: 'Payout account (before first payout)', tax_info: 'SIN / BN (before first payout)',
   documents_approved: 'All current documents reviewed',
 };
 
@@ -300,6 +300,8 @@ function DriverDetail({ id, onChange }: { id: string; onChange: () => void }) {
     .sort((x, y) => DOC_ORDER.indexOf(x.kind) - DOC_ORDER.indexOf(y.kind));
   const replaced = docs.filter((doc) => !current.includes(doc));
   const pendingDocs = current.filter((doc) => doc.status === 'pending');
+  // documents the short sign-up asks for before the first job (licence front, rear photo) that are not on file
+  const noDocs: string[] = data.checklist.filter((c: { key: string; done: boolean }) => (c.key === 'license' || c.key === 'vehicle_photos') && !c.done).map((c: { key: string }) => c.key);
   const missing: string[] = data.checklist.filter((c: { requiredToApprove: boolean; done: boolean }) => c.requiredToApprove && !c.done).map((c: { key: string }) => c.key);
   // what is still missing after "Accept all" would accept the pending documents
   const fixable = new Set<string>();
@@ -330,6 +332,7 @@ function DriverDetail({ id, onChange }: { id: string; onChange: () => void }) {
     <section>
       <a href="#drivers">← Drivers</a>
       <h2>{d.legalName ?? data.user.name ?? data.user.phone} <Pill tone={STATUS_TONE[d.status]}>{d.status}</Pill> <Pill>{d.tier}</Pill></h2>
+      {noDocs.length && d.status === 'approved' ? <p className="notice-box" id="no-docs-banner"><b>Approved without documents.</b> Not on file: {noDocs.map((k) => CHECK_LABEL[k] ?? k).join(', ')}. This driver can take jobs without a checked licence or vehicle photo.</p> : null}
       <p className="muted">{data.user.phone} · {data.user.email ?? 'no email'} · born {d.dateOfBirth ?? '—'} · {d.address ?? 'no address'} · works around {d.homeCity ?? '—'} ({d.radiusKm} km)</p>
       <div className="grid2">
         <div className="card">
@@ -373,6 +376,13 @@ function DriverDetail({ id, onChange }: { id: string; onChange: () => void }) {
             Accept all documents & approve
           </button>
           <button id="approve" disabled={busy || missing.length > 0} onClick={() => act(() => api('POST', `/v1/admin/drivers/${id}/decision`, { status: 'approved', tier, ...(tier === 'pro' ? {} : { cargoLimitCents: cargoCents }) }), 'Approved')}>Approve</button>
+          {missing.length && d.status !== 'approved' ? (
+            <button className="danger" id="approve-no-docs" disabled={busy} title="Approve even though documents are missing or not reviewed"
+              onClick={() => {
+                if (!confirm(`Approve without documents?\n\nNot done: ${missing.map((k) => CHECK_LABEL[k] ?? k).join(', ')}.\n\nThe driver will be able to take jobs without a checked licence or vehicle photo. If something goes wrong, you have nothing on file to show who drove. The card will stay marked "approved without documents".`)) return;
+                void act(() => api('POST', `/v1/admin/drivers/${id}/decision`, { status: 'approved', force: true, tier, ...(tier === 'pro' ? {} : { cargoLimitCents: cargoCents }) }), 'Approved without documents');
+              }}>Approve without documents</button>
+          ) : null}
           <button disabled={busy} onClick={() => act(() => api('POST', `/v1/admin/drivers/${id}/decision`, { status: 'paused', ...(reason ? { reason } : {}) }), 'Paused')}>Pause</button>
           <button className="danger" disabled={busy} onClick={() => act(() => api('POST', `/v1/admin/drivers/${id}/decision`, { status: 'rejected', ...(reason ? { reason } : {}) }), 'Rejected')}>Reject driver</button>
           <button disabled={busy} onClick={() => act(() => api('POST', `/v1/admin/users/${id}/block`, { blocked: true }), 'Account blocked')}>Block account</button>

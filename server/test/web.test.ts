@@ -304,6 +304,21 @@ test('short driver sign-up: step 1 lets the driver look at jobs; licence and rea
   body = await expectError(s.api.patch('/v1/driver', { dateOfBirth: new Date(app.ctx.now().getTime() - 17.5 * 365.25 * 86_400_000).toISOString().slice(0, 10) }), 400, 'too_young');
 });
 
+test('admin can approve a driver who sent no documents, only on purpose (force)', async () => {
+  const s = await signIn(app, '7805550937');
+  await s.api.patch('/v1/me', { name: 'Nina Nodocs', email: 'nina.nodocs@example.com', acceptTerms: true });
+  await s.api.post('/v1/driver/quick', { homeCity: 'Edmonton', home: { lat: 53.5461, lng: -113.4938 }, vehicleType: 'van', makeModel: 'Ford Transit', hasTrailer: false, accept: true });
+  const me = await s.api.get('/v1/me');
+  const admin = await signIn(app, '+17800000001');
+  const body = await expectError(admin.api.post(`/v1/admin/drivers/${me.id}/decision`, { status: 'approved', tier: 'basic' }), 400, 'not_ready');
+  assert.ok(body.error.details.missing.includes('license'));
+  const done = await admin.api.post(`/v1/admin/drivers/${me.id}/decision`, { status: 'approved', tier: 'basic', force: true });
+  assert.equal(done.driver.status, 'approved');
+  assert.equal(done.checklist.find((c: { key: string }) => c.key === 'license').done, false, 'still shown as missing');
+  const [log] = await app.ctx.db.query<{ data: { force?: boolean } }>(`SELECT data FROM audit_log WHERE action = 'driver_decision' AND target = $1 ORDER BY created_at DESC LIMIT 1`, [me.id]);
+  assert.equal(log!.data.force, true);
+});
+
 test('a new order notifies every driver based in the pickup city, even outside their radius', async () => {
   // home in north Edmonton with a 5 km radius; the pickup is ~20 km away in south Edmonton
   const north = await onboardDriver(app, '7805550934', { name: 'Oleh North', tier: 'pro', home: { lat: 53.63, lng: -113.49 }, radiusKm: 5 });
