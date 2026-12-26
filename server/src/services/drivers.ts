@@ -146,7 +146,7 @@ export async function quickStart(ctx: Ctx, userId: string, p: z.infer<typeof qui
       [userId, p.vehicleType, make, model, defaultWeightKg(p.vehicleType, p.hasTrailer), p.hasTrailer, maxSizeFor(p.vehicleType, p.hasTrailer)],
     );
   }
-  await ctx.db.query(`INSERT INTO audit_log(actor_id, action, target, data) VALUES ($1, 'driver_terms_accepted', $1, $2)`, [userId, { version: DRIVER_AGREEMENT_VERSION, liability: true, businessUseInsurance: true, age18: true }]);
+  await ctx.db.query(`INSERT INTO audit_log(actor_id, action, target, data) VALUES ($1, 'driver_terms_accepted', $2, $3)`, [userId, userId, { version: DRIVER_AGREEMENT_VERSION, liability: true, businessUseInsurance: true, age18: true }]);
   return driverOverview(ctx, userId);
 }
 
