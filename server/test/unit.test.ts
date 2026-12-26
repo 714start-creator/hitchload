@@ -14,7 +14,7 @@ import { checklist, maxSizeFor, validSin } from '../src/services/drivers.js';
 import { sizeFits } from '../src/services/trips.js';
 import { CITIES, findCity } from '../src/data/cities.js';
 
-const rules = loadConfig().rules;
+const rules = { ...loadConfig().rules, cargoLimits: true }; // the limits keep their tests; production has them off for now
 const edm = findCity('Edmonton')!;
 const rd = findCity('Red Deer')!;
 const cgy = findCity('Calgary')!;

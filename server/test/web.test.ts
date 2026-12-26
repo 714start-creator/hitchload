@@ -250,13 +250,17 @@ test('visit counter: totals per step and source, bots skipped, report for admins
   await hit({ step: 'drive', source: 'kijiji' });
   await hit({ step: 'visit', source: 'google' }, 'Googlebot/2.1');
   assert.equal((await hit({ step: 'nonsense' })).status, 400);
-  const admin = await signIn(app, '+17800000001');
-  const r = await admin.api.get('/v1/admin/visits?days=7');
-  assert.equal(r.steps.find((s: { step: string }) => s.step === 'visit').count, 2);
+  await expectError(anna.api.get('/v1/admin/visits'), 403);
+  const { visitReport } = await import('../src/services/visits.js');
+  const r = await visitReport(app.ctx, 7);
+  assert.equal(r.steps.find((x) => x.step === 'visit')!.count, 2);
   assert.deepEqual(r.sources, [{ source: 'kijiji', visits: 2, drive: 1, formDone: 0, orderForm: 0 }]);
 });
 
 test('short driver sign-up: step 1 lets the driver look at jobs; licence and rear photo, then approval, let them take one', async () => {
+  const recordCheck = app.ctx.cfg.rules.backgroundCheck;
+  app.ctx.cfg.rules.backgroundCheck = false; // as in production
+  try {
   const s = await signIn(app, '7805550934');
   await s.api.patch('/v1/me', { name: 'Ivan Quick', email: 'ivan.quick@example.com', acceptTerms: true });
   const base = { homeCity: 'Edmonton', home: { lat: 53.5461, lng: -113.4938 }, vehicleType: 'pickup', makeModel: 'Ford F-150', hasTrailer: true };
@@ -315,6 +319,9 @@ test('short driver sign-up: step 1 lets the driver look at jobs; licence and rea
   assert.equal((await s.api.get('/v1/me')).driver.status, 'approved');
   // 18+
   body = await expectError(s.api.patch('/v1/driver', { dateOfBirth: new Date(app.ctx.now().getTime() - 17.5 * 365.25 * 86_400_000).toISOString().slice(0, 10) }), 400, 'too_young');
+  } finally {
+    app.ctx.cfg.rules.backgroundCheck = recordCheck;
+  }
 });
 
 test('admin can approve a driver who sent no documents, only on purpose (force)', async () => {
@@ -334,13 +341,13 @@ test('admin can approve a driver who sent no documents, only on purpose (force)'
 
 test('a new order notifies every driver based in the pickup city, even outside their radius', async () => {
   // home in north Edmonton with a 5 km radius; the pickup is ~20 km away in south Edmonton
-  const north = await onboardDriver(app, '7805550934', { name: 'Oleh North', tier: 'pro', home: { lat: 53.63, lng: -113.49 }, radiusKm: 5 });
+  const north = await onboardDriver(app, '7805550944', { name: 'Oleh North', tier: 'pro', home: { lat: 53.63, lng: -113.49 }, radiusKm: 5 });
   app.hubEvents.length = 0;
   const c = await signIn(app, '7805550123');
   await c.api.post('/v1/orders', { pickup: places.ikeaEdmonton, dropoff: places.secord, size: 'S', declaredValueCents: 0, insured: false, windowStart: hours(1), windowEnd: hours(6), priceCents: 2500 });
   assert.ok(app.hubEvents.some((e) => e.userId === north.id && e.type === 'notification'), 'driver in the same city is notified');
   // a Calgary-based driver is not
-  const south = await onboardDriver(app, '7805550935', { name: 'Ivan Calgary', tier: 'pro', homeCity: 'Calgary', home: { lat: 51.05, lng: -114.07 }, radiusKm: 30 });
+  const south = await onboardDriver(app, '7805550945', { name: 'Ivan Calgary', tier: 'pro', homeCity: 'Calgary', home: { lat: 51.05, lng: -114.07 }, radiusKm: 30 });
   app.hubEvents.length = 0;
   await c.api.post('/v1/orders', { pickup: places.ikeaEdmonton, dropoff: places.secord, size: 'S', declaredValueCents: 0, insured: false, windowStart: hours(1), windowEnd: hours(6), priceCents: 2600 });
   assert.equal(app.hubEvents.some((e) => e.userId === south.id && e.type === 'notification'), false);

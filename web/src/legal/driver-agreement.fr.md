@@ -1,6 +1,6 @@
 # Entente avec les chauffeurs
 
-**Version 2026-12-25.1 · En vigueur le 25 décembre 2026**
+**Version 2026-12-25.2 · En vigueur le 25 décembre 2026**
 
 La présente entente avec les chauffeurs (l'« Entente ») est conclue entre vous, chauffeur indépendant (« vous », le « Chauffeur »), et Artur Udovichenko, entrepreneur individuel exerçant ses activités en Alberta (Canada) sous le nom Hitchload Services (« Hitchload », « nous »). Elle s'applique lorsque vous présentez une demande pour conduire ou effectuez une livraison par l'intermédiaire de hitchload.ca ou de nos applications (la « Plateforme »). Les [Conditions d'utilisation](/terms), la [Politique de confidentialité](/privacy) et la [Politique sur les articles interdits](/prohibited-items) s'appliquent également à vous. En cas de conflit entre la présente Entente et les Conditions d'utilisation sur une question concernant les Chauffeurs, la présente Entente l'emporte.
 
@@ -69,7 +69,7 @@ En cochant la case d'acceptation de la présente Entente, vous y consentez.
 
 4.1 **Vous êtes responsable de chaque article dès que vous l'acceptez au ramassage jusqu'à sa livraison au moyen du NIP.** Vous êtes responsable envers le Client de la perte, du dommage ou du vol de l'article pendant qu'il est sous votre garde, jusqu'à concurrence de sa valeur déclarée et de la valeur maximale acceptée pour la commande, sauf si la perte est causée par une description inexacte ou un emballage inadéquat du Client, par un vice caché de l'article ou par des événements indépendants de votre volonté raisonnable.
 
-4.2 Lorsque vous téléversez votre police d'assurance automobile, vous confirmez, par une reconnaissance distincte, que vous assumez l'entière responsabilité des marchandises si elles sont endommagées, perdues, volées ou autrement atteintes pendant qu'elles sont sous votre garde.
+4.2 En acceptant la présente Entente, vous confirmez que vous assumez l'entière responsabilité des marchandises si elles sont endommagées, perdues, volées ou autrement altérées pendant qu'elles sont sous votre garde, conformément à l'article 4.1.
 
 4.3 Vous êtes responsable des contraventions, amendes, péages, frais de stationnement et dommages matériels que vous causez pendant un travail.
 

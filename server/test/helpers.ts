@@ -136,7 +136,18 @@ export async function expectError(p: Promise<unknown>, status: number, code?: st
 }
 
 /** Sign in by phone with the dev SMS code. */
+const adminSessions = new WeakMap<TestApp, Awaited<ReturnType<typeof freshSignIn>>>();
+/** The admin signs in once per test app: more than 5 codes in 15 minutes for one phone are refused. */
 export async function signIn(app: TestApp, phone: string, smsOptIn = true) {
+  if (phone !== ADMIN_PHONE) return freshSignIn(app, phone, smsOptIn);
+  const known = adminSessions.get(app);
+  if (known) return known;
+  const s = await freshSignIn(app, phone, smsOptIn);
+  adminSessions.set(app, s);
+  return s;
+}
+
+async function freshSignIn(app: TestApp, phone: string, smsOptIn: boolean) {
   const anon = client(app.url);
   const start = await anon.post('/v1/auth/otp/start', { phone });
   const r = await anon.post('/v1/auth/otp/verify', { phone, code: start.devCode, smsOptIn });

@@ -1,6 +1,6 @@
 # Driver Agreement
 
-**Version 2026-12-25.1 · Effective December 25, 2026**
+**Version 2026-12-25.2 · Effective December 25, 2026**
 
 This Driver Agreement (the "Agreement") is between you, an independent driver ("you", the "Driver"), and Artur Udovichenko, a sole proprietor carrying on business in Alberta, Canada, under the name Hitchload Services ("Hitchload", "we", "us"). It applies when you apply to drive or take any delivery through hitchload.ca or our apps (the "Platform"). The [Terms of Service](/terms), the [Privacy Policy](/privacy) and the [Prohibited Items Policy](/prohibited-items) also apply to you. If this Agreement and the Terms of Service conflict on a matter concerning Drivers, this Agreement prevails.
 
@@ -69,7 +69,7 @@ By ticking the box to accept this Agreement, you agree to it.
 
 4.1 **You are responsible for each item from the moment you accept it at pickup until it is delivered with the PIN.** You are liable to the Customer for loss of, damage to or theft of the item while it is in your care, up to its declared value and the maximum value accepted for the order, except where the loss is caused by the Customer's inaccurate description or inadequate packaging, by a hidden defect in the item, or by events beyond your reasonable control.
 
-4.2 When you upload your auto policy you confirm, by a separate acknowledgement, that you carry full liability for the goods if they are damaged, lost, stolen or otherwise harmed while in your care.
+4.2 By accepting this Agreement you confirm that you carry full liability for the goods if they are damaged, lost, stolen or otherwise harmed while in your care, as set out in section 4.1.
 
 4.3 You are responsible for any traffic tickets, fines, tolls, parking charges and damage to property caused by you during a job.
 
