@@ -5,6 +5,7 @@ import { api } from '../../lib/api';
 import { Link, useApp, useLoad, useLocation } from '../../lib/app';
 import { ErrorSummary, useFormErrors, type Errors } from '../../lib/form';
 import { dollarsToCents, dayTime } from '../../lib/format';
+import { track } from '../../lib/track';
 import type { DriverOverview } from '../../lib/types';
 import { Button, Card, Check, CityInput, ErrorBox, Field, Loading, Notice, PageHead, PhotoUpload, Pill, RequireAuth, cityLabel } from '../../lib/ui';
 
@@ -170,6 +171,7 @@ function StepOne({ data, onDone }: { data: DriverOverview | null; onDone: () => 
         setBusy(true);
         try {
           await api.quickStart({ homeCity: c.city, home: { lat: c.lat, lng: c.lng }, vehicleType: type, makeModel: makeModel.trim(), hasTrailer: trailer, accept: true });
+          if (!data) track('driver_form_done');
           await onDone();
         } catch (x) {
           if (!f.fromServer(x, { outside_service_area: 'city' }, { homeCity: 'city', home: 'city', makeModel: 'makeModel', accept: 'accept' })) setError(err(x));

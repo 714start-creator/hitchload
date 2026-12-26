@@ -243,6 +243,19 @@ test('vehicle photos are required to send the application', async () => {
   assert.ok(body.error.details.missing.includes('vehicle_photos'));
 });
 
+test('visit counter: totals per step and source, bots skipped, report for admins only', async () => {
+  const hit = (body: object, ua = 'Mozilla/5.0 (iPhone)') => fetch(`${app.url}/v1/public/visit`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'User-Agent': ua }, body: JSON.stringify(body) });
+  assert.equal((await hit({ step: 'visit', source: 'Kijiji' })).status, 200);
+  await hit({ step: 'visit', source: 'kijiji' });
+  await hit({ step: 'drive', source: 'kijiji' });
+  await hit({ step: 'visit', source: 'google' }, 'Googlebot/2.1');
+  assert.equal((await hit({ step: 'nonsense' })).status, 400);
+  const admin = await signIn(app, '+17800000001');
+  const r = await admin.api.get('/v1/admin/visits?days=7');
+  assert.equal(r.steps.find((s: { step: string }) => s.step === 'visit').count, 2);
+  assert.deepEqual(r.sources, [{ source: 'kijiji', visits: 2, drive: 1, formDone: 0, orderForm: 0 }]);
+});
+
 test('short driver sign-up: step 1 lets the driver look at jobs; licence and rear photo, then approval, let them take one', async () => {
   const s = await signIn(app, '7805550934');
   await s.api.patch('/v1/me', { name: 'Ivan Quick', email: 'ivan.quick@example.com', acceptTerms: true });

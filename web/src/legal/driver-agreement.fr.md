@@ -1,6 +1,6 @@
 # Entente avec les chauffeurs
 
-**Version 2026-12-07.3 · En vigueur le 7 décembre 2026**
+**Version 2026-12-25.1 · En vigueur le 25 décembre 2026**
 
 La présente entente avec les chauffeurs (l'« Entente ») est conclue entre vous, chauffeur indépendant (« vous », le « Chauffeur »), et Artur Udovichenko, entrepreneur individuel exerçant ses activités en Alberta (Canada) sous le nom Hitchload Services (« Hitchload », « nous »). Elle s'applique lorsque vous présentez une demande pour conduire ou effectuez une livraison par l'intermédiaire de hitchload.ca ou de nos applications (la « Plateforme »). Les [Conditions d'utilisation](/terms), la [Politique de confidentialité](/privacy) et la [Politique sur les articles interdits](/prohibited-items) s'appliquent également à vous. En cas de conflit entre la présente Entente et les Conditions d'utilisation sur une question concernant les Chauffeurs, la présente Entente l'emporte.
 
@@ -25,14 +25,15 @@ En cochant la case d'acceptation de la présente Entente, vous y consentez.
 - utiliser un véhicule immatriculé, en bon état de fonctionnement et légalement autorisé à transporter les charges que vous acceptez;
 - détenir tous les permis, autorisations d'exploitation et certificats de sécurité exigés par la loi pour les livraisons que vous effectuez (par exemple un certificat d'aptitude à la sécurité de l'Alberta ou une autorisation d'exploitation de transporteur lorsque le poids enregistré du véhicule ou le type de transport l'exige, ainsi que toute exigence commerciale ou relative aux heures de service);
 - détenir l'assurance exigée à l'article 5;
-- réussir la vérification d'identité et de selfie, téléverser les documents demandés, ouvrir un compte de versement auprès de Stripe, lire les règles des chauffeurs et réussir le court questionnaire;
-- fournir votre numéro d'assurance sociale ou votre numéro d'entreprise aux fins de déclaration fiscale (article 7).
+- avant votre première course, téléverser une photo de votre permis de conduire et une photo de votre véhicule avec la plaque d'immatriculation lisible, ainsi que tout autre document ou vérification que Hitchload demande en vertu de l'article 2.2;
+- avant votre premier versement, ouvrir un compte de versement auprès de Stripe;
+- avant votre premier versement, fournir votre numéro d'assurance sociale ou votre numéro d'entreprise aux fins de déclaration fiscale (article 7).
 
 2.2 Hitchload peut vous demander en tout temps d'autres documents ou vérifications et peut refuser, suspendre ou limiter votre accès si les exigences ne sont pas respectées.
 
 2.3 Vous devez aviser Hitchload dans les 48 heures si votre permis est suspendu, si votre assurance est annulée ou modifiée, si votre véhicule n'est plus en état de rouler ou si vous êtes accusé d'une infraction liée à la conduite, au vol, à la violence ou à la malhonnêteté.
 
-2.4 **Niveaux.** Hitchload peut vous attribuer un niveau (par exemple Basic ou Pro) en fonction de vos documents, de votre assurance et de vos antécédents. Votre niveau détermine la valeur déclarée maximale des articles que vous pouvez transporter et les commandes que vous voyez en premier.
+2.4 **Niveaux.** Hitchload peut vous attribuer un niveau (par exemple Basic ou Pro) en fonction de vos documents, de votre assurance et de vos antécédents. Votre niveau détermine les commandes que vous voyez en premier et, lorsque la Plateforme affiche une limite, la valeur déclarée maximale des articles que vous pouvez transporter.
 
 ## 3. Exécution des livraisons
 
@@ -80,7 +81,7 @@ En cochant la case d'acceptation de la présente Entente, vous y consentez.
 - pour le niveau Pro ou lorsque la commande l'exige : une assurance responsabilité automobile commerciale et une assurance des marchandises transportées avec les limites indiquées sur la Plateforme;
 - toute autre assurance exigée par la loi pour votre véhicule ou votre entreprise.
 
-5.2 Vous devez téléverser vos documents d'assurance en vigueur, les tenir à jour et ne pas prendre de commandes lorsque votre assurance est expirée ou ne couvre pas la livraison. La Plateforme suspend automatiquement votre compte lorsqu'une police téléversée expire.
+5.2 En acceptant la présente Entente, vous confirmez que votre assurance satisfait à l'article 5.1. Vous devez transmettre à Hitchload vos documents d'assurance en vigueur lorsqu'il les demande et ne pas prendre de commandes lorsque votre assurance est expirée ou ne couvre pas la livraison. Si vous avez téléversé une police, la Plateforme suspend automatiquement votre compte lorsqu'elle expire.
 
 5.3 Hitchload ne vous assure pas, ni votre véhicule, vos aides ou un article. Le téléversement d'une police ne signifie pas que Hitchload a confirmé qu'elle couvre une livraison donnée; cette vérification vous incombe.
 

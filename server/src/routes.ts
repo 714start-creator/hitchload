@@ -13,6 +13,7 @@ import { driverEarnings } from './services/payouts.js';
 import * as support from './services/support.js';
 import * as trips from './services/trips.js';
 import * as users from './services/users.js';
+import * as visits from './services/visits.js';
 import { handleStripeEvent } from './services/webhooks.js';
 
 const uid = (r: Req) => r.user!.id;
@@ -29,6 +30,7 @@ export function buildRouter(ctx: Ctx): Router {
   const otpPhoneLimit = new RateLimiter(5, 15 * 60_000);
   const otpIpLimit = new RateLimiter(30, 15 * 60_000);
   const contactLimit = new RateLimiter(5, 60 * 60_000);
+  const visitLimit = new RateLimiter(120, 60 * 60_000);
 
   // ---------------------------------------------------------------- public
   r.get('/health', async () => ({ ok: true, payments: ctx.payments.kind, sms: ctx.sms.kind, push: ctx.push.kind, storage: ctx.storage.kind }), { access: 'public' });
@@ -87,6 +89,11 @@ export function buildRouter(ctx: Ctx): Router {
   r.post('/v1/contact', async (req) => {
     if (!contactLimit.check(req.ip)) throw new HttpError(429, 'too_many_requests', 'Too many messages. Try again in an hour or email us');
     return support.contactSupport(ctx, parse(support.contactSchema, req.body), req.user?.id);
+  }, { access: 'public' });
+  // anonymous visit counter (totals only)
+  r.post('/v1/public/visit', async (req) => {
+    if (!visitLimit.check(req.ip)) return { ok: true };
+    return visits.recordVisit(ctx, parse(visits.visitSchema, req.body), String(req.headers['user-agent'] ?? ''));
   }, { access: 'public' });
   r.get('/v1/public/stats', async () => matching.publicStats(ctx), { access: 'public' });
   r.get('/v1/public/site', async () => ({
@@ -277,6 +284,7 @@ export function buildRouter(ctx: Ctx): Router {
   // ---------------------------------------------------------------- admin
   const A = { access: 'admin' as const };
   r.get('/v1/admin/stats', async () => admin.adminStats(ctx), A);
+  r.get('/v1/admin/visits', async (req) => visits.visitReport(ctx, Math.min(90, Math.max(1, Number(req.query.get('days')) || 30))), A);
   r.get('/v1/admin/drivers', async (req) => drivers.adminListDrivers(ctx, req.query.get('status') ?? undefined), A);
   r.get('/v1/admin/drivers/:id', async (req) => drivers.adminDriverDetail(ctx, id(req)), A);
   // fees and costs a driver owes (deducted from payouts), each one in the audit log

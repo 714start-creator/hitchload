@@ -132,8 +132,40 @@ function Dashboard() {
           </a>
         ))}
       </div>
+      <Visits />
       <p className="muted small">Insurance collected is owed to the insurance partner; fees are platform revenue before Stripe costs.</p>
     </section>
+  );
+}
+
+const STEP_LABEL: Record<string, string> = {
+  visit: 'Visits to the site', drive: 'Opened the driver page', driver_signin: 'Driver: opened sign-in', driver_code: 'Driver: asked for an SMS code', driver_signed_in: 'Driver: signed in',
+  driver_form: 'Driver: opened the form', driver_form_done: 'Driver: finished step 1', order_form: 'Customer: opened the order form',
+};
+
+/** Anonymous visit counter: where people drop off and where they come from. */
+function Visits() {
+  const [days, setDays] = useState(7);
+  const { data, error } = useData(() => api<{ steps: { step: string; count: number }[]; sources: { source: string; visits: number; drive: number; formDone: number; orderForm: number }[] }>('GET', `/v1/admin/visits?days=${days}`), [days]);
+  return (
+    <>
+      <h2>Site visits</h2>
+      <div className="tabs">{[1, 7, 30].map((d) => <button key={d} className={d === days ? 'on' : ''} onClick={() => setDays(d)}>{d === 1 ? 'Today' : `${d} days`}</button>)}</div>
+      {error ? <p className="error">{error}</p> : null}
+      {data ? (
+        <>
+          <div className="table-wrap"><table>
+            <thead><tr><th>Step</th><th>Count</th></tr></thead>
+            <tbody>{data.steps.map((s) => <tr key={s.step}><td>{STEP_LABEL[s.step] ?? s.step}</td><td>{s.count}</td></tr>)}</tbody>
+          </table></div>
+          <div className="table-wrap"><table>
+            <thead><tr><th>Came from</th><th>Visits</th><th>Driver page</th><th>Driver step 1 done</th><th>Order form</th></tr></thead>
+            <tbody>{data.sources.map((s) => <tr key={s.source}><td>{s.source}</td><td>{s.visits}</td><td>{s.drive}</td><td>{s.formDone}</td><td>{s.orderForm}</td></tr>)}</tbody>
+          </table></div>
+          <p className="muted small">Each step is counted once per page load. Admins and bots are not counted. No personal data is stored. Add ?utm_source=kijiji to a link to see that ad here.</p>
+        </>
+      ) : null}
+    </>
   );
 }
 

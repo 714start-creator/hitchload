@@ -53,6 +53,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       </ul>
       <h2>What you need</h2>
       <ul>
+        <li><b>Age</b>: 18 or older. The account must be your own: nobody else may drive under your name.</li>
         <li><b>To sign up</b> (about a minute): your phone, name, email, city and vehicle, and one box accepting the terms. No documents.</li>
         <li><b>Before your first job</b>: a photo of your driver’s licence (front) and one photo of your vehicle from behind with the plate readable. Your auto insurance must cover paid deliveries: both drivers and customers have to be protected if something goes wrong.</li>
         <li><b>Before your first payout</b>: your bank account in a free Stripe account, and your SIN or business number. The law requires it: under the Income Tax Act, Part XX (Reporting Rules for Digital Platform Operators, section 284), every platform must collect it and report drivers’ earnings to CRA each year. We store your SIN encrypted (AES-256) and use it only for that report.</li>
@@ -166,6 +167,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       </ul>
       <h2>Что нужно</h2>
       <ul>
+        <li><b>Возраст</b>: от 18 лет. Аккаунт должен быть вашим: возить под чужим именем нельзя.</li>
         <li><b>Для регистрации</b> (около минуты): телефон, имя, email, город и машина и одна галочка о согласии с условиями. Без документов.</li>
         <li><b>Перед первым заказом</b>: фото водительских прав (лицевая сторона) и одно фото машины сзади, чтобы читался номер. Ваша автостраховка должна покрывать платную доставку: и водители, и заказчики должны быть защищены, если что-то пойдёт не так.</li>
         <li><b>Перед первой выплатой</b>: банковский счёт в бесплатном аккаунте Stripe и SIN или номер бизнеса. Этого требует закон: по Налоговому кодексу Канады (Income Tax Act), часть XX, «Правила отчётности для операторов цифровых платформ», статья 284, каждая платформа обязана получить этот номер и ежегодно сообщать в CRA о доходах водителей. SIN хранится у нас в зашифрованном виде (AES-256) и используется только для этого отчёта.</li>
@@ -285,6 +287,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       </ul>
       <h2>Ce qu’il vous faut</h2>
       <ul>
+        <li><b>Âge</b> : 18 ans ou plus. Le compte doit être le vôtre : personne d’autre ne peut conduire sous votre nom.</li>
         <li><b>Pour vous inscrire</b> (environ une minute) : téléphone, nom, courriel, ville et véhicule, et une case pour accepter les conditions. Aucun document.</li>
         <li><b>Avant votre première course</b> : une photo de votre permis de conduire (recto) et une photo de votre véhicule de l’arrière, plaque lisible. Votre assurance auto doit couvrir les livraisons rémunérées : chauffeurs et clients doivent être protégés en cas de problème.</li>
         <li><b>Avant votre premier paiement</b> : votre compte bancaire dans un compte Stripe gratuit, et votre NAS ou numéro d’entreprise. La loi l’exige : selon la Loi de l’impôt sur le revenu, partie XX (Règles de déclaration pour les opérateurs de plateformes numériques, article 284), chaque plateforme doit le recueillir et déclarer chaque année les revenus des chauffeurs à l’ARC. Nous conservons votre NAS chiffré (AES-256) et ne l’utilisons que pour cette déclaration.</li>

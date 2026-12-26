@@ -1,3 +1,4 @@
+import { stopTracking, track } from '../lib/track';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { Link, navigate, useApp, useLocation } from '../lib/app';
@@ -42,6 +43,7 @@ export function SignIn() {
             if (!f.check({ phone: !phone.trim() ? t('errRequired') : !isPhone(phone) ? t('errPhone') : '' })) return;
             try {
               setSent(await api.startOtp(phone));
+              if (next.startsWith('/driver')) track('driver_code');
             } catch (x) {
               if (!f.fromServer(x, { invalid_phone: 'phone' }, { phone: 'phone' }, t('errPhone'))) setError(x);
             }
@@ -63,6 +65,8 @@ export function SignIn() {
             if (!f.check({ code: code.length < 4 ? t('errCode') : '' })) return;
             try {
               const r = await api.verifyOtp(sent.phone, code, smsOptIn);
+              if (r.user.isAdmin) stopTracking();
+              if (next.startsWith('/driver')) track('driver_signed_in');
               signedIn(r.token, r.user);
               if (!needsProfile(r.user)) navigate(next, true);
             } catch (x) {

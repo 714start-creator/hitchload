@@ -4,6 +4,7 @@ import { Link, match, navigate, useApp, useLocation } from './lib/app';
 import { LangSelect } from './lib/ui';
 import { api } from './lib/api';
 import { registerSW, resyncPush } from './lib/push';
+import { stopTracking, track } from './lib/track';
 import { Home, } from './pages/Home';
 import { Info } from './pages/Info';
 import { Legal } from './pages/Legal';
@@ -187,15 +188,26 @@ function NotFound() {
 }
 
 export function App() {
-  const { path: full } = useLocation();
+  const { path: full, query } = useLocation();
   const { fr, base: path } = splitPath(full);
-  const { me } = useApp();
+  const { me, ready } = useApp();
   useEffect(() => {
     void registerSW();
   }, []);
   useEffect(() => {
     if (me) void resyncPush();
   }, [me?.id]);
+  // anonymous counter: which steps people reach (admins are not counted)
+  const toDriver = (query.get('next') ?? '').startsWith('/driver');
+  useEffect(() => {
+    if (!ready) return;
+    if (me?.isAdmin) return stopTracking();
+    track('visit');
+    if (path === '/drive') track('drive');
+    if (path === '/sign-in' && toDriver && !me) track('driver_signin');
+    if (path === '/driver/setup' && me && !me.driver) track('driver_form');
+    if (path === '/send/new') track('order_form');
+  }, [ready, path, me?.id]);
   // old links from emails: /driver/loads/:id → the job page
   useEffect(() => {
     const m = match('/driver/loads/:id', path);

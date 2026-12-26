@@ -1,6 +1,6 @@
 # Driver Agreement
 
-**Version 2026-12-07.3 · Effective December 7, 2026**
+**Version 2026-12-25.1 · Effective December 25, 2026**
 
 This Driver Agreement (the "Agreement") is between you, an independent driver ("you", the "Driver"), and Artur Udovichenko, a sole proprietor carrying on business in Alberta, Canada, under the name Hitchload Services ("Hitchload", "we", "us"). It applies when you apply to drive or take any delivery through hitchload.ca or our apps (the "Platform"). The [Terms of Service](/terms), the [Privacy Policy](/privacy) and the [Prohibited Items Policy](/prohibited-items) also apply to you. If this Agreement and the Terms of Service conflict on a matter concerning Drivers, this Agreement prevails.
 
@@ -25,14 +25,15 @@ By ticking the box to accept this Agreement, you agree to it.
 - use a vehicle that is registered, roadworthy and lawfully permitted to carry the loads you accept;
 - hold every licence, permit, operating authority and safety certificate the law requires for the deliveries you do (for example, an Alberta Safety Fitness Certificate or carrier operating authority where the vehicle's registered weight or the type of transport requires it, and any commercial or hours-of-service requirements);
 - carry the insurance required by section 5;
-- complete the identity and selfie check, upload the documents requested, set up a payout account with Stripe, read the driver rules and pass the short quiz;
-- provide your Social Insurance Number or business number for tax reporting (section 7).
+- before your first job, upload a photo of your driver's licence and a photo of your vehicle with the licence plate readable, and any other document or check that Hitchload asks for under section 2.2;
+- before your first payout, set up a payout account with Stripe;
+- before your first payout, provide your Social Insurance Number or business number for tax reporting (section 7).
 
 2.2 Hitchload may ask you to provide further documents or checks at any time, and may refuse, suspend or limit your access if requirements are not met.
 
 2.3 You must tell Hitchload within 48 hours if your licence is suspended, your insurance is cancelled or changed, your vehicle is no longer roadworthy, or you are charged with an offence that relates to driving, theft, violence or dishonesty.
 
-2.4 **Levels.** Hitchload may assign you a level (for example Basic or Pro) based on your documents, insurance and track record. Your level determines the maximum declared value of items you may carry and which orders you see first.
+2.4 **Levels.** Hitchload may assign you a level (for example Basic or Pro) based on your documents, insurance and track record. Your level determines which orders you see first and, where the Platform shows a limit, the maximum declared value of items you may carry.
 
 ## 3. Performing deliveries
 
@@ -80,7 +81,7 @@ By ticking the box to accept this Agreement, you agree to it.
 - for Pro level or when required for the order: commercial auto liability and cargo (motor truck cargo) insurance with the limits shown on the Platform;
 - any other insurance required by law for your vehicle or business.
 
-5.2 You must upload your current policy documents, keep them up to date, and not take orders when your insurance has expired or does not cover the delivery. The Platform pauses your account automatically when an uploaded policy expires.
+5.2 By accepting this Agreement you confirm that your insurance meets section 5.1. You must send Hitchload your current policy documents when it asks for them, and must not take orders when your insurance has expired or does not cover the delivery. If you have uploaded a policy, the Platform pauses your account automatically when it expires.
 
 5.3 Hitchload does not insure you, your vehicle, your helpers or any item. Uploading a policy does not mean Hitchload has confirmed that it covers a particular delivery; that is your responsibility.
 
