@@ -8,7 +8,7 @@ import { isPgCode, maybeOne, one, PgCode, type Queryable } from '../db/db.js';
 import { digits, safeEqual } from '../lib/crypto.js';
 import { bad, conflict, forbidden, HttpError, notFound, paymentRequired } from '../lib/errors.js';
 import { roadKm, sameCity } from '../lib/geo.js';
-import { breakdown, cancelSplit, fmtCad, insuranceCents, suggestPriceCents, SIZES, type Size } from '../lib/pricing.js';
+import { breakdown, cancelSplit, fmtCad, insuranceCents, minPriceCents, suggestPriceCents, SIZES, type Size } from '../lib/pricing.js';
 import { normalizePhone } from '../lib/phone.js';
 import { provinceTz, windowInZone } from '../lib/tz.js';
 import { dispatchOrder, evaluate, loadDriverContext } from './dispatch.js';
@@ -64,7 +64,7 @@ export async function quote(ctx: Ctx, p: z.infer<typeof quoteSchema>, userId?: s
   assertServiceArea(ctx.cfg.rules.serviceProvinces, p.pickup, p.dropoff);
   p = { ...p, insured: p.insured && ctx.cfg.rules.cargoInsurance };
   const { km, intercity } = geometry(ctx, p);
-  const suggested = suggestPriceCents(p.size, km, intercity);
+  const suggested = suggestPriceCents(p.size, km, intercity, ctx.cfg.rules.cityMinPriceCents);
   const b = breakdown(suggested, p.insured, p.declaredValueCents, ctx.cfg.rules);
   const trips = intercity
     ? await matchTrips(ctx, {
@@ -77,6 +77,7 @@ export async function quote(ctx: Ctx, p: z.infer<typeof quoteSchema>, userId?: s
     distanceKm: km,
     intercity,
     suggestedPriceCents: suggested,
+    minPriceCents: minPriceCents(intercity, ctx.cfg.rules),
     insuranceCents: ctx.cfg.rules.cargoInsurance ? insuranceCents(p.declaredValueCents, ctx.cfg.rules) : 0,
     breakdown: b,
     rates: { clientFee: ctx.cfg.rules.clientFeeRate, clientFeeMinCents: ctx.cfg.rules.clientFeeMinCents, driverFee: ctx.cfg.rules.driverFeeRate, insurance: ctx.cfg.rules.insuranceRate, insuranceMinCents: ctx.cfg.rules.insuranceMinCents },
@@ -141,7 +142,9 @@ export async function createOrder(ctx: Ctx, clientId: string, p: z.infer<typeof 
   }
   const { km, intercity } = geometry(ctx, p);
   const r = ctx.cfg.rules;
-  let price = p.priceCents ?? suggestPriceCents(p.size, km, intercity);
+  let price = p.priceCents ?? suggestPriceCents(p.size, km, intercity, r.cityMinPriceCents);
+  const lowest = minPriceCents(intercity, r);
+  if (!p.tripId && price < lowest) throw bad('price_too_low', `The price must be at least ${fmtCad(lowest)}`);
   let requestedDriver: string | null = null;
   let requestExpires: Date | null = null;
   if (p.tripId) {
@@ -344,7 +347,7 @@ export async function driverOffer(ctx: Ctx, driverId: string, orderId: string, a
   await requireEligible(ctx, ctx.db, o, driverId);
   if (o.requested_driver_id === driverId) throw conflict('fixed_price', 'Trip bookings have a fixed price. Confirm or decline');
   if (amountCents === o.price_cents) throw bad('same_price', 'To take the order at this price, use Take');
-  if (amountCents > o.price_cents * 3 || amountCents < 500) throw bad('price_out_of_range', 'This price is out of range');
+  if (amountCents > o.price_cents * 3 || amountCents < minPriceCents(o.intercity, ctx.cfg.rules)) throw bad('price_out_of_range', 'This price is out of range');
   try {
     await ctx.db.query('INSERT INTO offers(order_id, driver_id, by, amount_cents) VALUES ($1, $2, $3, $4)', [orderId, driverId, 'driver', amountCents]);
   } catch (e) {
@@ -380,7 +383,8 @@ export async function clientRespond(ctx: Ctx, clientId: string, orderId: string,
     emit(ctx, o, f.driver_id);
     return clientOrder(ctx, clientId, orderId);
   }
-  if (!counterCents || counterCents < 500) throw bad('price_out_of_range', 'Enter a price of at least $5');
+  const lowest = minPriceCents(o.intercity, ctx.cfg.rules);
+  if (!counterCents || counterCents < lowest) throw bad('price_out_of_range', `Enter a price of at least ${fmtCad(lowest)}`);
   try {
     await ctx.db.tx(async (q) => {
       await q.query(`UPDATE offers SET status = 'declined' WHERE id = $1`, [f.id]);

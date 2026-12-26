@@ -20,8 +20,8 @@ export interface ServicePage {
 
 // facts shared by several pages (true for every order on the platform)
 const VERIFIED: L = {
-  en: 'Every driver passes an ID and selfie check, uploads a licence, registration and insurance before the first job.',
-  fr: 'Chaque chauffeur passe une vérification d’identité avec selfie, fournit permis, immatriculation et assurance avant sa première course.',
+  en: 'Before a driver’s first job we ask for a photo of their licence and of their vehicle with the plate, and our team approves the account. Drivers confirm that their auto insurance covers paid deliveries and take responsibility for the goods. Hitchload does not check the policy itself.',
+  fr: 'Avant la première course, nous demandons au chauffeur une photo de son permis et de son véhicule avec la plaque, et notre équipe approuve son compte. Le chauffeur confirme que son assurance auto couvre les livraisons rémunérées et assume la responsabilité des marchandises. Hitchload ne vérifie pas la police elle-même.',
 };
 const PIN: L = {
   en: 'The driver photographs the item at pickup and again at the drop-off. You check the delivery photo, and only then give the driver the PIN that closes the order.',
@@ -97,7 +97,7 @@ export const SERVICES: ServicePage[] = [
       ] },
       { h: { en: 'Protected on the way', fr: 'Protégé en route' }, p: [
         PIN,
-        { en: 'The driver’s policy covers the item up to its limits. Enter the real value of a valuable piece: a Basic driver can only take a load within their coverage limit.', fr: 'L’assurance du chauffeur couvre l’article jusqu’à ses limites. Indiquez la valeur réelle d’une pièce de valeur : un chauffeur Basic ne peut prendre qu’un chargement dans sa limite de couverture.' },
+        { en: 'The driver is responsible for the item, and Hitchload does not insure it. Enter the real value of a valuable piece, so the driver knows what they are taking on, and ask in the chat what their insurance covers.', fr: 'Le chauffeur est responsable de l’article, et Hitchload ne l’assure pas. Indiquez la valeur réelle d’une pièce de valeur pour que le chauffeur sache ce qu’il prend en charge, et demandez-lui dans le clavardage ce que couvre son assurance.' },
       ] },
       { h: { en: 'Pricing', fr: 'Le prix' }, p: [PRICE, CHARGE] },
     ],

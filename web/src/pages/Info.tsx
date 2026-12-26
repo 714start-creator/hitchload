@@ -125,7 +125,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
         <li>Both sides rate each other after delivery.</li>
       </ul>
       <h2>Insurance</h2>
-      <p>Drivers carry their own insurance: Basic drivers a policy that covers deliveries, Pro drivers commercial auto and cargo policies. {v.brand} is a marketplace and does not transport goods itself.</p>
+      <p>Drivers carry their own insurance and confirm that it covers paid deliveries. {v.brand} does not check every policy and does not insure your item. If the item is valuable, ask the driver in the chat what their insurance covers before you agree. {v.brand} is a marketplace and does not transport goods itself.</p>
       <h2>What cannot be sent</h2>
       <p>Dangerous goods (explosives, flammable liquids, gas cylinders, corrosives), weapons and ammunition, illegal items, cannabis and alcohol, prescription drugs, cash, live animals, human remains, and anything a driver is not allowed to carry by law. Full list: <Link to="/prohibited-items">Prohibited Items Policy</Link>.</p>
       <h2>Problems</h2>
@@ -141,7 +141,7 @@ const EN: Record<Page, (v: V) => ReactNode> = {
       <h3>What if nobody takes my order?</h3><p>If no driver confirms before the loading window ends, the order closes and nothing is charged.</p>
       <h3>Can I talk to the driver by phone?</h3><p>Use the chat on the order page. Contacts are hidden to keep payment protection and insurance in place.</p>
       <h3>Is my item insured?</h3>{v.limits ? <p>The driver’s policy covers it up to its limits. Enter the item’s real value when you order: a Basic driver can only take a load within their coverage limit.</p>
-        : <p>The driver is fully liable for the goods, and their policy pays only up to its own limits. Enter the item’s real value when you order, so the driver knows what they are taking on.</p>}
+        : <p>{v.brand} does not insure it. The driver is fully liable for the goods; what their own policy pays depends on that policy, and we do not check every one. Enter the item’s real value when you order, so the driver knows what they are taking on.</p>}
       <h3>Which cities do you cover?</h3><p>Alberta for now: local deliveries in Alberta cities and trips between them (for example Edmonton–Calgary). Other provinces will follow. Availability depends on drivers on your route; route alerts tell you when one appears. See <Link to="/cities">cities</Link>.</p>
       <h3>I am a driver. Do I need a commercial licence?</h3><p>For most cars, SUVs, pickups and vans a regular licence is enough. Heavier vehicles and interprovincial commercial trips may need a carrier safety certificate; check your province’s rules.</p>
       <h3>I am a driver. When do I get paid?</h3><p>72 hours after delivery, if the customer has not reported a problem. The money then goes to your Stripe balance and Stripe sends it to your bank on the next Friday. Fines, if any, are deducted first and shown on your Earnings page.</p>
@@ -238,7 +238,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
         <li>После доставки стороны оценивают друг друга.</li>
       </ul>
       <h2>Страховка</h2>
-      <p>Водители страхуются сами: Basic — полисом, покрывающим доставки, Pro — коммерческим автополисом и полисом на груз. {v.brand} — площадка и сама грузы не перевозит.</p>
+      <p>Водители страхуются сами и подтверждают, что полис покрывает платную доставку. {v.brand} не проверяет каждый полис и не страхует ваш груз. Если вещь дорогая, до согласия спросите водителя в чате, что покрывает его страховка. {v.brand} — площадка и сама грузы не перевозит.</p>
       <h2>Что нельзя отправлять</h2>
       <p>Опасные грузы (взрывчатые вещества, легковоспламеняющиеся жидкости, газовые баллоны, едкие вещества), оружие и боеприпасы, незаконные предметы, каннабис и алкоголь, рецептурные лекарства, наличные, живых животных, останки и всё, что водителю запрещено перевозить по закону. Полный список: <Link to="/prohibited-items">Prohibited Items Policy</Link> (на английском).</p>
       <h2>Проблемы</h2>
@@ -252,7 +252,7 @@ const RU: Record<Page, (v: V) => ReactNode> = {
       <h3>Что если заказ никто не возьмёт?</h3><p>Если водитель не подтвердит заказ до конца окна погрузки, заказ закроется и ничего не спишется.</p>
       <h3>Можно поговорить с водителем по телефону?</h3><p>Используйте чат на странице заказа. Контакты скрываются, чтобы работали защита оплаты и страховка.</p>
       <h3>Застрахован ли мой груз?</h3>{v.limits ? <p>Его покрывает полис водителя в пределах лимитов. Указывайте реальную стоимость груза: водитель Basic может взять только груз в пределах своего лимита.</p>
-        : <p>Водитель несёт полную ответственность за груз, а его полис платит только в пределах своих лимитов. Указывайте реальную стоимость груза, чтобы водитель знал, за что берёт ответственность.</p>}
+        : <p>{v.brand} его не страхует. Водитель несёт полную ответственность за груз; что выплатит его полис, зависит от самого полиса, и каждый полис мы не проверяем. Указывайте реальную стоимость груза, чтобы водитель знал, за что берёт ответственность.</p>}
       <h3>В каких городах вы работаете?</h3><p>Пока только Альберта: доставка по городу и между городами Альберты (например, Эдмонтон–Калгари). Другие провинции добавим позже. Наличие водителей зависит от маршрута; оповещения сообщат, когда водитель появится.</p>
       <h3>Я водитель. Нужны ли коммерческие права?</h3><p>Для большинства легковых, внедорожников, пикапов и фургонов достаточно обычных прав. Для тяжёлых машин и коммерческих поездок между провинциями может понадобиться сертификат безопасности перевозчика; проверьте правила своей провинции.</p>
       <h3>Я водитель. Когда я получу деньги?</h3><p>Через 72 часа после доставки, если клиент не сообщил о проблеме. Деньги поступают на баланс Stripe, и Stripe переводит их на ваш счёт в ближайшую пятницу. Штрафы, если они есть, вычитаются первыми и видны на странице «Заработок».</p>
@@ -357,7 +357,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
         <li>Les deux côtés s’évaluent après la livraison.</li>
       </ul>
       <h2>Assurance</h2>
-      <p>Les chauffeurs ont leur propre assurance : une police qui couvre les livraisons pour le niveau Basic, des assurances auto commerciale et marchandise pour le niveau Pro. {v.brand} est une plateforme et ne transporte pas de marchandises elle-même.</p>
+      <p>Les chauffeurs ont leur propre assurance et confirment qu’elle couvre les livraisons rémunérées. {v.brand} ne vérifie pas chaque police et n’assure pas votre article. Si l’article a de la valeur, demandez au chauffeur dans le clavardage ce que couvre son assurance avant d’accepter. {v.brand} est une plateforme et ne transporte pas de marchandises elle-même.</p>
       <h2>Ce qu’on ne peut pas envoyer</h2>
       <p>Matières dangereuses (explosifs, liquides inflammables, bonbonnes de gaz, corrosifs), armes et munitions, objets illégaux, cannabis et alcool, médicaments sur ordonnance, argent comptant, animaux vivants, restes humains, et tout ce qu’un chauffeur n’a pas le droit de transporter. Liste complète : <Link to="/prohibited-items">Politique sur les articles interdits</Link>.</p>
       <h2>Problèmes</h2>
@@ -373,7 +373,7 @@ const FR: Record<Page, (v: V) => ReactNode> = {
       <h3>Et si personne ne prend ma commande ?</h3><p>Si aucun chauffeur ne confirme avant la fin de la plage de chargement, la commande se ferme et rien n’est débité.</p>
       <h3>Puis-je parler au chauffeur par téléphone ?</h3><p>Utilisez le clavardage de la commande. Les coordonnées sont masquées pour garder la protection des paiements et l’assurance.</p>
       <h3>Mon article est-il assuré ?</h3>{v.limits ? <p>L’assurance du chauffeur le couvre jusqu’à ses limites. Indiquez la valeur réelle de l’article : un chauffeur Basic ne peut prendre qu’un chargement dans sa limite de couverture.</p>
-        : <p>Le chauffeur est entièrement responsable de la marchandise, et son assurance ne paie que jusqu’à ses propres limites. Indiquez la valeur réelle de l’article pour que le chauffeur sache ce qu’il prend en charge.</p>}
+        : <p>{v.brand} ne l’assure pas. Le chauffeur est entièrement responsable de la marchandise ; ce que paie son assurance dépend de sa police, et nous ne les vérifions pas toutes. Indiquez la valeur réelle de l’article pour que le chauffeur sache ce qu’il prend en charge.</p>}
       <h3>Quelles villes desservez-vous ?</h3><p>L’Alberta pour l’instant : livraisons locales dans les villes de l’Alberta et trajets entre elles (par exemple Edmonton–Calgary). Les autres provinces suivront. La disponibilité dépend des chauffeurs sur votre trajet ; les alertes vous préviennent quand un chauffeur apparaît. Voir les <Link to="/cities">villes</Link>.</p>
       <h3>Je suis chauffeur. Ai-je besoin d’un permis commercial ?</h3><p>Pour la plupart des voitures, VUS, pick-up et fourgonnettes, un permis ordinaire suffit. Les véhicules plus lourds et les trajets commerciaux entre provinces peuvent exiger un certificat de sécurité de transporteur ; vérifiez les règles de votre province.</p>
       <h3>Je suis chauffeur. Quand suis-je payé ?</h3><p>72 heures après la livraison, si le client n’a signalé aucun problème. L’argent arrive alors sur votre solde Stripe et Stripe le verse à votre banque le vendredi suivant. Les pénalités éventuelles sont déduites d’abord et affichées dans votre page Revenus.</p>

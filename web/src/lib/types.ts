@@ -142,6 +142,7 @@ export interface Quote {
   distanceKm: number;
   intercity: boolean;
   suggestedPriceCents: number;
+  minPriceCents?: number;
   insuranceCents: number;
   breakdown: { driverPriceCents: number; clientFeeCents: number; insuranceCents: number; clientTotalCents: number; driverFeeCents: number; driverNetCents: number };
   rates: { clientFee: number; clientFeeMinCents?: number; driverFee: number; insurance: number; insuranceMinCents: number };

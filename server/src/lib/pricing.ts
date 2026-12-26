@@ -11,13 +11,16 @@ const INTERCITY_PER_KM: Record<Size, number> = { S: 0.12, M: 0.22, L: 0.45, XL: 
 
 const round5 = (dollars: number) => Math.max(5, Math.round(dollars / 5) * 5);
 
-/** Suggested driver price in cents. */
-export function suggestPriceCents(size: Size, km: number, intercity: boolean): number {
+/** Suggested driver price in cents. In town it is never below `cityMinCents`. */
+export function suggestPriceCents(size: Size, km: number, intercity: boolean, cityMinCents = 0): number {
   const dollars = intercity
     ? INTERCITY_BASE[size] + km * INTERCITY_PER_KM[size]
     : CITY_BASE[size] + Math.max(0, km - 10) * CITY_PER_KM_OVER_10[size];
-  return round5(dollars) * 100;
+  return Math.max(intercity ? 0 : cityMinCents, round5(dollars) * 100);
 }
+
+/** Lowest price a customer or driver may set for an order. */
+export const minPriceCents = (intercity: boolean, rules: Pick<Config['rules'], 'cityMinPriceCents'>): number => (intercity ? 500 : Math.max(500, rules.cityMinPriceCents));
 
 /** Price when riding along with a driver's published trip. */
 export function tripPriceCents(size: Size, km: number, rules: Config['rules']): number {

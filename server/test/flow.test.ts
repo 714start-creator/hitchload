@@ -87,6 +87,28 @@ test('drivers onboard, get verified and approved', async () => {
   await expectError(anna.api.get('/v1/admin/stats'), 403);
 });
 
+test('in town no price goes below the $60 minimum: suggestion, order, driver offer, counter-offer', async () => {
+  const rules = app.ctx.cfg.rules;
+  const before = rules.cityMinPriceCents;
+  rules.cityMinPriceCents = 6000;
+  try {
+    const base = { pickup: places.ikeaEdmonton, dropoff: places.secord, size: 'S', declaredValueCents: 0, insured: false };
+    const q = await anna.api.post('/v1/quotes', base);
+    assert.equal(q.suggestedPriceCents, 6000);
+    assert.equal(q.minPriceCents, 6000);
+    const order = { ...base, windowStart: hours(2), windowEnd: hours(6) };
+    await expectError(anna.api.post('/v1/orders', { ...order, priceCents: 5999 }), 400, 'price_too_low');
+    const o = await anna.api.post('/v1/orders', { ...order, priceCents: 8000 });
+    await expectError(pro.api.post(`/v1/driver/orders/${o.id}/offer`, { amountCents: 5900 }), 400, 'price_out_of_range');
+    await pro.api.post(`/v1/driver/orders/${o.id}/offer`, { amountCents: 9000 });
+    const offer = (await anna.api.get(`/v1/orders/${o.id}`)).offers[0];
+    await expectError(anna.api.post(`/v1/orders/${o.id}/offers/${offer.id}`, { action: 'counter', amountCents: 5900 }), 400, 'price_out_of_range');
+    await anna.api.post(`/v1/orders/${o.id}/cancel`);
+  } finally {
+    rules.cityMinPriceCents = before;
+  }
+});
+
 let cityOrderId = '';
 test('city order: Pro sees it first, Basic after the Pro window', async () => {
   const q = await anna.api.post('/v1/quotes', { pickup: places.ikeaEdmonton, dropoff: places.secord, size: 'L', declaredValueCents: 80000, insured: false });

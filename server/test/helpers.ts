@@ -49,6 +49,7 @@ export async function startTestApp(name: string, opts: { realtime?: boolean } = 
   process.env.CARGO_INSURANCE ??= 'on';
   process.env.CARGO_LIMITS ??= 'on'; // the item-value limits keep their tests; production has them off for now
   process.env.PAYOUT_HOLD_HOURS ??= '0'; // most tests check the payout right at delivery; payout-hold.test.ts sets 72
+  process.env.CITY_MIN_PRICE_CENTS ??= '500'; // most tests use small prices; the $60 minimum in town has its own test
   process.env.BACKGROUND_CHECK ??= 'on'; // the record-check flow keeps its tests; production has it off
   const cfg = loadConfig();
   const conn = createPsqlDb(dbUrl);

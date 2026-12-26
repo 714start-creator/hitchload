@@ -136,7 +136,7 @@ export function NewOrder() {
       deliverFrom: '',
       deliverBy: d.deliverFrom && !deliveryEnd ? t('errDeliverByNeeded') : '',
       recipientPhone: d.recipientPhone && !isPhone(d.recipientPhone) ? t('errPhone') : '',
-      price: !trip && priceCents < 500 ? t('errPrice') : '',
+      price: !trip && priceCents < (quote?.minPriceCents ?? 500) ? t('errPrice', { min: money(quote?.minPriceCents ?? 500) }) : '',
       items: !itemsOk ? t('errItemsOk') : '',
     };
     if (windowStart && windowEnd) {
@@ -182,7 +182,7 @@ export function NewOrder() {
     } catch (e) {
       if ((e as { code?: string }).code === 'card_required') setNeedCard(true);
       const code = (e as { code?: string }).code;
-      if (f.fromServer(e, { bad_window: 'loadTo', bad_delivery: 'deliverBy', invalid_phone: 'recipientPhone', price_out_of_range: 'price' }, {
+      if (f.fromServer(e, { bad_window: 'loadTo', bad_delivery: 'deliverBy', invalid_phone: 'recipientPhone', price_out_of_range: 'price', price_too_low: 'price' }, {
         pickup: 'pickup', dropoff: 'dropoff', description: 'description', declaredValueCents: 'value', windowStart: 'loadFrom', windowEnd: 'loadTo', deliveryStart: 'deliverFrom', deliveryEnd: 'deliverBy', recipientPhone: 'recipientPhone', priceCents: 'price',
       }, code === 'bad_window' ? t('errWindowServer') : undefined)) return;
       setError(e);

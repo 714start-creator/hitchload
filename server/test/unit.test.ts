@@ -24,6 +24,10 @@ test('suggested prices follow the tariff table', () => {
   assert.equal(suggestPriceCents('L', 20, false), 9000); // 75 + 10 km * 1.5
   assert.equal(suggestPriceCents('M', 300, true), 9500); // 30 + 300 * 0.22 = 96 -> 95
   assert.equal(suggestPriceCents('S', 1, false), 1500);
+  assert.equal(suggestPriceCents('S', 1, false, 6000), 6000); // in town: never below the minimum
+  assert.equal(suggestPriceCents('L', 8, false, 6000), 7500);
+  assert.equal(suggestPriceCents('S', 60, true, 6000), 2500); // between cities the minimum does not apply
+  assert.equal(rules.cityMinPriceCents, 6000);
   assert.equal(tripPriceCents('M', 300, rules), 7500); // 20% off 95 = 76 -> 75
 });
 

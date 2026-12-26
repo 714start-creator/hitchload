@@ -84,7 +84,7 @@ const STATIC: Record<string, Def> = {
   },
   '/safety': {
     title: { en: 'Safety, Insurance and Driver Checks | Hitchload', fr: 'Sécurité, assurance et vérification des chauffeurs | Hitchload' },
-    desc: { en: 'ID checks for every driver, photos at pickup and delivery, PIN handover and driver insurance. What cannot be sent.', fr: 'Vérification d’identité de chaque chauffeur, photos au ramassage et à la livraison, remise avec NIP et assurance des chauffeurs.' },
+    desc: { en: 'How drivers are approved, who is responsible for the goods, photos at pickup and delivery, and PIN handover. What cannot be sent.', fr: 'Comment les chauffeurs sont approuvés, qui est responsable des marchandises, photos au ramassage et à la livraison, remise avec NIP.' },
     fr: true,
   },
   '/faq': {

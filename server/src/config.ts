@@ -100,6 +100,8 @@ export function loadConfig() {
       clientFeeRate: num('CLIENT_FEE_RATE', 0.05),
       // the service fee is never below this (covers Stripe's fixed 30¢ + payout costs on small orders)
       clientFeeMinCents: num('CLIENT_FEE_MIN_CENTS', 300),
+      // lowest driver price for an order inside one city: suggested, posted and offered prices are never below it
+      cityMinPriceCents: num('CITY_MIN_PRICE_CENTS', 6000),
       // criminal record check in driver setup and approval; off until there is a provider and a lawyer-approved consent
       backgroundCheck: str('BACKGROUND_CHECK', 'off') === 'on',
       // hours between delivery and paying the driver: the customer can report a problem first
